@@ -16,6 +16,15 @@ Books stays available underneath, and you can return to the stock home screen.
   and tests. Firmware, Linux images, model weights and commercial game data
   are not included. No ESV Bible text ships.
 
+## Risks
+
+Jailbreaking voids the warranty and can brick the device. Installation adds an
+Alpine image, apps and scripts to USB storage; enabling Home at startup also
+writes /etc/upstart/klinux-home.conf to the device’s root filesystem and changes
+boot behaviour. Keep a USB backup of your documents and settings. Read the
+[installation guide](docs/install.md) and its [undo and recovery steps](docs/install.md#undo-and-recovery)
+before installing.
+
 ## Before you start
 
 Tested on a **Kindle Paperwhite 4 (2018, `rex`), firmware 5.18.1.1.1,
@@ -29,20 +38,24 @@ Start with [installation and undo](docs/install.md), then
 The installation guide identifies the configuration work still needed before a
 fresh-device install; this is not yet a tested one-command installer.
 
-## Screenshots to add
+## Screenshots
 
-These are placeholders for real device captures, not supplied images:
+The games are captured on a Kindle Paperwhite 4. Notes, Reader and Loom are
+rendered in a browser at the Kindle's size, with invented text.
 
-- Home: app shelves and Games folder
-- Home: light and rotation controls
-- Notes: a note open for editing
-- Reader: a saved article
-- Bible: a chapter with footnotes
-- Loom: a branching writing session
-- Chess and Sokoban: a game in progress
-- Puzzles: chooser and puzzle board
-- Snake and Freedoom: touch controls
-- Terminal: Alpine and tmux
+| | | |
+|---|---|---|
+| ![Freedoom](docs/screenshots/freedoom.png)<br>Freedoom on the Doom engine, with touch controls. | ![Loopy](docs/screenshots/loopy.png)<br>Loopy, one of Simon Tatham's Puzzles. | ![Snake](docs/screenshots/snake.png)<br>Snake, a native game. |
+| ![Chess](docs/screenshots/chess.png)<br>Chess against a built-in engine. | ![Sokoban](docs/screenshots/sokoban.png)<br>Sokoban: push crates onto goals. | ![Games](docs/screenshots/games.png)<br>The Games folder on Home. |
+| ![Notes](docs/screenshots/notes.png)<br>Notes: editing a note. | ![Reader](docs/screenshots/reader.png)<br>Reader: a saved article. | ![Loom](docs/screenshots/loom.png)<br>Loom: a branching writing session. |
+
+## Contributing and releases
+
+Work lands on dev through pull requests. main holds tagged releases only:
+releases merge dev into main and receive a vX.Y.Z Semantic Versioning tag.
+Release candidates are tags, such as v1.0.0-rc.1. See
+[contributing](CONTRIBUTING.md) for setup and tests, the [changelog](CHANGELOG.md)
+for changes, and [security](SECURITY.md) to report a vulnerability privately.
 
 ## License
 

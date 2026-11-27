@@ -2,12 +2,13 @@ name: Checks
 # Core checks never contact a device. Extra apps have a separate optional runner.
 on:
   pull_request:
+    branches: [main, dev]
     types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 concurrency:
-  # A later main push must not cancel the check of an earlier merged commit.
+  # A later branch push must not cancel the check of an earlier merged commit.
   group: checks-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 permissions:

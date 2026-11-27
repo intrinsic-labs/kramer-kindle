@@ -177,7 +177,7 @@ bin/deploy
 ```
 
 Deploy changes what Asher is running. Deploy only when the work is meant for the device, from
-the branch Asher tests (`integration` unless he says otherwise), only while
+an explicitly selected release tag or dev commit, only while
 `bin/k 'lipc-get-prop com.lab126.appmgrd activeApp'` says `net.klinux.home`, and say what you
 deployed.
 
