@@ -79,6 +79,15 @@ games require the separate touch-panel helper. See [screenshots and taps](docs/w
 Check opening, meaningful interaction, Close, reopen and return to Home on the
 actual panel. Record the commit, checks, screenshots and any skipped checks.
 
+For an authorized removal rehearsal, follow [Undo and recovery](docs/install.md#undo-and-recovery).
+Run kindle-backup to a destination outside every repository, verify it locally,
+and inspect kindle-uninstall's default dry-run under the same device lock.
+Only explicit removal authorization permits --yes; use Jobman SSH for it because
+Tailscale must stop before Alpine unmounts. A backup older than 24 hours, changed
+data or another lock holder must refuse. Record only file counts/bytes and plan,
+never config contents. Fake-device recovery tests run in the Python suite and
+exercise restore, ordering, backup rejection and failed unmounts without SSH.
+
 ## Clean up
 
 Remove only your temporary app, staging tree, state, generated keys and screenshots.

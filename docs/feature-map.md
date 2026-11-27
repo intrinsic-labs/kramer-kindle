@@ -495,3 +495,13 @@ Puzzles’ library entry is `device/launcher/Puzzles.sh`; the runner is
 Chess ships original MIT-licensed SVG sources and generated piece PNGs;
 [artwork and rendering](../apps/chess/art/README.md) owns their provenance and recipe.
 `apps/chess/static/view.js` keeps letter pieces as a fallback when an image fails to load.
+
+## Backup and removal
+
+- **ID:** platform.recovery
+- **Purpose:** Verified user-data backup, fresh-install restore and guarded full removal.
+- **Mac:** `bin/kindle-backup`, `bin/kindle-restore`, `bin/kindle-uninstall`, `bin/kindle-root`.
+- **Code:** `tools/kindle_data/`, `device/uninstall-stop.sh`, `device/umount.sh`.
+- **State:** External Mac backup and SHA-256 manifest; existing device lock.
+- **Tests:** `apps/test_kindle_recovery.py`.
+- **Recovery:** [Undo and recovery](install.md#undo-and-recovery) owns scope and commands.

@@ -9,18 +9,18 @@ FLAG=/mnt/us/klinux/tailnet-always
 JOB=/etc/upstart/klinux-tailnet.conf
 case "$1" in
   on)
-    "$HERE/k" "cat > /mnt/us/klinux/device/net/always.sh" < "$HERE/../device/net/always.sh"
-    if ! "$HERE/k" "[ -f $JOB ]"; then
-      "$HERE/k" "cat > /tmp/job.conf && mntroot rw >/dev/null 2>&1 && cp /tmp/job.conf $JOB && sync; mntroot ro >/dev/null 2>&1" \
+    "${KINDLE_K:-$HERE/k}" "cat > /mnt/us/klinux/device/net/always.sh" < "$HERE/../device/net/always.sh"
+    if ! "${KINDLE_K:-$HERE/k}" "[ -f $JOB ]"; then
+      "$HERE/kindle-root" install "${JOB##*/}" \
         < "$HERE/../device/net/klinux-tailnet.conf"
     fi
-    "$HERE/k" "touch $FLAG; initctl start klinux-tailnet >/dev/null 2>&1; sleep 2; initctl status klinux-tailnet"
+    "${KINDLE_K:-$HERE/k}" "touch $FLAG; initctl start klinux-tailnet >/dev/null 2>&1; sleep 2; initctl status klinux-tailnet"
     ;;
   off)
-    "$HERE/k" "rm -f $FLAG; initctl stop klinux-tailnet >/dev/null 2>&1; rm -f /tmp/klinux-tailnet.pid; echo off: Tailscale now stops three minutes after the last app closes"
+    "${KINDLE_K:-$HERE/k}" "rm -f $FLAG; initctl stop klinux-tailnet >/dev/null 2>&1; rm -f /tmp/klinux-tailnet.pid; echo off: Tailscale now stops three minutes after the last app closes"
     ;;
   status)
-    "$HERE/k" "[ -f $FLAG ] && echo on || echo off; initctl status klinux-tailnet 2>&1; pgrep -x tailscaled >/dev/null && echo tailscaled running"
+    "${KINDLE_K:-$HERE/k}" "[ -f $FLAG ] && echo on || echo off; initctl status klinux-tailnet 2>&1; pgrep -x tailscaled >/dev/null && echo tailscaled running"
     ;;
   *) echo "usage: $0 on|off|status"; exit 1 ;;
 esac

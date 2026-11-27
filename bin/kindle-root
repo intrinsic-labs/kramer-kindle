@@ -1,0 +1,18 @@
+#!/bin/sh
+# Guarded writes confined to this project's Upstart jobs; always restore read-only.
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+K=${KINDLE_K:-$HERE/k}
+action=${1:-}
+case "$action" in
+  install)
+    job=${2:-}
+    case "$job" in klinux-*.conf) ;; *) exit 2 ;; esac
+    case "$job" in *[!a-zA-Z0-9_.-]*|*..*) exit 2 ;; esac
+    "$K" "set -e; t=\$(mktemp /tmp/klinux-job.XXXXXX); trap 'exit 1' HUP INT TERM; trap 'mntroot ro >/dev/null 2>&1; rm -f \"\$t\"' EXIT; cat >\"\$t\"; mntroot rw >/dev/null; cp \"\$t\" /etc/upstart/$job; sync; mntroot ro >/dev/null"
+    ;;
+  remove)
+    "$K" 'set -e; trap "exit 1" HUP INT TERM; trap "mntroot ro >/dev/null 2>&1" EXIT; mntroot rw >/dev/null; rm -f /etc/upstart/klinux-*.conf; sync; mntroot ro >/dev/null'
+    ;;
+  *) echo 'usage: kindle-root install klinux-NAME.conf < FILE | remove' >&2; exit 2 ;;
+esac

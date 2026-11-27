@@ -208,7 +208,8 @@ Other things that go to the device:
 | A stuck app | Bring the launcher forward (above); the keeper stops its helper | The library entry Home |
 
 Each boot job stays on the system partition after its flag is gone and does nothing without it.
-Removing a job needs `mntroot rw`, which is the device owner's call: report it rather than doing it.
+Full removal uses the guarded uninstall flow in [installation recovery](install.md#undo-and-recovery);
+only explicit removal authorization permits deleting jobs or the Alpine image.
 
 ## After testing
 

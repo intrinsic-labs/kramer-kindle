@@ -442,6 +442,7 @@ apps/test_helper_lifecycle.py
 apps/test_home_light.py
 apps/test_kindle_lock.py
 apps/test_kindle_place.py
+apps/test_kindle_recovery.py
 apps/test_language_prefs.py
 apps/test_manifest.py
 apps/test_page_lifecycle.py
@@ -454,6 +455,7 @@ bin/bible-build
 bin/bible-put
 bin/deploy
 bin/k
+bin/kindle-backup
 bin/kindle-config
 bin/kindle-hold
 bin/kindle-home
@@ -462,10 +464,13 @@ bin/kindle-notes
 bin/kindle-outbox
 bin/kindle-place
 bin/kindle-put
+bin/kindle-restore
+bin/kindle-root
 bin/kindle-save
 bin/kindle-shot
 bin/kindle-tailnet
 bin/kindle-tap
+bin/kindle-uninstall
 bin/kindle-utility
 bin/kindle-wallpapers
 bin/put-doom
@@ -618,6 +623,7 @@ device/term/touch.sh
 device/tools/test_touch.py
 device/tools/touch.py
 device/umount.sh
+device/uninstall-stop.sh
 docs/3d-games.md
 docs/bible.md
 docs/device.md
@@ -947,6 +953,12 @@ rootfs/usr/local/bin/tldr
 tools/build-emoji-font.py
 tools/cut-public
 tools/emoji-glyphs.json
+tools/kindle_data/backup.py
+tools/kindle_data/cli.py
+tools/kindle_data/paths.py
+tools/kindle_data/restore.py
+tools/kindle_data/transport.py
+tools/kindle_data/uninstall.py
 tools/public-files.txt
 tools/public_boundary.py
 tools/public_history.py

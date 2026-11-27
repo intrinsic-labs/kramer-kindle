@@ -12,8 +12,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 KL=/mnt/us/klinux
 JOB=/etc/upstart/klinux-home.conf
 job() {
-  "$HERE/k" "[ -f $JOB ]" && return 0
-  "$HERE/k" "cat > /tmp/job.conf && mntroot rw >/dev/null 2>&1 && cp /tmp/job.conf $JOB && sync; mntroot ro >/dev/null 2>&1" \
+  "${KINDLE_K:-$HERE/k}" "[ -f $JOB ]" && return 0
+  "$HERE/kindle-root" install "${JOB##*/}" \
     < "$HERE/../device/home/klinux-home.conf"
 }
 case "$1" in
@@ -22,7 +22,7 @@ case "$1" in
     [ "$1" = lean ] && LEAN="touch $KL/home-lean" || LEAN="rm -f $KL/home-lean"
     # From lean to on the framework comes back, and the sleep button's stand-in
     # gives it its name first (device/home/kaf.lua).
-    "$HERE/k" "touch $KL/home-launcher; $LEAN; rm -f /tmp/klinux-books /tmp/klinux-settings /tmp/klinux-nolean
+    "${KINDLE_K:-$HERE/k}" "touch $KL/home-launcher; $LEAN; rm -f /tmp/klinux-books /tmp/klinux-settings /tmp/klinux-nolean
       [ -f $KL/home-lean ] || initctl status framework | grep -q running || { sh $KL/device/home/button.sh off; start framework >/dev/null; }
       sh $KL/device/home/show.sh
       initctl status klinux-home | grep -q running || (setsid sh $KL/device/home/watch.sh >/dev/null 2>&1 </dev/null &)
@@ -30,10 +30,10 @@ case "$1" in
     ;;
   off)
     # The sleep screen goes back to the upright pictures too (device/screensaver/side.sh).
-    "$HERE/k" "rm -f $KL/home-launcher $KL/home-lean; sh $KL/device/home/chevron/chevron.sh off; sh $KL/device/screensaver/side.sh 0 >/dev/null 2>&1; sh $KL/device/home/amazon.sh; rm -f /tmp/klinux-books; echo off: the stock home screen"
+    "${KINDLE_K:-$HERE/k}" "rm -f $KL/home-launcher $KL/home-lean; sh $KL/device/home/chevron/chevron.sh off; sh $KL/device/screensaver/side.sh 0 >/dev/null 2>&1; sh $KL/device/home/amazon.sh; rm -f /tmp/klinux-books; echo off: the stock home screen"
     ;;
   status)
-    "$HERE/k" "[ -f $KL/home-launcher ] && { [ -f $KL/home-lean ] && echo lean || echo on; } || echo off
+    "${KINDLE_K:-$HERE/k}" "[ -f $KL/home-launcher ] && { [ -f $KL/home-lean ] && echo lean || echo on; } || echo off
       initctl status framework; initctl status kppmainapp; echo front: \$(lipc-get-prop com.lab126.appmgrd activeApp); grep MemAvailable /proc/meminfo"
     ;;
   *) echo "usage: $0 on|lean|off|status"; exit 1 ;;

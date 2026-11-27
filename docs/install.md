@@ -221,25 +221,150 @@ not part of the base install.
 
 ## Undo and recovery
 
+Turning Home off is reversible and keeps apps and data:
+
 ```sh
 bin/kindle-home off
+bin/kindle-tailnet off
 ```
 
-This restores Amazon’s home and framework and removes Home’s startup flags.
-If you enabled always-available network access above, also run
-`bin/kindle-tailnet off` to undo that setting.
-Without SSH, connect USB, delete klinux/home-launcher from the Kindle drive,
-eject it and restart normally. Nothing here flashes replacement firmware.
+Without SSH, delete klinux/home-launcher over USB, eject and restart normally.
+Nothing here flashes firmware or removes the jailbreak. For full removal, use
+an independent **Jobman Wi-Fi SSH connection**, not the Tailscale forward on
+port 2222: uninstall stops the daemon inside Alpine before unmounting it.
+Open Jobman, enable its SSH and select its address/port in the Mac's local
+configuration. Verify that connection before continuing. Do not change radios
+or sleep controls to perform removal.
 
-Turning Home off does not delete the Alpine image, Notes, reading progress or
-game saves. That is the supported undo path here. Back up those files, plus any
-imported Bible data under /mnt/us/bible, before considering full removal.
+### Back up, inspect and uninstall
 
-There is no complete uninstall script. Full removal requires ending generation,
-closing retained apps, stopping their helpers and the project’s network daemon,
-and unmounting every bind mount and the image before deleting files. The
-current `device/umount.sh` exits successfully even when an individual unmount
-fails: inspect `mount` to confirm nothing remains under /var/tmp/alpine.
-Never delete a mounted image. Separately installed packages and the inert
-startup job also remain when Home is turned off. This guide does not remove
-the jailbreak or describe a factory reset.
+Finish generation, save your work and leave the apps idle. Take the device lock
+under your own name. Keep the backup outside all repositories; it contains notes,
+imported text and potentially credentials. Use a new destination each time:
+
+```sh
+bin/kindle-lock take --wait 60 --who recovery
+bin/kindle-backup "$HOME/kindle-backup"
+bin/kindle-backup --verify "$HOME/kindle-backup"
+bin/kindle-uninstall --dry-run --who recovery --backup "$HOME/kindle-backup"
+# Only after reviewing the printed plan, with full removal authorized:
+bin/kindle-uninstall --yes --who recovery --backup "$HOME/kindle-backup"
+bin/kindle-lock give --who recovery
+```
+
+Uninstall defaults to dry-run. Both modes require the caller's existing lock and
+a locally verified backup completed less than 24 hours ago whose file hashes
+still match the device. A different lock holder, changed data, failed transfer,
+unsafe filename or checksum mismatch stops the command. A partial backup has no
+manifest and cannot authorize removal; retry into a new destination. Refresh the
+lock during long work. Neither backup nor dry-run acquires an awake hold or
+changes device files. Keep the device awake yourself if necessary.
+
+Backup copies Notes including trash, the entire imported Bible folder, native
+game saves/settings, shared prefs and device config, Reader saved pages/cache and
+reading state, Alpine app configs/shared data (including Notes prefs and Loom config), Loom
+trees, Alpine SSH credentials, browser
+app storage and custom sleep pictures. The allowlist is in
+[tools/kindle_data/paths.py](../tools/kindle_data/paths.py). It excludes the Alpine
+image, minirootfs, models, binaries, WADs, fonts, help, deployed editor config and deployed pages. Terminal
+packages and arbitrary files installed by hand inside Alpine are not backed up;
+copy those separately before removal. Nonstandard app data paths require a
+separate backup too. Every copied file has a SHA-256 entry in manifest.json;
+verification reads every file and rejects missing, extra or changed files.
+No file contents are printed. The local backup directory is private to its owner.
+
+The plan disables Home and waits for the stock framework and library to start,
+then disables tailnet startup, stops all klinux-* jobs and removes
+only those job files using the same guarded root-write helper as kindle-home.
+The system partition returns read-only even on failure. It then stops project
+pages, retained helpers, terminal sessions and networking, removes screensaver
+bind mounts, unmounts every descendant of /var/tmp/alpine and the image, and
+**fails if any mount remains**. It never deletes a mounted image. Processes that
+will not terminate stop removal; there is no forced kill. Busy generation must
+be finished or stopped in Loom first.
+
+Library wrappers come from installed app manifests; a document is removed only
+when it still exactly matches its deployed launcher. User books and external
+entries are preserved. The kterm extension is removed only when its executable
+matches a checksum-verified release installed by put-kterm; an unrecognized
+version is left for manual inspection. Finally /mnt/us/klinux is removed.
+Notes and Bible data outside it remain in place. Amazon's app registry and
+web-app storage are retained; they contain user state and inert runtime entries,
+not boot jobs. Other packages, keyboard integrations and user files are untouched.
+If any step fails, stop and inspect: earlier actions may already have completed.
+Do not bypass a failed mount or process check by deleting files manually.
+
+### Last, remove Jobman manually
+
+The scripted result keeps the jailbreak **and Jobman** so SSH remains available.
+This project's prerequisite is separate from SpiderCat itself. When all checks
+are complete, run `;kpm uninstall jobman` in the Kindle search bar. This removes
+Jobman's folder and library entry and its optional recovery job; it ends the
+Jobman SSH access needed by the Mac helpers. Follow the upstream
+[Jobman uninstallation instructions](https://kindlemodding.org/jailbreaking/whats-next/jailbreaking-manager/#uninstallation).
+Do not manually delete its files while relying on its SSH session.
+
+### Reinstall and restore
+
+Follow this guide from step 1, reinstalling Jobman and its SSH key access first,
+then creating/provisioning a fresh Alpine image and deploying apps. Reinstall the
+optional native games, models and kterm through their put helpers as needed.
+With apps closed and the image already mounted:
+
+```sh
+bin/kindle-lock take --wait 60 --who recovery
+bin/kindle-backup --verify "$HOME/kindle-backup"
+bin/kindle-restore "$HOME/kindle-backup"
+bin/kindle-lock give --who recovery
+```
+
+Restore verifies the complete local backup before writing, replaces each file
+only after its uploaded SHA-256 matches, then checks every restored file on the
+device. It refuses symlink destinations and requires an installed, mounted image.
+It merges saved data into the new installation; existing matching paths are
+replaced, unrelated files remain. Keep apps closed until verification finishes.
+It does not re-enable startup, Tailscale login, sleep pictures or STAY AWAKE;
+choose those separately after checking your data. Real-device removal and
+reinstallation still require an authorized device rehearsal; fake-device tests
+cannot establish firmware behavior.
+
+### What belongs to SpiderCat
+
+Preserve the jailbreak footprint rather than guessing from unfamiliar names.
+The [SpiderCat guide](https://kindlemodding.org/jailbreaking/SpiderCat/) installs
+the jailbreak, hotfix/system patches, OTA blocking and KPM together; its
+[post-jailbreak guide](https://kindlemodding.org/jailbreaking/whats-next/) requires
+no separate hotfix install. Scriptlet/KPM usage is explained in
+[Installing Homebrew](https://kindlemodding.org/jailbreaking/whats-next/installing-homebrew.html).
+The payload and package sources, rather than that high-level guide, own paths:
+
+- The [SpiderCat loader](https://github.com/KindleModding/SpiderCat/blob/main/build.py)
+  downloads jb.so, which runs [the current jb.sh](https://kindlemodding.org/jb.sh).
+  On /mnt/us, that chain creates privesc_marker.txt, documents/JAILBROKEN.txt
+  and libkh/bin/fbink (including parent directories). The sideloaded exploit is
+  documents/spidercat.azw3, with Kindle-generated sidecars possible. With debug
+  explicitly enabled it also writes jb.sh.log; jb.sh.debug is an input switch,
+  and jb.sh.runmode0/1/2 are consumed input switches, not installed output files.
+- The current jb.sh bundles KPM under /var/local/kmc and installs its persistent
+  package state under /mnt/us/kmc/kpm: kpm.db, packages/, tmp/ and cache/. Preserve the entire kmc tree. See
+  [KPM path inventory](https://github.com/KindleModding/kpm/blob/main/paths.md)
+  and [package hooks](https://github.com/KindleModding/kpm/blob/main/README.md). KPM itself does not install an Upstart job.
+- The monolithic jb.sh system-patch stage creates /etc/upstart/kmc.conf.
+  Older [Hotfix installs](https://github.com/KindleModding/Hotfix/blob/rewrite-lite/src/install.sh)
+  likewise install kmc.conf, remove the obsolete bridge.conf and create
+  documents/Run Hotfix.run_hotfix. Its
+  [FBInk setup](https://github.com/KindleModding/Hotfix/blob/rewrite-lite/src/kmc/hotfix/jobs/setup_fbink.sh)
+  owns libkh/bin/fbink: libkh is not this project's directory. Preserve either
+  hotfix layout and all jailbreak files outside these two inspected mounts.
+- [Jobman](https://kindlemodding.org/jailbreaking/whats-next/jailbreaking-manager/)
+  is installed separately with KPM: /mnt/us/jobman and documents/jobman.sh;
+  /etc/upstart/jobman_recovery.conf is optional, not part of the bare jailbreak.
+  Its [installer](https://github.com/KindleTweaks/jobman/blob/main/companion/jobman_1.3.0_kindlehf/install.sh)
+  temporarily uses config.toml.bak and authorized_keys.bak at the USB root when
+  upgrading. Its [uninstaller](https://github.com/KindleTweaks/jobman/blob/main/companion/jobman_1.3.0_kindlehf/uninstall.sh)
+  removes its files and restores system_setup_after_shpm.conf's recovery hook.
+
+Filler files, downloaded update packages, optional homebrew and ordinary firmware
+jobs are not jailbreak output. KUAL, MRPI and KOReader are optional; uninstall
+never removes them. This footprint describes the linked payloads, not a claim
+that every SpiderCat-era version leaves identical optional diagnostics.
