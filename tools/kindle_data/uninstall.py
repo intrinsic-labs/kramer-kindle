@@ -35,7 +35,7 @@ def entries():
     return sorted(result)
 
 
-def plan(wrappers, jobs, kterm):
+def plan(wrappers, jobs, kterm, extras=()):
     result = [
         ('Disable Home startup: kindle-home off', 'home'),
         ('Disable tailnet startup: kindle-tailnet off', 'tailnet'),
@@ -45,6 +45,9 @@ def plan(wrappers, jobs, kterm):
         ('Unmount screensaver overlays; remove project sleep pictures', 'screensavers'),
         ('Unmount every Alpine bind mount and image; FAIL if any mount remains under /var/tmp/alpine', 'unmount'),
     ]
+    for receipt in extras:
+        result.append(('Remove verified Bluetooth package (preserve user config): ' + receipt['tool'],
+                       ('extra', receipt['tool'])))
     for entry in wrappers:
         result.append(('Remove verified deploy wrapper: /mnt/us/documents/' + entry, ('wrapper', entry)))
     if kterm:
@@ -79,7 +82,9 @@ def main():
             raise ValueError('Unsafe Upstart job')
         kterm_sum = remote('if [ -f /mnt/us/extensions/kterm/bin/kterm ]; then sha256sum /mnt/us/extensions/kterm/bin/kterm; fi').decode().split()
         kterm = bool(kterm_sum and kterm_sum[0] in KTERM_RELEASES)
-        actions = plan(wrappers, jobs, kterm)
+        from kindle_extras.ownership import installed
+        extras = installed()
+        actions = plan(wrappers, jobs, kterm, extras)
         print('Verified recent backup; device lock owned by caller')
         for index, (label, _) in enumerate(actions, 1):
             print('%02d. %s' % (index, label))
@@ -135,6 +140,9 @@ def execute(action):
         source = (REPO / 'device/umount.sh').read_text().replace(
             '. "$(dirname "$0")/env.sh"', 'ROOT=/var/tmp/alpine')
         remote('sh -s', source.encode())
+    elif isinstance(action, tuple) and action[0] == 'extra':
+        from kindle_extras.remove import remove
+        remove(action[1])
     elif isinstance(action, tuple):
         entry = action[1]
         remote('set -e; p=' + quote('/mnt/us/documents/' + entry) + '; s=' +

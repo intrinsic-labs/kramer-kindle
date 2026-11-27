@@ -30,7 +30,7 @@ base = pathlib.Path(os.environ['FIX'])
 root = str(base / 'device')
 source = sys.argv[1]
 with (base / 'calls').open('a') as f: f.write(source + '\\n')
-for p in ['/mnt/us', '/var/tmp/alpine', '/var/local', '/etc/upstart', '/proc/mounts']:
+for p in ['/mnt/us', '/var/tmp/alpine', '/var/local', '/etc/upstart', '/etc/udev/rules.d', '/proc/mounts']:
     source = source.replace(p, root + p)
 source = source.replace('tar -cf - -C / -T -', 'tar -cf - -C ' + root + ' -T -')
 source = source.replace('p=/$name', 'p=' + root + '/$name')
@@ -58,6 +58,10 @@ sys.exit(r.returncode)
             '/mnt/us/notes/a note.md': 'private note',
             '/mnt/us/notes/.trash/old.md': 'trash',
             '/mnt/us/bible/text/book/1.json': 'imported text',
+            '/mnt/us/kindle-button-mapper/config.ini': 'bindings',
+            '/mnt/us/kindle_hid_passthrough/config.ini': 'preferences',
+            '/mnt/us/kindle_hid_passthrough/devices.conf': 'synthetic pairing',
+            '/mnt/us/kindle_hid_passthrough/cache/pairing_keys.json': 'synthetic key',
             '/mnt/us/bible/marks.json': '{}',
             '/mnt/us/klinux/config/device.env': 'TOKEN=secret-value',
             '/mnt/us/klinux/prefs/icons': '1',

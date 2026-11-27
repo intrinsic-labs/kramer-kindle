@@ -12,9 +12,13 @@ ROOTS = (
     '/var/tmp/alpine/root/.config', '/var/tmp/alpine/root/.local/share',
     '/var/tmp/alpine/root/.cache/reader',
     '/var/tmp/alpine/root/looms', '/var/tmp/alpine/root/.ssh',
+    '/mnt/us/kindle-button-mapper/config.ini',
+    '/mnt/us/kindle_hid_passthrough/config.ini',
+    '/mnt/us/kindle_hid_passthrough/devices.conf',
+    '/mnt/us/kindle_hid_passthrough/cache',
     '/var/local/screensavers', '/var/local/screensavers-wide',
 )
-FLAGS = ('home-side', 'home-light', 'stay-awake')
+FLAGS = ('home-side', 'home-light', 'stay-awake', 'disable-button-mapper')
 
 
 def allowed(path):

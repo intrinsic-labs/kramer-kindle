@@ -2,6 +2,7 @@
 # Gate the optional third-party mapper, not the Bluetooth keyboard service.
 [ "$1" = sync ] || exit 2
 [ -f /etc/upstart/kindle-button-mapper.conf ] || exit 0
+[ ! -e /mnt/us/klinux/disable-button-mapper ] || exit 0
 exec >/dev/null 2>&1
 D="$(dirname "$0")"
 . "$D/../lock.sh"

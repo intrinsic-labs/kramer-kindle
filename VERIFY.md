@@ -1,6 +1,8 @@
 # Verify a change
 
-Use a topic branch, Python 3.9+ and Node 22. No device or downloaded content is
+Use a topic branch, Python 3.9+ and Node 22. The fake-device tests need
+`sha256sum` on PATH; on macOS without it, put a two-line wrapper that runs
+`shasum -a 256 "$@"` on PATH first. No device or downloaded content is
 needed for CI. Read [AGENTS.md](AGENTS.md), [installation risks and recovery](docs/install.md)
 and the [area-specific checks](docs/testing.md). Use throwaway data.
 

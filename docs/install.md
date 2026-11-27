@@ -26,8 +26,8 @@ its executable directly.
 
 Also check that the jailbreak environment supplies the FBInk utility at
 /mnt/us/libkh/bin/fbink. The repository expects it there and does not install it.
-Optional Bluetooth keyboard integrations are separate; they are not needed for
-the touch apps. Do not stop the keyboard service as an installation step.
+The Bluetooth tools below are installed through pinned download helpers; they
+are not needed for the touch apps. Do not stop the keyboard service as an installation step.
 
 On the Mac, have Git, Python 3.9 or newer, OpenSSH, curl, tar, unzip, shasum and
 md5 available. Node is needed for JavaScript checks when replacing a single
@@ -147,6 +147,10 @@ Once those prerequisites are satisfied:
 ```sh
 bin/deploy
 bin/put-kterm
+bin/kindle-lock take --wait 60 --who extras-install
+bin/put-button-mapper
+bin/put-hid-passthrough
+bin/kindle-lock give --who extras-install
 bin/k 'sh /mnt/us/klinux/device/home/show.sh'
 ```
 
@@ -219,6 +223,97 @@ switch as you set it. Game data and Bible text have separate
 recipes are in llm and device/llm; model weights are optional downloads and are
 not part of the base install.
 
+## Bluetooth and network tools
+
+### Button mapper
+
+`bin/put-button-mapper` installs the pinned upstream release under
+/mnt/us/kindle-button-mapper and its upstream MapperManager.sh library entry.
+It supplies hardware-button bindings and a touchscreen binding editor.
+The existing Home Bluetooth gate starts the mapper only with Bluetooth on.
+The helper also installs this project's job from
+`device/bt/kindle-button-mapper.conf` and the release's pointer udev rule.
+Nothing is started during installation; opening Button Mapper starts its editor
+helper. Source, author, license and release pins are in [third-party notices](../THIRD_PARTY.md).
+
+To disable it persistently, create /mnt/us/klinux/disable-button-mapper over USB;
+with authorized SSH access, stop the running job with
+`bin/k 'initctl stop kindle-button-mapper'`. Remove the flag to allow the Home
+gate to start it again. Closing the editor does not disable button mappings.
+
+### HID keyboard passthrough
+
+`bin/put-hid-passthrough` installs the pinned upstream release under
+/mnt/us/kindle_hid_passthrough, its bundled Python runtime, matching kernel
+modules, keyboard udev rule and upstream BTManager.sh library entry. Home's
+Bluetooth tile already points to that entry. Open BT Manager to start the
+userspace Bluetooth HID host and manage pairings; it takes control of Bluetooth
+hardware and may interfere with audio. It does not turn on the radio at install.
+
+Boot startup is off by default, matching the inspected device. For opt-in boot
+startup, rerun the helper with `--autostart`; the job source is
+`device/bt/hid-passthrough.conf`. To turn it off, stop the daemon in BT Manager,
+then rerun the helper with `--no-autostart` under the device lock. Use these host
+options for boot policy so root writes and ownership stay guarded. Upstream's
+Start on boot control changes the job independently and can invalidate the
+receipt. Keep Bluetooth off when unused. Never stop a keyboard service while relying on remote input.
+The helper deliberately does not install KUAL menus or KOReader plugins.
+The upstream managers listen only on loopback: HID on 8321 and mapper editor
+on 8322; they do not expose network listeners to USB or Wi-Fi.
+
+### USB networking
+
+Not installed: /etc/upstart/usbnet-autostart.conf and usbnetd.conf on the
+inspected firmware are Amazon jobs, not project scripts. They refer to
+/usr/local/sbin/usbnetd and /usr/local/bin/run_fqc_commands.sh; both are absent.
+The ENABLE_USBNET and ENABLE_FQC paths are firmware switches, not this project's
+install flags. No matching public binary release or redistribution license was
+established. These jobs do not identify the separate USBNetwork/usbnetlite hacks.
+
+Leave the firmware switches absent to keep autoconnect off. USB networking can
+expose services to a USB-connected computer; the jobs alone establish neither
+an SSH server nor authentication policy. This installer never enables it and
+uninstall preserves firmware jobs. Use the documented Jobman SSH path instead.
+
+### VNC
+
+Not installed: /etc/upstart/vnc.conf is an Amazon firmware job gated by
+/mnt/base-us/ENABLE_VNC. Its /usr/local/bin/x11vnc executable and enable flag
+are absent on the inspected device. The job runs x11vnc with `-nopw` and no
+loopback restriction: if supplied and enabled, it would expose unauthenticated
+screen viewing and input on reachable interfaces (normally TCP 5900).
+Keep ENABLE_VNC absent. Do not add that flag to obtain remote access.
+A separately packaged VNC server would require its own pinned Kindle release,
+license review and explicit secure binding/authentication policy.
+
+### Ownership, backup and removal
+
+Run both Bluetooth helpers under the device lock, keeping the Kindle awake by
+hand. They download and verify releases on the host, reject unsafe archives,
+copy files without executing upstream installers, and route system writes
+through `bin/kindle-root`. Root returns read-only even on copy failure.
+The helper permits only the two exact upstream job names and two exact udev
+rule names in addition to klinux-* jobs. Keeping the upstream names avoids
+breaking upstream management apps; no legacy job migration is needed.
+No USB or VNC names are added to that root-write allowlist.
+
+Independent/KPM installations and running package processes are refused.
+Do not overwrite an independent installation: back it up and use its own removal
+procedure under separate device authorization before installing through this
+project. Config-only directories retained by uninstall or restore are supported; existing
+program files, wrappers, jobs or rules without receipts are refused.
+
+Receipts under /mnt/us/klinux/extras record checksums of installed program files,
+library entries, jobs and rules. `bin/kindle-uninstall` verifies receipts before
+any changes, then stops only the identified package processes and removes those
+files through guarded recovery. Changed or unreceipted installations are
+preserved/refused rather than claimed. User config.ini files, devices.conf,
+pairing cache and custom files stay in place; backups include mapper bindings,
+HID settings, devices.conf and cache (which can contain pairing keys). Keep
+backups private. Firmware USB/VNC jobs, jailbreak and Jobman are preserved.
+A failed install may leave partial files without a receipt; inspect those before
+retrying, rather than deleting an unrecognized directory automatically.
+
 ## Undo and recovery
 
 Turning Home off is reversible and keeps apps and data:
@@ -290,7 +385,8 @@ matches a checksum-verified release installed by put-kterm; an unrecognized
 version is left for manual inspection. Finally /mnt/us/klinux is removed.
 Notes and Bible data outside it remain in place. Amazon's app registry and
 web-app storage are retained; they contain user state and inert runtime entries,
-not boot jobs. Other packages, keyboard integrations and user files are untouched.
+not boot jobs. Receipt-owned Bluetooth program files are removed as described above; their
+user configuration and other packages are preserved.
 If any step fails, stop and inspect: earlier actions may already have completed.
 Do not bypass a failed mount or process check by deleting files manually.
 
@@ -308,7 +404,8 @@ Do not manually delete its files while relying on its SSH session.
 
 Follow this guide from step 1, reinstalling Jobman and its SSH key access first,
 then creating/provisioning a fresh Alpine image and deploying apps. Reinstall the
-optional native games, models and kterm through their put helpers as needed.
+Bluetooth tools before restoring their config, and optional native games, models
+and kterm through their put helpers as needed.
 With apps closed and the image already mounted:
 
 ```sh

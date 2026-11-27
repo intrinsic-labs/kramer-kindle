@@ -46,7 +46,7 @@ and safe switching are owned by [device.md](device.md#last-app-lifecycle). The p
 - **State:** legacy saved looks are ignored; the side in `/mnt/us/klinux/home-side`.
 - **Mac:** `bin/kindle-home on|lean|off|status`.
 - **Tests:** `apps/home/tests/launch.test.js`, `apps/home/tests/language.test.js`, `apps/test_page_lifecycle.py` (real scripts with disposable device-command fixtures).
-- **Notes:** The Bluetooth tile runs `BTManager.sh`, a library entry installed by kindle-hid-passthrough, not by this repo.
+- **Notes:** The Bluetooth tile runs `BTManager.sh`, the upstream library entry installed by `bin/put-hid-passthrough`.
 
 ### Controls panel
 - **ID:** `home.controls`
@@ -460,6 +460,8 @@ Every script in `bin/`, with the entry it belongs to.
 | `bin/bible-build` | Build the Bible text from an ePub | `app.bible` |
 | `bin/bible-put` | Send the Bible text | `app.bible` |
 | `bin/put-openrouter-key` | Put the OpenRouter key on the Kindle unseen | `app.loom` |
+| `bin/put-button-mapper` | Install pinned upstream mapper and library editor | `sys.bluetooth` |
+| `bin/put-hid-passthrough` | Install pinned upstream HID host and BT Manager | `sys.bluetooth` |
 | `bin/put-kterm` | Install kterm 2.6 | `term.terminal` |
 | `bin/put-doom` | Send Doom and its WAD | `game.doom` |
 | `bin/put-freedoom` | Send Freedoom Phase 1 and 2 | `game.freedoom` |
@@ -505,3 +507,26 @@ Chess ships original MIT-licensed SVG sources and generated piece PNGs;
 - **State:** External Mac backup and SHA-256 manifest; existing device lock.
 - **Tests:** `apps/test_kindle_recovery.py`.
 - **Recovery:** [Undo and recovery](install.md#undo-and-recovery) owns scope and commands.
+
+## Bluetooth packages and firmware network stubs
+
+- **ID:** sys.bluetooth
+- **Purpose:** Pair Bluetooth input devices and bind buttons through upstream managers.
+- **Reach:** Bluetooth tile (`apps/bluetooth/manifest.json`, external BTManager.sh);
+  Button Mapper library entry remains upstream MapperManager.sh (not a generated wrapper).
+- **Code:** `tools/kindle_extras/`, `device/bt/mapper.sh`,
+  `device/bt/stop.sh`, `device/bt/kindle-button-mapper.conf`,
+  `device/bt/hid-passthrough.conf`; `bin/kindle-root` owns system writes.
+- **Install:** `bin/put-button-mapper`, `bin/put-hid-passthrough`; no daemon starts
+  during installation. HID boot startup is opt-in.
+- **Backend:** Upstream loopback management APIs: 127.0.0.1:8321 (HID) and
+  127.0.0.1:8322 (mapper editor); no new LAN listeners.
+- **State:** /mnt/us/kindle-button-mapper/config.ini, /mnt/us/kindle_hid_passthrough/config.ini,
+  devices.conf and cache; private pairing keys are backed up, never committed.
+  Ownership receipts live under /mnt/us/klinux/extras.
+- **Tests:** `apps/test_kindle_extras.py`, `apps/test_kindle_recovery.py`, `apps/test_bt_mapper.py`.
+- **Removal:** Guarded `bin/kindle-uninstall` removes receipt-owned program files,
+  wrappers, rules and jobs; preserves user config and unknown installations.
+- **USB networking / VNC:** Stock firmware job stubs, absent executables and enable
+  flags on the inspected device. Not installed or removed by this project.
+  [Installation scope and security](install.md#bluetooth-and-network-tools) owns the details.

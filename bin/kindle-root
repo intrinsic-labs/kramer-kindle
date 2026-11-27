@@ -1,5 +1,5 @@
 #!/bin/sh
-# Guarded writes confined to this project's Upstart jobs; always restore read-only.
+# Guarded project jobs plus exact Bluetooth job/rule names; always restore read-only.
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 K=${KINDLE_K:-$HERE/k}
@@ -7,12 +7,25 @@ action=${1:-}
 case "$action" in
   install)
     job=${2:-}
-    case "$job" in klinux-*.conf) ;; *) exit 2 ;; esac
+    case "$job" in klinux-*.conf|kindle-button-mapper.conf|hid-passthrough.conf) ;; *) exit 2 ;; esac
     case "$job" in *[!a-zA-Z0-9_.-]*|*..*) exit 2 ;; esac
     "$K" "set -e; t=\$(mktemp /tmp/klinux-job.XXXXXX); trap 'exit 1' HUP INT TERM; trap 'mntroot ro >/dev/null 2>&1; rm -f \"\$t\"' EXIT; cat >\"\$t\"; mntroot rw >/dev/null; cp \"\$t\" /etc/upstart/$job; sync; mntroot ro >/dev/null"
+    ;;
+  install-rule)
+    rule=${2:-}
+    case "$rule" in 99-hid-keyboard.rules|99-kindle-button-mapper-pointer.rules) ;; *) exit 2 ;; esac
+    "$K" "set -e; t=\$(mktemp /tmp/klinux-rule.XXXXXX); trap 'exit 1' HUP INT TERM; trap 'mntroot ro >/dev/null 2>&1; rm -f \"\$t\"' EXIT; cat >\"\$t\"; mntroot rw >/dev/null; cp \"\$t\" /etc/udev/rules.d/$rule; sync; mntroot ro >/dev/null"
+    ;;
+  remove-extra)
+    case "${2:-}" in
+      mapper) job=kindle-button-mapper.conf; rule=99-kindle-button-mapper-pointer.rules ;;
+      hid) job=hid-passthrough.conf; rule=99-hid-keyboard.rules ;;
+      *) exit 2 ;;
+    esac
+    "$K" "set -e; trap 'exit 1' HUP INT TERM; trap 'mntroot ro >/dev/null 2>&1' EXIT; mntroot rw >/dev/null; rm -f /etc/upstart/$job /etc/udev/rules.d/$rule; sync; mntroot ro >/dev/null"
     ;;
   remove)
     "$K" 'set -e; trap "exit 1" HUP INT TERM; trap "mntroot ro >/dev/null 2>&1" EXIT; mntroot rw >/dev/null; rm -f /etc/upstart/klinux-*.conf; sync; mntroot ro >/dev/null'
     ;;
-  *) echo 'usage: kindle-root install klinux-NAME.conf < FILE | remove' >&2; exit 2 ;;
+  *) echo 'usage: kindle-root install JOB.conf | install-rule RULE | remove-extra mapper|hid | remove' >&2; exit 2 ;;
 esac

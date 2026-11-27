@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+"""Install a checksum-pinned Bluetooth release; never execute its installer."""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from kindle_extras.install import main
+sys.exit(main('mapper'))

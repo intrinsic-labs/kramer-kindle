@@ -19,14 +19,13 @@ These were recorded on the device; the code relies on the screen size (`games/ki
 the single core (`llm/Dockerfile`) and the missing TUN (`device/net/tailscale.sh`).
 
 Third-party pieces on the Kindle that this repo does not install: Jobman (`/mnt/us/jobman`,
-its dropbear is our SSH server), FBInk (`/mnt/us/libkh/bin/fbink`), and
-[kindle-hid-passthrough](https://github.com/zampierilucas/kindle-hid-passthrough) (BT Manager and
-the Bluetooth keyboard service). kterm is installed by `bin/put-kterm`.
+its dropbear is our SSH server) and FBInk (`/mnt/us/libkh/bin/fbink`).
+Bluetooth releases use the [installation helpers](install.md#bluetooth-and-network-tools). kterm is installed by `bin/put-kterm`.
 KOReader was removed on 2026-11-26 at Asher's request; to bring it back, install the upstream KOReader Kindle package the usual way.
 
 ## Bluetooth button mapper
 
-The optional third-party Kindle Button Mapper lives at `/mnt/us/kindle-button-mapper`,
+The downloaded third-party Kindle Button Mapper lives at `/mnt/us/kindle-button-mapper`,
 with the Upstart job `/etc/upstart/kindle-button-mapper.conf`. It consumed about 7.5% CPU
 even with Bluetooth off (150 ticks in 20 seconds, sleeping in `hrtimer_nanosleep`: a poll
 loop). `device/bt/mapper.sh sync` gates that job on `com.lab126.btfd BTstate`: on starts
@@ -38,7 +37,8 @@ state does nothing. It never enables Bluetooth or changes the rootfs job.
 The binary's stable-run reset of `boot_attempts` is unknown. Immediately before each
 start it issues, the gate resets `/mnt/us/kindle-button-mapper/boot_attempts` to zero,
 so deliberate Bluetooth cycles cannot exhaust the job's three-start boot guard. This
-counter is the only mapper file it writes; a failed reset prevents the start. The
+counter is the only mapper file it writes; a failed reset prevents the start.
+The disable-button-mapper flag blocks sync. The
 short shared lock `/tmp/klinux-bt-mapper.lock` keeps overlapping callers from resetting
 the counter during another start. Upstart still owns respawn and crash handling.
 
@@ -99,20 +99,23 @@ image fails until it is copied again; `device/power/busy.sh` and every app launc
 
 ## Boot jobs on the system partition
 
-Upstart jobs we install in `/etc/upstart/`. Each is the only file its script writes to the
-system partition, is written once (`mntroot rw`, copy, `mntroot ro`) and does nothing without
-its flag.
+Upstart jobs installed through guarded `bin/kindle-root` writes in /etc/upstart.
+Bluetooth helpers additionally install their exact-name udev rules. Root returns
+read-only on success or failure. Bluetooth job names remain upstream-compatible.
 
 | Job | Source | Installed by | Starts on | Does |
 |---|---|---|---|---|
 | `klinux-home.conf` | `device/home/klinux-home.conf` | `bin/kindle-home on` or `lean` | `framework_ready` | With `home-launcher`: `device/home/boot.sh` restores STAY AWAKE from `stay-awake`, shows the launcher and runs `watch.sh` |
 | `klinux-tailnet.conf` | `device/net/klinux-tailnet.conf` | `bin/kindle-tailnet on` | `framework_ready` | With `tailnet-always`: `device/net/always.sh` |
 | `klinux-screensavers.conf` | `device/screensaver/klinux-screensavers.conf` | `bin/kindle-wallpapers` | `mounted_varLocal` | Bind-mounts `/var/local/screensavers` over the stock pictures, if it holds any |
+| `kindle-button-mapper.conf` | `device/bt/kindle-button-mapper.conf` | `bin/put-button-mapper` | userstore | With Bluetooth on and no disable-button-mapper flag: mapper, three-attempt crash guard |
+| `hid-passthrough.conf` | `device/bt/hid-passthrough.conf` | `bin/put-hid-passthrough --autostart` only | framework_ready | HID host; off by default, Upstart respawn limit |
 
 ## Flag files
 
 | Flag | Set by | Means |
 |---|---|---|
+| `/mnt/us/klinux/disable-button-mapper` | USB / authorized operator | Persistent mapper disable; stop a running mapper separately |
 | `/mnt/us/klinux/home-launcher` | `bin/kindle-home on` or `lean` | The launcher is the home screen. Delete it over USB and restart to get the stock Kindle back |
 | `/mnt/us/klinux/home-lean` | `bin/kindle-home lean` | Stop Amazon's home app and framework while the launcher is in front |
 | `/mnt/us/klinux/prefs/icons` | `device/home/control.sh` `/prefs?icons=0` or `/prefs?icons=1` | Shared menu icons; absent or `0`: off, `1`: on. GET `/prefs` returns all shared prefs; apps cache the answer for first paint and refresh asynchronously |

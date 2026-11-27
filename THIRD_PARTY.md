@@ -39,10 +39,11 @@ engine separately.
 | doomgeneric, id Software, Simon Howard and contributors | `games/Dockerfile` pins e257a09527062bfb986b6e5e0780839b6cbd5b71; Kindle integration in `games/doom/src/` | GPL-2.0-or-later, confirmed by the [pinned source header](https://raw.githubusercontent.com/ozkl/doomgeneric/e257a09527062bfb986b6e5e0780839b6cbd5b71/doomgeneric/d_main.c). Game data is separate. |
 | Freedoom | `bin/put-freedoom`; /mnt/us/klinux/games/freedoom holds the WADs, COPYING.txt and CREDITS.txt | BSD-3-Clause; [v0.13.0 license](https://raw.githubusercontent.com/freedoom/freedoom/v0.13.0/COPYING.adoc). The helper fetches release data with both notices; do not separate them. The [local license](docs/licenses/LICENSE-Freedoom) also accompanies the Freedoom screenshot in this repository. |
 | llama.cpp | `llm/Dockerfile`, tag v0.9.0; builds in `dist/` | MIT; [upstream license](https://raw.githubusercontent.com/ggml-org/llama.cpp/v0.9.0/LICENSE). Model weights are separate, not included or licensed by this repository. Read each model’s own terms before downloading or distributing it. |
+| Kindle Button Mapper, zampierilucas | `bin/put-button-mapper`; v1.8.1, kindle-button-mapper-armv7.tar.gz; SHA-256 pinned in `tools/kindle_extras/releases.py` | GPL-3.0-or-later per [pinned README](https://github.com/zampierilucas/kindle-button-mapper-rs/blob/v1.8.1/README.md); [source and license](https://github.com/zampierilucas/kindle-button-mapper-rs/tree/v1.8.1). Upstream MapperManager.sh and assets remain upstream code. |
+| Kindle HID Passthrough, zampierilucas | `bin/put-hid-passthrough`; v3.20.0, kindle-hid-passthrough-armv7.tar.xz; SHA-256 pinned in `tools/kindle_extras/releases.py` | GPL-3.0-or-later per [pinned README](https://github.com/zampierilucas/kindle-hid-passthrough/blob/v3.20.0/README.md); [source and license](https://github.com/zampierilucas/kindle-hid-passthrough/tree/v3.20.0). Bundled Python, Bumble, libraries and kernel modules retain their own terms; see upstream build recipes and module source instructions. BTManager.sh stays upstream. |
 | kterm | `bin/put-kterm`, /mnt/us/extensions/kterm | GPL-3.0; [upstream COPYING](https://raw.githubusercontent.com/bfabiszewski/kterm/master/COPYING). The downloaded package’s libraries and assets retain their own notices. |
 
-Alpine and its packages, Jobman, the jailbreak, optional Bluetooth tools and
-Amazon firmware are separately installed software, not project MIT code.
+Alpine and its packages, Jobman, the jailbreak, Amazon firmware are separately installed software, not project MIT code.
 Their own packages carry their licenses. Proprietary system fonts used on the
 Kindle are not supplied here. ESV text and commercial Doom WADs are not included;
 see [Bible imports](docs/bible.md) and [game data](docs/games.md).
@@ -94,3 +95,45 @@ after decoding its preformatted text. Use this source for comparisons: the
 author's separate HTML page loses spaces in grids 99, 154 and 155. The live
 plain-text URL is unavailable; the archived source and archived permission
 remain the evidence for the unchanged-distribution condition.
+
+## Bluetooth and firmware tool provenance
+
+The Bluetooth helpers fetch public release archives; no binaries are committed.
+`docs/licenses/LICENSE-Bluetooth-Tools` is the unmodified GPLv3 text from both
+pinned projects (SHA-256 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986).
+The helpers install it and a source-version pointer with each download. This
+project's MIT license covers its host installers, ownership checks and boot
+policy, not the downloaded upstream managers. Redistributors must separately
+provide corresponding source, build scripts and dependency notices for the exact
+binary packages; these download helpers do not create an MIT-only distribution.
+
+Read-only device inspection identified both library scriptlets as byte-identical
+to the pinned releases. The HID launcher SHA-256 is
+8bea5e753d1263a695d238d5c39c388bc9bd342e51422dc5ddbe67acd8ab5229,
+also identical to v3.20.0. The installed mapper binary SHA-256 is
+c495c55f10185134b3049c4e9077ef367c0d9811e92112b6dd0ef36ae24214d6;
+its exact release was not established and differs from the v1.8.1 download.
+The installed directories have no top-level README/LICENSE. Mapper scripts,
+Illusion editor assets, a boot-attempt guard and pointer rule accompany the
+mapper. HID includes a frozen Python runtime and libraries, modules, keyboard
+classification rule, config.ini, devices.conf and private pairing cache.
+The repository already supplied `apps/bluetooth/manifest.json`,
+`device/bt/mapper.sh`, Home hooks and `apps/test_bt_mapper.py`, not these binaries.
+
+USB networking's inspected usbnet-autostart.conf and usbnetd.conf are Amazon
+firmware jobs, also listed in the
+[firmware Upstart inventory](https://kindlemodding.org/kindle-hacking/upstart-diagram.html).
+They name usbnetd and a factory-command script, neither present on the device.
+No public release, source repository, individual author or redistribution license
+was established for those exact components. They are omitted and firmware jobs
+remain untouched; they are not attributed to unrelated USBNetwork packages.
+
+The inspected vnc.conf is likewise a firmware job; its x11vnc executable is
+absent. The general upstream [x11vnc project](https://github.com/LibVNC/x11vnc)
+is continued by LibVNC and credits its original author as runge,
+and uses GPL-2.0-or-later. That does not identify an Amazon Kindle binary build,
+its release or the firmware job's license. No matching public Kindle release
+was established; both job and binary are omitted. Its firmware invocation uses
+`-nopw`, so supplying an unrelated executable would also enable unsafe access.
+[Installation scope](docs/install.md#bluetooth-and-network-tools) owns enable/disable
+and removal policy for all four tools.

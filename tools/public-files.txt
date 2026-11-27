@@ -440,6 +440,7 @@ apps/test_docs.py
 apps/test_extra_apps.py
 apps/test_helper_lifecycle.py
 apps/test_home_light.py
+apps/test_kindle_extras.py
 apps/test_kindle_lock.py
 apps/test_kindle_place.py
 apps/test_kindle_recovery.py
@@ -473,8 +474,10 @@ bin/kindle-tap
 bin/kindle-uninstall
 bin/kindle-utility
 bin/kindle-wallpapers
+bin/put-button-mapper
 bin/put-doom
 bin/put-freedoom
+bin/put-hid-passthrough
 bin/put-kterm
 bin/put-openrouter-key
 bin/put-puzzle-help
@@ -555,7 +558,10 @@ design/mockups/settings.html
 design/mockups/snapmenu.js
 design/mockups/system.css
 design/mockups/system.html
+device/bt/hid-passthrough.conf
+device/bt/kindle-button-mapper.conf
 device/bt/mapper.sh
+device/bt/stop.sh
 device/enter.sh
 device/env.sh
 device/games/run.sh
@@ -631,6 +637,7 @@ docs/extra-apps.md
 docs/feature-map.md
 docs/games.md
 docs/install.md
+docs/licenses/LICENSE-Bluetooth-Tools
 docs/licenses/LICENSE-DepartureMono
 docs/licenses/LICENSE-Freedoom
 docs/licenses/LICENSE-Lucide-Feather
@@ -959,6 +966,12 @@ tools/kindle_data/paths.py
 tools/kindle_data/restore.py
 tools/kindle_data/transport.py
 tools/kindle_data/uninstall.py
+tools/kindle_extras/__init__.py
+tools/kindle_extras/install.py
+tools/kindle_extras/ownership.py
+tools/kindle_extras/package.py
+tools/kindle_extras/releases.py
+tools/kindle_extras/remove.py
 tools/public-files.txt
 tools/public_boundary.py
 tools/public_history.py
