@@ -1,0 +1,10 @@
+#!/bin/sh
+# Puts Puzzles on the Kindle: the binary built by games/build.sh, its how-to texts and font, its library entry and the games runner.
+set -e
+cd "$(dirname "$0")/.."
+[ -x dist/puzzles/puzzles ] || games/build.sh
+G=/mnt/us/klinux/games/puzzles
+bin/k "mkdir -p $G && cat >$G/puzzles.new && chmod +x $G/puzzles.new && mv $G/puzzles.new $G/puzzles" <dist/puzzles/puzzles
+bin/put-puzzle-help
+bin/k "cat >/mnt/us/documents/Puzzles.sh && ls -l $G" <device/launcher/Puzzles.sh
+bin/k "mkdir -p /mnt/us/klinux/device/games && cat >/mnt/us/klinux/device/games/run.sh" <device/games/run.sh

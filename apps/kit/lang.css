@@ -1,0 +1,124 @@
+/* ---- Type tokens ---- */
+
+.k-language { font-family: Bookerly, Georgia, serif; font-size:40px; line-height:1.4; font-weight:normal; }
+.k-reading  { font-family: Bookerly, Georgia, serif; }
+.k-cardo    { font-family: Cardo, Georgia, serif; }
+.k-mono     { font-family: "Departure Mono", monospace; }
+.k-title    { font-size: 44px; }
+.k-ui { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-weight: normal; font-size: 24px;
+              text-transform: uppercase; letter-spacing: 0.12em; }
+.k-ui.k-mono { font-family: "Departure Mono", monospace; }   /* Loom's labels and controls keep the mono */
+.k-button   { font-size: 26px; }
+.k-page-number   { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; }
+
+/* ---- Top bar: 96px, no rule ---- */
+.k-bar { position: absolute; top: 0; left: 0; right: 0; height: 96px; }
+.k-bar .k-mbtn { position: absolute; right: 0; top: 0; width: 140px; height: 96px; line-height: 96px; padding-left: 32px; box-sizing: border-box; }
+.k-bar .k-back { position:absolute; left:0; top:0; width:140px; height:96px; }
+.k-bar .k-title { position: absolute; left: 160px; right: 160px; top: 0; height: 96px; line-height: 96px; text-align: center;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-bar .k-act { min-width:48px; text-align:right; position: absolute; right: 140px; top: 0; height: 96px; line-height: 96px; max-width:180px; overflow:hidden; white-space:nowrap; }
+.k-bar.k-has-action .k-title { left:340px; right:340px; }
+.k-bar .k-act .k-u, .k-bar .k-mbtn .k-u { border-bottom: 2px solid #000; }
+/* the text-size icon: a small serif A, then a large one, in the reading face (never the label face) */
+.k-aa { font-family: Bookerly, Georgia, serif; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.k-aa .k-s { font-size: 26px; } .k-aa .k-l { font-size: 42px; margin-left: 2px; }
+.k-bar .k-act .k-aa { line-height: 96px; }
+/* the menu control: two crisp lines (whole pixels, 3px thick, even 11px gap) that turn into an x in exactly the same box */
+.k-bar .k-mbtn .k-burger, .k-bar .k-mbtn .k-xmark { position: absolute; right: 32px; top: 36px; width: 34px; height: 24px; }
+.k-chevron { position:absolute; left:32px; top:36px; width:34px; height:24px; }
+.k-chevron i { position:absolute; left:6px; width:18px; height:3px; background:#000; }
+.k-chevron .k-a { top:5px; -webkit-transform:rotate(-45deg); }
+.k-chevron .k-b { top:17px; -webkit-transform:rotate(45deg); }
+.k-burger i { position: absolute; left: 0; width: 34px; height: 3px; background: #000; }
+.k-burger i:first-child { top: 4px; } .k-burger i:last-child { top: 18px; }
+.k-xmark { display: inline-block; position: relative; width: 34px; height: 24px; vertical-align: middle; }
+.k-xmark i { position: absolute; left: -3px; top: 11px; width: 40px; height: 3px; background: #000; }
+.k-xmark i.k-a { -webkit-transform: rotate(45deg); } .k-xmark i.k-b { -webkit-transform: rotate(-45deg); }
+.k-bar .k-act .k-xmark { position: absolute; right: 0; top: 36px; }
+
+/* ---- The menu: drops from the top, full width, white, 2px rule along its bottom edge ---- */
+.k-menu { position: absolute; top: 0; left: 0; right: 0; background: #fff; border-bottom: 2px solid #000; z-index: 5; }
+.k-menu .k-rows { padding-top: 4px; padding-bottom: 16px; }
+.k-row { position: relative; height: 88px; line-height: 88px; padding: 0 32px; white-space: nowrap; }
+.k-row .k-label { float: left; font-size: 40px; }
+/* dot leaders: a row of periods runs behind the label and the value, which sit on white; leaders.js adds the span */
+.k-row { overflow: hidden; }
+.k-row .k-dots { position: absolute; left: 0; right: 32px; top: 4px; padding-left: 32px; line-height: 88px; height: 88px; overflow: hidden; white-space: nowrap; z-index: 0;
+              font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 24px; letter-spacing: 0.22em; color: #000; }
+.k-row .k-label, .k-row .k-value { background: #fff; position: relative; z-index: 1; }
+.k-row .k-label { padding-right: 14px; }
+.k-row .k-value { padding-left: 14px; }
+.k-row .k-value { float: right; }
+.k-row .k-value { position: relative; top: 6px; }
+.k-row .k-label.k-ui { font-size: 24px; }
+.k-row .k-value.k-chev { top: 0; }
+.k-row .k-chev { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 40px; }
+.k-gap { height: 40px; }
+.k-section { padding: 28px 32px 0 32px; height: 44px; line-height: 44px; }
+/* a choice (blocks): an empty 2px box; the chosen one is a solid black box with white text. Bigger to tap on e-ink. */
+.k-ch { display: inline-block; border: 2px solid #000; padding: 11px 20px; margin-left: 12px; min-width: 24px; text-align: center; line-height: 28px;
+      background: #fff; vertical-align: middle; }
+.k-ch.k-first { margin-left: 0; }
+.k-ch.on { background: #000; color: #fff; }
+.k-row .k-sub { clear: both; }
+
+/* ---- Row icons (standard): a Lucide line icon (ISC, vendored in icons/) at the row's text size, before the label ---- */
+.k-ico { width: 40px; height: 40px; vertical-align: middle; margin-right: 20px; position: relative; top: -3px; }
+
+/* the text-size icon as a row icon: the same serif small-A, large-A as the top bar, at the icon size (52 + 8 = the 60px icon cell) */
+.k-ico-aa { display: inline-block; width: 40px; margin-right: 20px; vertical-align: middle; position: relative; top: -3px; line-height: 40px; white-space: nowrap; font-family: Bookerly, Georgia, serif; }
+.k-ico-aa .k-s { font-size: 20px; } .k-ico-aa .k-l { font-size: 32px; margin-left: 1px; }
+
+
+.k-bar { z-index: 7; background: #fff; font-family: Bookerly, Georgia, serif; font-weight:normal; }
+.k-menu { top:96px; z-index:6; font-family:Bookerly, Georgia, serif; }
+.k-shade { position:absolute; top:96px; left:0; right:0; bottom:0; z-index:5; }
+.k-menu-number { height:72px; line-height:72px; text-align:center; }
+.k-menu .k-row.k-selected .k-label { text-decoration:underline; }
+.k-menu .k-label { max-width:65%; overflow:hidden; text-overflow:ellipsis; }
+.k-menu .k-value { max-width:75%; }
+.k-menu .k-choices-label { max-width:35%; }
+.k-hidden { display:none !important; }
+.k-immersive .k-bar { display:none; }
+@media (orientation:landscape) {
+ .k-menu { bottom:0; left:auto; right:0; width:688px; border-bottom:0; border-left:2px solid #000; }
+ .k-menu .k-rows { padding-top:4px; }
+ .k-menu .k-gap { height:24px; }
+ .k-menu .k-row { padding:0 24px; }
+ .k-menu .k-row .k-dots { padding-left:24px; right:24px; }
+ .k-menu .k-section { padding:20px 24px 0; height:52px; }
+ .k-menu .k-ch { padding:11px 12px; margin-left:8px; }
+ .k-menu .k-ch.k-first { margin-left:0; }
+ .k-menu .k-row .k-label { font-size:36px; }
+ .k-menu .k-ico, .k-menu .k-ico-aa { margin-right:14px; }
+ .k-menu-number { position:absolute; left:0; right:0; bottom:36px; height:34px; line-height:34px; }
+ .k-menu-open .k-page { left:0 !important; right:690px !important; }
+ .k-menu-open .k-page-number { left:0 !important; right:690px !important; }
+}
+
+/* Standard controls: Ember caps, square frames, and a brief pressed inversion. */
+.k-btn { display:inline-block; min-width:200px; min-height:88px; line-height:84px;
+ padding:0 36px; box-sizing:border-box; border:2px solid transparent; border-radius:0;
+ background:#fff; color:#000; text-align:center; font-family:"Amazon Ember",Helvetica,Arial,sans-serif;
+ font-size:26px; font-weight:normal; letter-spacing:0.12em; text-transform:uppercase; }
+.k-btn.k-outline { border-color:#000; }
+.k-btn.k-filled, .k-btn:active { background:#000; color:#fff; }
+.k-btn.k-filled { border-color:#000; }
+
+.k-btn.k-mono { font-family:"Departure Mono", monospace; }
+
+/* Bottom destinations: words (A), or icons over words (B), following Icons. */
+#tabs.k-tabs { position:absolute; left:32px; right:32px; bottom:24px; height:96px; }
+.k-tabs .k-tab { position:absolute; top:0; height:96px; line-height:96px; text-align:center; }
+.k-tabs .k-tab-on:before { content:''; position:absolute; left:50%; margin-left:-48px;
+ bottom:12px; width:96px; height:5px; background:#000; }
+#tabs.k-tabs-icons { height:112px; }
+.k-tabs-icons .k-tab { height:112px; line-height:24px; }
+.k-tabs-icons .k-tab img { display:block; width:44px; height:44px; margin:16px auto 8px auto; }
+.k-tabs-icons .k-tab span { display:block; font-size:20px; line-height:24px; }
+.k-tabs-icons .k-tab-on span { font-weight:bold; }
+.k-tabs-icons .k-tab-on:before { display:none; }
+@media (orientation:landscape) {
+ .k-menu-open .k-tabs { visibility:hidden; }
+}

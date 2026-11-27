@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Prepare deploy's runtime tree without SSH. Destination must not exist."""
+import argparse
+import os
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'apps'))
+from manifest.staging import stage
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('target', type=Path)
+parser.add_argument('--extra-root', action='append', default=[])
+args = parser.parse_args()
+extras = args.extra_root + [p for p in os.environ.get('KINDLE_EXTRA_APPS', '').split(os.pathsep) if p]
+try:
+    stage(ROOT, args.target, extras)
+except ValueError as error:
+    parser.error(str(error))

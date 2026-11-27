@@ -1,0 +1,7 @@
+/* Reader frames only: the article page. The language itself is in language.css. */
+#art { position: absolute; top: 96px; left: 0; right: 0; padding: 0 40px; height: 1180px; overflow: hidden; font-size: 38px; line-height: 56px; }
+#art h1 { margin: 6px 0 0 0; font-size: 44px; line-height: 58px; font-weight: normal; }
+#art .by { margin: 10px 0 16px 0; line-height: 30px; }
+#art p { margin: 0 0 16px 0; }
+#art table { margin: 0; }
+#art td.ok, #art th.ok { width: 240px; }

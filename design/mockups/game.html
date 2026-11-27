@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Minesweeper</title>
+<link rel="stylesheet" href="language.css"><link rel="stylesheet" href="game.css">
+</head><body>
+<div class="bar">
+  <div class="mbtn"><span class="burger"><i></i><i></i></span></div>
+  <div class="title">Minesweeper</div>
+</div>
+<div class="status ui">10 mines left to flag</div>
+<table id="board"></table>
+<div id="foot" class="ui button">
+  <div class="seg"><span class="ch first on">Dig</span><span class="ch">Flag</span></div>
+  <div class="btn outline">New</div>
+  <div class="size"><span class="ch first on">9&times;9</span><span class="ch">12&times;12</span><span class="ch">16&times;16</span></div>
+</div>
+<script>
+var rows = ['...1#####', '...1#####', '...12####', '11..1####', '#1..1####', '#1111####', '#########', '#########', '#########'], h = '', r, c, ch;
+for (r = 0; r < rows.length; r++) {
+  h += '<tr>';
+  for (c = 0; c < 9; c++) {
+    ch = rows[r].charAt(c);
+    h += ch === '#' ? '<td></td>' : '<td class="o">' + (ch === '.' ? '' : ch) + '</td>';
+  }
+  h += '</tr>';
+}
+document.getElementById('board').innerHTML = h;
+</script>
+</body></html>

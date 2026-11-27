@@ -1,0 +1,12 @@
+{
+  "id": "bluetooth",
+  "name": "Bluetooth",
+  "entry": "BTManager.sh",
+  "kind": "external",
+  "shelf": {
+    "name": "Work",
+    "order": 0,
+    "folder": false
+  },
+  "order": 6
+}

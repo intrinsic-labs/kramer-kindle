@@ -1,0 +1,29 @@
+#!/bin/sh
+# The one thing the Kindle's utility key may run on this Mac (its forced
+# command in ~/.ssh/authorized_keys). The key has no passphrase, so whoever
+# holds the Kindle can ask for exactly what is listed here and nothing else:
+#
+#   reading               the pages queued for the Reader app, as a tar
+#   reading sent <id>...  those arrived; drop them from the queue
+#   notes                 a tar of the Notes app's notes on stdin, kept as a
+#                         backup in one folder (bin/kindle-notes)
+#
+# To let the Kindle do one more thing, add a word here that runs one script.
+# What the Kindle sent is only ever split into words: never run or evaluated.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+set -f
+set -- $SSH_ORIGINAL_COMMAND
+case "$1" in
+  reading)
+    shift
+    SSH_ORIGINAL_COMMAND="$*" exec "$HERE/kindle-outbox"
+    ;;
+  notes)
+    [ $# -eq 1 ] || { echo "not allowed" >&2; exit 2; }
+    exec "$HERE/kindle-notes"
+    ;;
+  *)
+    echo "not allowed" >&2
+    exit 2
+    ;;
+esac

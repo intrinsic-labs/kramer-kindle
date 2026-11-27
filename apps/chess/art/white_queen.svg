@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <title>White queen</title>
+  <g transform="translate(56 107.61) scale(1.25878049) translate(-56 -99)">
+    <path d="M31 45 L25 23 L40 34 L43 17 L56 32 L69 17 L72 34 L87 23 L81 45 L76 53 L70 57 L68 63 C65 73 69 82 79 88 L85 93 V99 H27 V93 L33 88 C43 82 47 73 44 63 L42 57 L36 53 Z" fill="#fff" stroke="#000" stroke-width="1.763612" stroke-linejoin="round"/>
+    <path d="M33 45 H79 M37 53 H75 M44 62 H68 M35 88 H77 M31 94 H81" fill="none" stroke="#000" stroke-width="1.763612" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

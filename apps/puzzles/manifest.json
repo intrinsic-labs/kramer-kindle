@@ -1,0 +1,16 @@
+{
+  "id": "puzzles",
+  "name": "Puzzles",
+  "entry": "Puzzles.sh",
+  "kind": "script",
+  "shelf": {
+    "name": "Books",
+    "order": 1,
+    "folder": false
+  },
+  "order": 8,
+  "folder": {
+    "name": "Games",
+    "order": 0
+  }
+}

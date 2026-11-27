@@ -1,0 +1,79 @@
+/* Landscape (1448 x 972 page area). Only layout changes; every part of the language is the same.
+   Frames carry body.land plus one class per screen. */
+body.land { width: 1448px; height: 972px; }
+.land .col { float: left; width: 724px; }
+.land .rows:after { content: ""; display: block; clear: both; }
+
+/* reading apps: two columns of ~34 characters, page turns still by thirds */
+.land #page, .land #art { -webkit-column-count: 2; -webkit-column-gap: 96px; height: 800px; padding: 0 48px; }
+.land #page .chap { font-size: 64px; line-height: 100px; }
+.land #art td.ok, .land #art th.ok { width: 150px; white-space: nowrap; }
+.land #art th.ok + th.ok, .land #art td.ok + td.ok { width: 240px; }
+.land #art .by { margin-bottom: 12px; }
+
+/* notes: the date and tags move to the end of the title line */
+.land #list { padding: 0 48px; }
+.land .note { position: relative; padding: 18px 0; }
+.land .note .m { white-space: nowrap; position: absolute; right: 0; top: 24px; margin: 0; }
+.land .note .t { padding-right: 420px; white-space: nowrap; overflow: hidden; }
+.land #list.peek { display: none; }
+
+/* loom: text on the left, the tool bar becomes a rail on the right */
+.land #node { left: 0; right: auto; width: 936px; top: 120px; }
+.land #tools { left: 1016px; right: auto; width: 400px; top: 200px; height: 330px; }
+.land #tools .btn { left: 0 !important; }
+.land #tools .sq { top: 0; }
+.land #tools .sq.a { left: 0 !important; } .land #tools .sq.b { left: 104px !important; }
+.land #tools .sq.c { left: 208px !important; } .land #tools .sq.d { left: 312px !important; }
+.land #tools .gen { top: 128px; width: 400px !important; }
+.land #tools .wr { top: 232px; width: 400px !important; }
+.land #node-cap { left: 1016px; top: 140px; }
+
+/* minesweeper: board left, controls stacked on the right */
+.land #board { top: 120px; left: 48px; width: 810px; }
+.land #board td { width: 90px; height: 90px; line-height: 90px; font-size: 42px; }
+.land .status { left: 928px; top: 130px; }
+.land #foot { left: 928px; right: 32px; top: 200px; height: 640px; }
+.land #foot .seg { top: 0; left: 0; }
+.land #foot .btn { left: 0; top: 140px; width: 200px; }
+.land #foot .size { left: 0; right: auto; top: 320px; }
+.land #foot .lab2 { position: absolute; left: 0; white-space: nowrap; }
+
+/* home: moon, clouds and date on the left; the launcher grid on the right; the Games card is the same small card, centred over the right half */
+.land #moon { left: 130px; top: 130px; width: 360px; height: 360px; }
+.land .cloud.bk { top: 195px; left: 0; width: 600px; height: 110px; }
+.land .cloud.fr { top: 350px; left: 170px; width: 560px; height: 103px; }
+.land #dots { left: 690px; }
+.land #date { right: auto; width: 620px; top: 650px; }
+.land #sub { right: auto; width: 620px; top: 750px; }
+.land #tiles { left: 720px; top: 290px; width: 680px; }
+.land #tiles .t { margin: 0 16px; }
+.land.open #date, .land.open #sub { display: block; }
+.land #folder { top: 174px; left: 690px; }
+
+/* landscape menu: a half-screen drawer from the left edge, under the top bar (the bar keeps the toggle in the same spot) */
+.land .drawer { position: absolute; left: 0; top: 96px; bottom: 0; width: 688px; background: #fff; border-right: 2px solid #000; z-index: 5; }
+.land .drawer .rows { padding-top: 4px; }
+.land .drawer .gap { height: 24px; }
+.land .drawer .mrow { padding: 0 24px; }
+.land .drawer .mrow .dots { padding-left: 24px; right: 24px; }
+.land .drawer .msec { padding: 20px 24px 0 24px; height: 52px; }
+.land .drawer .ch { padding: 11px 12px; margin-left: 8px; }
+.land .drawer .ch.first { margin-left: 0; }
+.land .drawer .mrow .k { font-size: 36px; }
+.land .drawer .ico { margin-right: 14px; }
+.land .drawer .ico-aa { margin-right: 14px; }
+.land .drawer .dpg { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; }
+.land .drawer.full { top: 0; }
+.land .drawer .bar .title { left: 90px; right: 90px; }
+
+/* while a drawer is open the page reflows into the right half, so every visible line is whole; its page number moves to the half's centre */
+.land.dopen #page, .land.dopen #art { left: 690px; -webkit-column-count: 1; padding: 0 40px; }
+.land.dopen .pageno { left: 690px; }
+.land.dopen #list { left: 690px; padding: 0 40px; }
+.land.dopen .note { padding: 8px 0; }
+.land.dopen .note .m { position: static; margin-top: 4px; }
+.land.dopen .note .t { padding-right: 0; white-space: normal; }
+.land #card { top: 140px; left: 690px; }
+.land .drawer.fullw { width: 1448px; border-right: 0; }
+.land.card .cloud.fr, .land.open .cloud.fr { display: block; }   /* landscape: the card or Games sits in the right half, so the moon keeps both clouds */

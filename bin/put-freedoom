@@ -1,0 +1,47 @@
+#!/bin/sh
+# Puts Freedoom (BSD-3-Clause free game data for the Doom engine, https://freedoom.github.io/) on the
+# Kindle: freedoom1.wad (Phase 1) and freedoom2.wad (Phase 2) from the latest GitHub release of
+# freedoom/freedoom, with its licence. The engine is the same binary as Doom (bin/put-doom sends it).
+# The zip is checked against the SHA-256 the release itself publishes (freedoom-<version>-CHECKSUM);
+# if that file cannot be read, against the sum recorded below for the version it was written with.
+# The download is untrusted data: it goes into its own empty folder, and only the two data files and
+# the licence are taken out of it, by name. Resumable, one file at a time (bin/kindle-put).
+set -e
+cd "$(dirname "$0")/.."
+PINNED_VERSION=0.13.0
+PINNED_SHA256=3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59
+G=/mnt/us/klinux/games/freedoom
+REPO=https://github.com/freedoom/freedoom
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"; bin/kindle-hold off >/dev/null 2>&1 || true' EXIT
+
+TAG=$(curl -fsSL -o /dev/null -w '%{url_effective}' "$REPO/releases/latest" | sed 's|.*/||')
+VER=${TAG#v}
+case "$VER" in [0-9]*) ;; *) echo "could not read the latest release ($TAG)" >&2; exit 1 ;; esac
+ZIP="freedoom-$VER.zip"
+echo "Freedoom $VER"
+mkdir "$TMP/dl" "$TMP/out"
+curl -fsSL -o "$TMP/dl/$ZIP" "$REPO/releases/download/$TAG/$ZIP"
+WANT=$(curl -fsSL "$REPO/releases/download/$TAG/freedoom-$VER-CHECKSUM" 2>/dev/null |
+       sed -n "s/^SHA256 ($ZIP) = \([0-9a-f]\{64\}\)\$/\1/p")
+if [ -z "$WANT" ]; then
+  [ "$VER" = "$PINNED_VERSION" ] || { echo "no published checksum for $VER and none recorded: not sending it" >&2; exit 1; }
+  WANT=$PINNED_SHA256
+fi
+GOT=$(shasum -a 256 "$TMP/dl/$ZIP" | cut -d' ' -f1)
+[ "$GOT" = "$WANT" ] || { echo "checksum differs for $ZIP ($GOT, wanted $WANT)" >&2; exit 1; }
+unzip -q -j "$TMP/dl/$ZIP" "freedoom-$VER/freedoom1.wad" "freedoom-$VER/freedoom2.wad" \
+      "freedoom-$VER/COPYING.txt" "freedoom-$VER/CREDITS.txt" -d "$TMP/out"
+
+bin/kindle-hold 900 >/dev/null || true
+# phase1/ and phase2/ are where each game runs from (device/launcher/Freedoom*.sh): the engine keeps
+# its settings and saves in the folder it runs from, so the two phases and Doom do not share them.
+bin/k "mkdir -p $G/phase1 $G/phase2"
+# Freedoom's larger levels can pass vanilla's 180 KB savegame limit, which would end the game with
+# "Savegame buffer overrun"; a settings file that turns the limit off, only where there is none yet.
+bin/k "for p in phase1 phase2; do [ -f $G/\$p/default.cfg ] || echo vanilla_savegame_limit 0 >$G/\$p/default.cfg; done"
+for f in freedoom1.wad freedoom2.wad COPYING.txt CREDITS.txt; do
+  HAVE=$(bin/k "md5sum < $G/$f 2>/dev/null" | tail -1 | cut -d' ' -f1)
+  [ "$HAVE" = "$(md5 -q "$TMP/out/$f")" ] && { echo "$f is already there"; continue; }
+  bin/kindle-put "$TMP/out/$f" "$G/$f"
+done
+echo "Freedoom $VER is on the Kindle. Doom itself (bin/put-doom) must be there too: Freedoom runs on its binary."

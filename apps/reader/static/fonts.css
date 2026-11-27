@@ -1,0 +1,28 @@
+/* The faces: Cardo (shipped with the app and copied in by bin/deploy, as the Bible's is), the Kindle's own
+   Bookerly, and Amazon Ember for the small labels. The size classes (look.js) set the text's size and leading;
+   everything else is in em, so it follows. */
+@font-face { font-family: "Cardo"; src: url("Cardo-Regular.ttf") format("truetype"); font-weight: normal; font-style: normal; }
+@font-face { font-family: "Cardo"; src: url("Cardo-Bold.ttf") format("truetype"); font-weight: bold; font-style: normal; }
+@font-face { font-family: "Cardo"; src: url("Cardo-Italic.ttf") format("truetype"); font-weight: normal; font-style: italic; }
+
+#box, .row .t, .empty, .ahead h1, .cm { font-family: "Cardo", Bookerly, Georgia, serif; }
+html.f-bookerly #box, html.f-bookerly .row .t, html.f-bookerly .empty, html.f-bookerly .ahead h1,
+html.f-bookerly .cm { font-family: Bookerly, Georgia, serif; }
+
+.row .side b { font-family: "Cardo", Bookerly, Georgia, serif; }
+html.f-bookerly .row .side b { font-family: Bookerly, Georgia, serif; }
+
+.row .s, .row .side i, #pageLabel, .site, .tbl th, .chip, .mono,
+#preload .mono { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-weight: normal; }
+
+#box { font-size: 38px; line-height: 56px; }
+html.z-s #box { font-size: 33px; line-height: 45px; }
+html.z-l #box { font-size: 44px; line-height: 59px; }
+html.z-xl #box { font-size: 52px; line-height: 70px; }
+html.f-bookerly #box { font-size: 38px; line-height: 56px; }
+html.f-bookerly.z-s #box { font-size: 30px; line-height: 43px; }
+html.f-bookerly.z-l #box { font-size: 41px; line-height: 57px; }
+html.f-bookerly.z-xl #box { font-size: 48px; line-height: 66px; }
+
+#preload { position: absolute; left: -2000px; top: 0; font-family: "Cardo"; }
+#preload .mono { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; }

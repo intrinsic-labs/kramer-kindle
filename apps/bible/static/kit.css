@@ -1,0 +1,52 @@
+/* Shared look for the Kindle touch apps: black on white, no greys in text,
+   no animation, big targets. Sizes are the screen's own pixels (1072 wide,
+   about 1347 tall under the status bar); this WebKit has no flexbox, calc or
+   viewport units, so layout is absolute boxes and tables. */
+html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+body { font-family: Bookerly, Georgia, serif; font-size: 38px; line-height: 1.35; }
+.hidden { display: none; }
+.sans { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; }
+
+#head { position: absolute; top: 0; left: 0; right: 0; height: 190px; padding: 14px 32px 0 32px; overflow: hidden; }
+#head h1 { margin: 0; font-size: 76px; line-height: 92px; font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#head .sub { font-style: italic; font-size: 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#head.small h1 { font-size: 54px; line-height: 70px; white-space: normal; max-height: 140px; }
+#headTools { position: absolute; top: 18px; right: 20px; }
+.tool { display: inline-block; min-width: 96px; height: 96px; line-height: 92px; margin-left: 14px; padding: 0 12px;
+        text-align: center; border: 3px solid #000; font-size: 72px; font-family: Helvetica, Arial, sans-serif; }
+.tool.word { font-size: 32px; font-weight: bold; }
+#busy { position: absolute; top: 150px; right: 32px; font-family: Helvetica, Arial, sans-serif; font-size: 26px; }
+
+#box { position: absolute; top: 204px; bottom: 236px; left: 0; right: 0; overflow: hidden; border-top: 3px solid #000; }
+.eyebrow { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 25px; font-weight: bold; letter-spacing: 4px;
+           text-transform: uppercase; padding: 26px 32px 6px 32px; }
+.row { position: relative; padding: 18px 32px; border-bottom: 2px solid #000; min-height: 84px; }
+.row .t { font-size: 42px; line-height: 50px; }
+.row .s { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 27px; line-height: 36px; }
+.row.has-side { padding-right: 190px; }
+.row .side { position: absolute; top: 14px; right: 24px; }
+.row.has-lead { padding-left: 130px; }
+.row .lead { position: absolute; top: 18px; left: 28px; }
+.box { display: inline-block; width: 84px; height: 84px; line-height: 80px; text-align: center; border: 3px solid #000;
+       font-size: 54px; font-family: Helvetica, Arial, sans-serif; font-weight: bold; }
+.pick { display: inline-block; min-width: 110px; height: 76px; line-height: 74px; margin-left: 10px; text-align: center;
+        border: 3px solid #000; font-family: Helvetica, Arial, sans-serif; font-size: 28px; font-weight: bold; }
+.on { background: #000; color: #fff; }
+.para { padding: 12px 32px; }
+.para.small { font-size: 32px; }
+.empty { padding: 60px 40px; text-align: center; font-style: italic; }
+
+table.bar { position: absolute; left: 0; width: 100%; border-collapse: collapse; table-layout: fixed;
+            font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-weight: bold; }
+table.bar td { text-align: center; border: 3px solid #000; font-size: 34px; overflow: hidden; }
+#pages { bottom: 124px; }
+#pages td { height: 104px; font-size: 72px; }
+#pages td.label { font-size: 34px; font-weight: normal; }
+#pages.quiet td { color: #fff; }           /* one page: the bar stays, blank, so nothing jumps */
+#pages.quiet td.keep { color: #000; }
+#tabs { bottom: 0; }
+#tabs td { height: 120px; }
+
+#note { position: absolute; top: 380px; left: 60px; right: 60px; padding: 36px; border: 5px solid #000; background: #fff;
+        text-align: center; font-family: "Amazon Ember", Helvetica, Arial, sans-serif; z-index: 5; }
+.noteClose { margin: 30px auto 0 auto; width: 240px; height: 96px; line-height: 96px; border: 3px solid #000; font-weight: bold; }

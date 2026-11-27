@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>2048</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lang.css">
+<link rel="stylesheet" href="language.css">
+<link rel="stylesheet" href="kit-card.css">
+</head>
+<body>
+<div id="sub" class="k-ui"></div>
+<div id="note" class="hidden"></div>
+<table id="stats" class="bar"><tr>
+  <td class="stat"><span>SCORE</span><b id="score">0</b></td><td class="stat"><span>BEST</span><b id="best">0</b></td>
+  <td class="gap"></td><td id="undo" class="k-btn off" data-tap="undo">UNDO</td>
+  <td class="gap"></td><td class="k-btn k-outline" data-tap="fresh">NEW</td>
+</tr></table>
+<table id="board"></table>
+<table id="pad" class="bar">
+  <tr><td class="none"></td><td class="arrow k-btn k-outline" data-tap="up"><i class="up"></i></td><td class="none"></td></tr>
+  <tr><td class="arrow k-btn k-outline" data-tap="left"><i class="left"></i></td><td class="arrow k-btn k-outline" data-tap="down"><i class="down"></i></td><td class="arrow k-btn k-outline" data-tap="right"><i class="right"></i></td></tr>
+</table>
+<script src="kit.js"></script>
+<script src="kit-card.js"></script>
+<script src="kit-prefs.js"></script>
+<script src="kit-icons.js"></script>
+<script src="kit-menu.js"></script>
+<script src="game.js"></script>
+<script src="save.js"></script>
+<script src="swipe.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+<script src="chrome.js"></script>
+</body>
+</html>

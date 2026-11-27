@@ -1,0 +1,20 @@
+#sub { position:absolute; top:96px; left:32px; right:32px; height:40px; line-height:40px; }
+#pad { top:1000px; left:32px; width:432px; }
+#pad td.k-btn { display:table-cell; min-width:0; padding:0; border-width:2px; }
+#pad td:active .ar.u { border-bottom-color:#fff; }
+#pad td:active .ar.d { border-top-color:#fff; }
+#pad td:active .ar.l { border-right-color:#fff; }
+#pad td:active .ar.r { border-left-color:#fff; }
+#acts { top:1000px; left:500px; width:540px; border-spacing:12px; }
+#acts td.k-btn { display:table-cell; min-width:0; padding:0; height:88px; border:2px solid transparent; }
+#acts td.k-outline { border-color:#000; }
+#pick { top:152px; }
+#pager { top:auto; bottom:36px; }
+#pager td { border:0; font-size:26px; font-weight:normal; height:88px; }
+@media (orientation:landscape) {
+ #pad { top:280px; left:928px; width:432px; }
+ #acts { top:650px; left:900px; width:516px; }
+ #pick td { height:66px; }
+ #pick b { font-size:32px; line-height:36px; }
+ #pick span { font-size:22px; line-height:26px; }
+}

@@ -1,0 +1,28 @@
+/* Reader lists and frame; the shared language owns all chrome. */
+#busy { top:96px; right:40px; }
+#box { top:96px; bottom:100px; border:0; -webkit-user-select:none; }
+#pages { position:absolute; left:0; right:0; bottom:36px; text-align:center; }
+#pageLabel { display:inline-block; min-width:180px; }
+
+.on { background: #000; color: #fff; }
+.row { border-bottom: 0; padding: 28px 40px; min-height: 94px; }
+.row .t { font-size: 41px; line-height: 50px; max-height: 150px; overflow: hidden; }
+.row .s { font-size: 20px; line-height: 30px; margin-top: 12px; letter-spacing: 2px; text-transform: uppercase; }
+.row.has-side { padding-right: 220px; min-height: 94px; }
+.row .side { top: 0; bottom: 0; right: 24px; width: 170px; text-align: right; }
+.row .side .cnt { position: absolute; top: 50%; margin-top: -36px; right: 16px; line-height: 28px; }
+.row .side b { display: block; font-size: 40px; line-height: 44px; }
+.row .side i { font-style: normal; font-size: 17px; letter-spacing: 2px; text-transform: uppercase; }
+.chip { background: #000; color: #fff; padding: 2px 10px; margin-right: 12px; font-size: 18px; letter-spacing: 3px; }
+
+.noteBtns .noteClose { display: inline-block; margin: 30px 14px 0 14px; width: 300px; }
+
+.cm { margin-right: 40px; font-size: 34px; line-height: 44px; padding: 0 0 14px 0; word-wrap: break-word; }
+.cm.nest { border-left: 2px solid #000; padding-left: 20px; }
+.cm.first { padding-top: 14px; }
+.cm.code { font-family: "Courier New", Courier, monospace; font-size: 24px; line-height: 31px; white-space: pre-wrap; padding-bottom: 3px; }
+.cm .by { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 25px; font-weight: bold; line-height: 34px; }
+
+.k-bar, .k-menu { font-family:Cardo, Georgia, serif; }
+html.f-bookerly .k-bar, html.f-bookerly .k-menu { font-family:Bookerly, Georgia, serif; }
+#note { z-index:9; }

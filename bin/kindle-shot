@@ -1,0 +1,20 @@
+#!/bin/sh
+# A screenshot of the Kindle's screen, read straight from its framebuffer:
+#   bin/kindle-shot <out.png>          half size (cheap to look at; tap coordinates are this x2)
+#   bin/kindle-shot <out.png> --full   the screen's own pixels
+# Works for web apps, the terminal and native games alike. Honours KINDLE_SSH like bin/k.
+# The framebuffer rows are wider than the screen (portrait 1088 for 1072, landscape `R`
+# 1472 for 1448), so the picture is cropped to the screen. Needs ffmpeg on the Mac.
+set -e
+OUT="${1:?usage: bin/kindle-shot <out.png> [--full]}"
+K="$(dirname "$0")/k"
+if [ "$($K 'lipc-get-prop com.lab126.winmgr orientation' | tr -d '\r\n')" = R ]; then
+  W=1472; H=1072; CROP=1448:1072
+else
+  W=1088; H=1448; CROP=1072:1448
+fi
+SCALE=",scale=iw*0.5:-1"; [ "$2" = --full ] && SCALE=""
+RAW=$(mktemp); trap 'rm -f "$RAW"' EXIT
+$K "head -c $((W * H)) /dev/fb0 | gzip -1" | gunzip > "$RAW"
+ffmpeg -loglevel error -y -f rawvideo -pix_fmt gray -s "${W}x${H}" -i "$RAW" -vf "crop=$CROP:0:0$SCALE" "$OUT"
+echo "$OUT"

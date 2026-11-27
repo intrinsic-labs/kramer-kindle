@@ -1,0 +1,18 @@
+#!/bin/sh
+# Installs kterm 2.6 (github.com/bfabiszewski/kterm), the terminal with its own
+# on-screen keyboard, into /mnt/us/extensions/kterm on the Kindle. The touch
+# terminal (device/term/touch.sh) runs it. Downloaded on the Mac, checked
+# against the release's checksum, then sent over bin/k.
+set -e
+cd "$(dirname "$0")/.."
+if bin/k 'test -e /lib/ld-linux-armhf.so.3'; then
+  FILE=kterm-kindle-2.6-armhf.zip; SUM=d1ee896a919950bb12def6b68fd4e6d0ab7b6fc50c1e390bea3f316ff70be4ba
+else
+  FILE=kterm-kindle-2.6.zip; SUM=15036b8375c2fb3262a827a5d362bfdbf914b72e1134082ef7112a9a1b6a68db
+fi
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"; bin/kindle-hold off >/dev/null 2>&1 || true' EXIT
+curl -fsSL -o "$TMP/$FILE" "https://github.com/bfabiszewski/kterm/releases/download/v2.6/$FILE"
+echo "$SUM  $TMP/$FILE" | shasum -a 256 -c - >/dev/null
+bin/kindle-hold 300 >/dev/null || true
+bin/k 'T=/mnt/us/extensions/.kterm.zip; mkdir -p /mnt/us/extensions && cat >$T && unzip -o -q $T -d /mnt/us/extensions && rm -f $T &&
+       chmod +x /mnt/us/extensions/kterm/bin/kterm && /mnt/us/extensions/kterm/bin/kterm -v' <"$TMP/$FILE"

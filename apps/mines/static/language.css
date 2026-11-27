@@ -1,0 +1,13 @@
+#sub { white-space:nowrap; position:absolute; top:96px; left:32px; height:40px; line-height:40px; }
+#board { top:152px; left:50px; }
+#foot { position:absolute; top:1160px; left:32px; right:32px; height:88px; }
+#mode { position:absolute; left:0; top:0; line-height:88px; }
+#foot .k-btn { position:absolute; left:300px; top:0; width:200px; }
+#size { position:absolute; right:0; top:0; line-height:88px; }
+@media (orientation:landscape) {
+ #board { top:120px; left:48px; }
+ #sub { left:928px; top:130px; }
+ #foot { left:928px; top:200px; height:640px; }
+ #foot .k-btn { left:0; top:140px; }
+ #size { left:0; right:auto; top:320px; white-space:nowrap; }
+}

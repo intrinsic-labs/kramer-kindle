@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Seed two new repos from reviewed tracked files; never copies git history."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from public_boundary import scan
+
+
+def copy_files(names, source, target):
+    for name in names:
+        path = Path(name)
+        if path.is_absolute() or '..' in path.parts:
+            raise ValueError('unsafe allowlist path')
+        src = source / name
+        dst = target / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_symlink():
+            link = Path(os.readlink(src))
+            try:
+                resolved = src.resolve().relative_to(source.resolve()).as_posix()
+            except ValueError:
+                raise ValueError('symlink escapes source: ' + name)
+            if link.is_absolute() or resolved not in names:
+                raise ValueError('symlink target is not allowlisted: ' + name)
+            dst.symlink_to(link)
+        else:
+            shutil.copy2(src, dst)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('public', type=Path)
+    parser.add_argument('side', type=Path)
+    args = parser.parse_args()
+    public, side = args.public.resolve(), args.side.resolve()
+    for target in (public, side):
+        if target.exists() or target == ROOT or ROOT in target.parents or target in ROOT.parents:
+            parser.error('targets must be new directories outside the source checkout')
+    if public == side or public in side.parents or side in public.parents:
+        parser.error('targets must be separate, non-nested directories')
+    tracked = set(subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', '-z']).decode().strip('\0').split('\0'))
+    allowlist = (ROOT / 'tools/public-files.txt').read_text().splitlines()
+    core = [name for name in allowlist if name in tracked and (ROOT / name).is_file()]
+    extra = [name for name in tracked if name.startswith('private/') and (ROOT / name).is_file()]
+    try:
+        public.mkdir(parents=True)
+        side.mkdir(parents=True)
+        copy_files(core, ROOT, public)
+        copy_files([n[len('private/'):] for n in sorted(extra)], ROOT / 'private', side)
+        hits = scan(public)
+        if hits:
+            for name, line, rule in hits:
+                print('%s:%d: %s' % (name, line, rule), file=sys.stderr)
+            raise ValueError('public boundary failed')
+        subprocess.run([sys.executable, '-B', 'apps/generate_manifests.py', '--check'], cwd=public, check=True)
+        # Prepare the generated page assets exactly as documented for local tests.
+        subprocess.run([sys.executable, '-B', '-c', 'import sys; from pathlib import Path; sys.path.insert(0,"apps"); from manifest import load; from manifest.assets import copy_assets; copy_assets(Path("."), load(Path(".")))'], cwd=public, check=True)
+        subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', '.', '-t', '.', '-p', 'test_*.py'], cwd=public / 'apps', check=True)
+        subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests'], cwd=public / 'loom', check=True)
+        for test in sorted((public / 'apps').glob('*/tests/*.test.js')):
+            subprocess.run(['node', str(test)], cwd=public, check=True)
+    except (ValueError, subprocess.CalledProcessError) as error:
+        # Keep failed artifacts for inspection; they are seeds, never published repos.
+        parser.exit(1, str(error) + '\n')
+    print('Checked public seed: %d files; private seed: %d files' % (len(core), len(extra)))
+    missing = [n for n in ('LICENSE', 'README.md', 'THIRD_PARTY.md', 'docs/install.md', 'docs/games.md', 'docs/bible.md') if n not in core]
+    if missing:
+        print('Pending documentation branch (not written by this tool): ' + ', '.join(missing))
+
+
+if __name__ == '__main__':
+    main()

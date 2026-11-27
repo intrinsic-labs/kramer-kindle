@@ -1,0 +1,39 @@
+/* Home frame only: the launcher keeps its own layout (moon only). The language itself is in language.css. */
+#moon { position: absolute; top: 160px; left: 316px; width: 430px; height: 430px; border: 3px solid #000; border-right-width: 14px; border-radius: 50%; background: #fff; z-index: 2; }
+/* two long thin clouds in e-ink line art: one behind the moon (its disc hides part of it), one in front of its lower part */
+.cloud { position: absolute; z-index: 1; width: 760px; height: 139px; }
+.cloud.fr { z-index: 3; top: 440px; left: 290px; }   /* hatching is plain stroked segments: this WebKit's SVG lets the moon show through a clipPath group */
+.cloud.bk { top: 205px; left: 30px; }
+#date { position: absolute; top: 620px; left: 0; right: 0; text-align: center; font-size: 76px; line-height: 90px; }
+#sub { position: absolute; top: 720px; left: 0; right: 0; text-align: center; }
+#tiles { position: absolute; top: 800px; left: 0; right: 0; text-align: center; }
+#tiles .r { height: 104px; line-height: 104px; white-space: nowrap; }
+#tiles .t { display: inline-block; margin: 0 22px; font-size: 42px; }
+#dots { position: absolute; bottom: 36px; left: 0; right: 0; text-align: center; font-size: 36px; letter-spacing: 12px; }
+/* the Games card, as today: 720 x 624, two centred columns; the only change is the CLOSE word is gone, just the x */
+.open #date, .open #sub, .open #tiles { display: none; }
+#folder { position: absolute; top: 364px; left: 176px; width: 716px; background: #fff; border: 2px solid #000; z-index: 5; }
+#folder .head { position: relative; height: 108px; }
+#folder .lab { position: absolute; left: 32px; top: 0; line-height: 100px; }
+#folder .x { position: absolute; right: 32px; top: 0; height: 100px; line-height: 100px; }
+#folder .names { padding: 0 40px 36px 40px; font-size: 44px; }
+#folder .cell { float: left; width: 318px; height: 96px; line-height: 96px; white-space: nowrap; text-align: center; }
+#folder .clr { clear: both; }
+.open .cloud.fr { display: none; }
+/* Today's three-dot control card, kept as it is (only the last row's label is now SETTINGS) */
+#card { position: absolute; top: 360px; left: 176px; width: 716px; height: 662px; background: #fff; border: 2px solid #000; z-index: 5; }
+#card .chead { position: relative; height: 110px; }
+#card .chead .lab { position: absolute; left: 32px; top: 0; line-height: 110px; }
+#card .cx { position: absolute; right: 32px; top: 22px; width: 138px; height: 62px; line-height: 62px; border: 2px solid #000; text-align: center; }
+#card .clight { position: relative; height: 138px; }
+#card .clight .lab { position: absolute; left: 32px; top: 0; line-height: 138px; }
+#card .clight .lv { position: absolute; right: 44px; top: 0; width: 330px; height: 138px; line-height: 138px; font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-weight: bold; font-size: 54px; }
+#card .clight .lv b { position: absolute; top: 0; font-weight: bold; } #card .clight .lv b:first-child { left: 20px; } #card .clight .lv b:last-child { right: 20px; }
+#card .clight .lv i { position: absolute; left: 0; right: 0; text-align: center; font-style: normal; font-size: 46px; }
+#card .cr { margin: 0 0 20px 44px; height: 80px; width: 632px; }
+#card .cb { float: left; box-sizing: border-box; height: 80px; line-height: 76px; border: 2px solid #000; text-align: center; margin-right: 10px; white-space: nowrap; }
+#card .cb.last { margin-right: 0; } #card .t3 { width: 204px; } #card .t2 { width: 311px; } #card .t1 { width: 632px; }
+#card .cb.on { background: #000; color: #fff; }
+.card .cloud.fr { display: none; }
+/* today's lettering: heavier, wider-tracked caps */
+#card .ui { font-size: 21px; font-weight: bold; letter-spacing: 0.2em; }

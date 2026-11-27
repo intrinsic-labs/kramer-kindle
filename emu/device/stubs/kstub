@@ -1,0 +1,24 @@
+#!/bin/sh
+# One stub for every Kindle-only command (the others are links to this file).
+# Logs "<name> <args>" to $STUB_LOG (default /tmp/stub-calls.log) and to stderr.
+# lipc-get-prop answers from $STUB_STATE (default /tmp/stub-state): lines of
+# "<service> <prop> <value>", which lipc-set-prop updates. Override a value with
+# STUB_LIPC="svc prop value;svc2 prop2 value2". `wl -i wlan0 PM` answers 2 until set.
+name=${0##*/}
+LOG=${STUB_LOG:-/tmp/stub-calls.log}
+STATE=${STUB_STATE:-/tmp/stub-state}
+echo "$name $*" >> "$LOG"
+echo "[stub] $name $*" >&2
+touch "$STATE"
+lookup() {  # service prop
+  echo "${STUB_LIPC:-}" | tr ';' '\n' | sed 's/^ *//' | awk -v s="$1" -v p="$2" '$1==s && $2==p {sub(/^[^ ]+ [^ ]+ ?/,""); print; f=1} END{exit !f}' && return 0
+  awk -v s="$1" -v p="$2" '$1==s && $2==p {sub(/^[^ ]+ [^ ]+ ?/,""); v=$0; f=1} END{if(f){print v; exit 0} exit 1}' "$STATE"
+}
+case "$name" in
+  lipc-get-prop) lookup "$1" "$2" ;;
+  lipc-set-prop)
+    grep -v "^$1 $2 " "$STATE" > "$STATE.new" 2>/dev/null; echo "$1 $2 $3" >> "$STATE.new"; mv "$STATE.new" "$STATE" ;;
+  wl)  # wl -i wlan0 PM [n]
+    if [ -z "$4" ]; then lookup wl PM || echo 2; else grep -v '^wl PM ' "$STATE" > "$STATE.new" 2>/dev/null; echo "wl PM $4" >> "$STATE.new"; mv "$STATE.new" "$STATE"; fi ;;
+esac
+exit 0

@@ -1,0 +1,42 @@
+#!/bin/sh
+# Validate and atomically replace one live file. Honours KINDLE_SSH through bin/k.
+# KINDLE_K overrides the transport for local tests.
+set -eu
+fail() { echo "kindle-place: $*" >&2; exit 1; }
+[ "$#" -eq 2 ] || fail 'usage: bin/kindle-place LOCAL_FILE DEVICE_PATH'
+local_file=$1; target=$2
+[ -f "$local_file" ] || fail "not a file: $local_file"
+case "$target" in
+  /mnt/us/klinux/*) ;;
+  *) fail 'DEVICE_PATH must be under /mnt/us/klinux/' ;;
+esac
+case "$target/" in
+  */../*|*/./*|*//*|*"
+"*) fail 'DEVICE_PATH must name a file without dot components or empty components' ;;
+esac
+[ "${target%/}" = "$target" ] || fail 'DEVICE_PATH must name a file'
+case "$local_file" in
+  *.js) node --check <"$local_file" || fail "JavaScript check failed: $local_file" ;;
+  *.sh) sh -n <"$local_file" || fail "shell check failed: $local_file" ;;
+  *.json) python3 -c 'import json, sys; json.load(sys.stdin)' <"$local_file" || fail "JSON check failed: $local_file" ;;
+esac
+size=$(wc -c <"$local_file" | tr -d '[:space:]')
+# SSH joins command arguments into shell source; quote the path as data once.
+quoted=$(printf '%s' "$target" | sed "s/'/'\\\\''/g")
+transport=${KINDLE_K:-$(dirname "$0")/k}
+"$transport" "set -eu
+target='$quoted'
+parent=\$(cd -- \"\${target%/*}\" && pwd -P)
+case \"\$parent/\" in /mnt/us/klinux/*) ;; *) echo 'kindle-place: parent resolves outside /mnt/us/klinux/' >&2; exit 1 ;; esac
+[ ! -d \"\$target\" ] || { echo 'kindle-place: target is a directory' >&2; exit 1; }
+tmp=\$target.tmp.$$
+# Refuse an existing temporary path, including a symlink.
+(set -C; : >\"\$tmp\") || exit 1
+trap 'rm -f \"\$tmp\"' EXIT
+trap 'exit 1' HUP INT TERM
+cat >\"\$tmp\"
+[ \"\$(wc -c <\"\$tmp\")\" -eq $size ] || { echo 'kindle-place: size mismatch; target unchanged' >&2; exit 1; }
+if [ -f \"\$target\" ]; then chmod \"\$(stat -c %a \"\$target\")\" \"\$tmp\"; fi
+mv -f \"\$tmp\" \"\$target\"
+" <"$local_file" || fail "transfer failed: $target"
+printf 'Put %s -> %s\n' "$local_file" "$target"

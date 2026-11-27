@@ -1,0 +1,21 @@
+{
+  "id": "bible",
+  "name": "Bible",
+  "entry": "Bible.sh",
+  "kind": "web",
+  "shelf": {
+    "name": "Books",
+    "order": 1,
+    "folder": false
+  },
+  "order": 1,
+  "port": 8383,
+  "kit_card": true,
+  "kit_assets": [
+    "base",
+    "hold"
+  ],
+  "fonts": [
+    "Cardo"
+  ]
+}

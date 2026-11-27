@@ -1,0 +1,41 @@
+/* Sokoban on e-ink, in greys told apart by shape and weight: wall solid dark, floor white with a hairline,
+   goal a small ring on pale grey, box a grey square with a heavy edge (black with a white centre once on a
+   goal), player a black disc (ringed on a goal). Sizes are screen pixels (1072 wide, about 1330 high). */
+
+#board { position: absolute; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+#board td { padding: 0; border: 1px solid #fff; background: #fff; line-height: 0; overflow: hidden; vertical-align: middle; }
+#board td.o { border-color: #fff; }
+#board td.w { background: #333; border-color: #000; }
+#board td.f { border-color: #ccc; }
+#board td.g { background: #e2e2e2; border-color: #ccc; }
+#board i { display: block; margin: 0 auto; }
+#board i.mark { width: 0.2em; height: 0.2em; border: 0.07em solid #000; border-radius: 0.27em; }
+#board i.bx { width: 0.6em; height: 0.6em; margin: 0.1em auto; border: 0.08em solid #000; background: #bbb; }
+#board i.bx b { display: block; width: 0.2em; height: 0.2em; margin: 0.2em auto 0 auto; border: 0.04em solid #000; background: #fff; }
+#board i.bx.on { background: #000; }
+#board i.bx.on b { border-color: #fff; background: #fff; }
+#board i.me { width: 0.64em; height: 0.64em; margin: 0.18em auto; border-radius: 0.32em; background: #000; }
+#board i.me b { display: block; width: 0.18em; height: 0.18em; margin: 0.23em auto 0 auto; border-radius: 0.09em; background: #fff; }
+#board i.me.on { box-shadow: 0 0 0 0.04em #fff, 0 0 0 0.09em #000; }
+#board .hidden, #pad.hidden, #acts.hidden { display: none; }
+
+#pad, #acts, #pick { position: absolute; border-collapse: separate; border-spacing: 0; table-layout: fixed;
+        font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-weight: bold; text-align: center; }
+#pad td { height: 104px; }
+#pad td.gap { border: 0; }
+.ar { display: inline-block; width: 0; height: 0; border: 34px solid transparent; vertical-align: middle; }
+.ar.u { border-bottom: 56px solid #000; border-top-width: 0; }
+.ar.d { border-top: 56px solid #000; border-bottom-width: 0; }
+.ar.l { border-right: 56px solid #000; border-left-width: 0; }
+.ar.r { border-left: 56px solid #000; border-right-width: 0; }
+
+#pick { left: 14px; width: 1044px; }
+#pick td { height: 106px; border: 2px solid #000; }
+#pick td.none { border: 0; }
+#pick td.done { box-shadow: inset 0 0 0 5px #000; }
+#pick td.here { background: #000; color: #fff; }
+#pick td.here.done { box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 7px #000; }
+#pick b { display: block; font-size: 44px; line-height: 56px; }
+#pick span { display: block; font-size: 24px; line-height: 30px; font-weight: normal; }
+#pager { left: 14px; width: 1044px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+#pager.hidden { display: none; }

@@ -1,0 +1,11 @@
+/* Minesweeper frame only. The language itself is in language.css. */
+.status { white-space: nowrap; position: absolute; top: 96px; left: 32px; height: 40px; line-height: 40px; }
+#board { position: absolute; top: 152px; left: 50px; border-collapse: collapse; table-layout: fixed; width: 972px; }
+#board td { width: 108px; height: 108px; padding: 0; text-align: center; border: 2px solid #000; background: #e2e2e2;
+            font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 48px; line-height: 108px; }
+#board td.o { background: #fff; }
+#foot { position: absolute; top: 1160px; left: 32px; right: 32px; height: 88px; line-height: 88px; }
+#foot .seg { position: absolute; top: 0; left: 0; }
+#foot .seg .ch { line-height: 30px; }
+#foot .btn { position: absolute; left: 300px; top: 0; min-width: 0; width: 200px; }
+#foot .size { position: absolute; right: 0; top: 0; }

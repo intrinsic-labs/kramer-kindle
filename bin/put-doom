@@ -1,0 +1,14 @@
+#!/bin/sh
+# Install a locally supplied Doom data file and the locally built engine.
+set -e
+WAD=${1:?usage: put-doom /path/to/your.wad}
+WAD=$(cd "$(dirname "$WAD")" && pwd)/$(basename "$WAD")
+[ -f "$WAD" ] || exit 1
+cd "$(dirname "$0")/.."
+[ -x dist/doom/doom ] || games/build.sh
+trap 'bin/kindle-hold off >/dev/null 2>&1 || true' EXIT
+bin/kindle-hold 300 >/dev/null || true
+G=/mnt/us/klinux/games/doom
+bin/k "mkdir -p $G && cat >$G/doom1.wad.new && mv $G/doom1.wad.new $G/doom1.wad" <"$WAD"
+bin/k "cat >$G/doom.new && chmod +x $G/doom.new && mv $G/doom.new $G/doom && ls -l $G" <dist/doom/doom
+bin/k "mkdir -p /mnt/us/klinux/device/games && cat >/mnt/us/klinux/device/games/run.sh" <device/games/run.sh

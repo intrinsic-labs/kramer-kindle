@@ -1,0 +1,21 @@
+{
+  "id": "notes",
+  "name": "Notes",
+  "entry": "Notes.sh",
+  "kind": "web",
+  "shelf": {
+    "name": "Work",
+    "order": 0,
+    "folder": false
+  },
+  "order": 1,
+  "port": 8381,
+  "kit_card": true,
+  "kit_assets": [
+    "base"
+  ],
+  "fonts": [
+    "Cardo",
+    "DepartureMono"
+  ]
+}

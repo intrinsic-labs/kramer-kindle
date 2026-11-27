@@ -1,0 +1,22 @@
+/* The faces: Cardo (shipped with the app and copied in by bin/deploy) and the
+   Kindle's own Bookerly. The size classes (look.js) set the text's size and
+   leading; everything else is in em, so it follows. */
+@font-face { font-family: "Cardo"; src: url("Cardo-Regular.ttf") format("truetype"); font-weight: normal; font-style: normal; }
+@font-face { font-family: "Cardo"; src: url("Cardo-Bold.ttf") format("truetype"); font-weight: bold; font-style: normal; }
+@font-face { font-family: "Cardo"; src: url("Cardo-Italic.ttf") format("truetype"); font-weight: normal; font-style: italic; }
+/* the small labels (toolbar, page number, sheet, verse numbers) are the Kindle's Amazon Ember; the menu's own labels and
+   choices take the menu row's face (below) */
+.lab, .tb, #foot, #sheet .st, #sheet .sx, #sheet .sa span, .eyebrow, .hsub, .abLabel, b.vn { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; }
+
+body, .flow, #sheet .sb, #editVerse, #editBox, .row .t, .row .n, .row .w, #title, .htitle { font-family: "Cardo", Bookerly, Georgia, serif; }
+html.f-bookerly body, html.f-bookerly .flow, html.f-bookerly #sheet .sb, html.f-bookerly #editVerse, html.f-bookerly #editBox,
+html.f-bookerly .row .t, html.f-bookerly .row .n, html.f-bookerly .row .w, html.f-bookerly #title, html.f-bookerly .htitle { font-family: Bookerly, Georgia, serif; }
+
+.flow { font-size: 38px; line-height: 62px; }
+html.z-s .flow { font-size: 34px; line-height: 52px; }
+html.z-l .flow { font-size: 46px; line-height: 68px; }
+html.z-xl .flow { font-size: 54px; line-height: 78px; }
+html.f-bookerly .flow { font-size: 36px; line-height: 58px; }
+html.f-bookerly.z-s .flow { font-size: 31px; line-height: 50px; }
+html.f-bookerly.z-l .flow { font-size: 42px; line-height: 66px; }
+html.f-bookerly.z-xl .flow { font-size: 49px; line-height: 76px; }

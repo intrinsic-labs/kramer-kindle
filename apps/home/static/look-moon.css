@@ -1,0 +1,29 @@
+/* Moon: tonight's moon over the date, and the apps as three centred lines. */
+.look-moon #moon { position: absolute; left: 316px; top: 160px; }
+.look-moon #top .when { left: 0; width: 1072px; top: 620px; text-align: center; font-family: Bookerly, Georgia, serif; font-size: 76px; line-height: 90px; }
+.look-moon #top .over { left: 0; width: 1072px; top: 720px; text-align: center; }
+.look-moon .line { position: absolute; left: 0; width: 1072px; height: 104px; text-align: center; white-space: nowrap; }
+.look-moon .tile { position: static; display: inline-block; height: 104px; padding: 0 22px; }
+.look-moon .tile .name { font-family: Bookerly, Georgia, serif; font-size: 42px; line-height: 104px; }
+.look-moon #foot { left: 0; width: 1072px; top: 1166px; text-align: center; }
+/* On its side: two columns, the moon and date on the left, the apps on the right. */
+.wide.look-moon #moon { left: 130px; top: 130px; width: 366px; height: 366px; }
+.wide.look-moon #top .when { width: 620px; top: 650px; }
+.wide.look-moon #top .over { width: 620px; top: 750px; }
+.wide.look-moon .line { left: 720px; width: 680px; height: 104px; }
+.wide.look-moon .tile { height: 104px; padding: 0 16px; }
+.wide.look-moon .tile .name { font-size: 42px; line-height: 104px; }
+.wide.look-moon #foot { left: 724px; width: 724px; top: 760px; }
+.look-moon .line.tight .tile, .look-moon .line.tight .tile .name { height: auto; line-height: inherit; }
+
+/* White discs and the copied opaque SVG clouds hide the artwork behind them. */
+.look-moon #moon { z-index: 2; }
+.cloud { position: absolute; width: 760px; height: 139px; z-index: 1; }
+.cloud.bk { top: 205px; left: 30px; }
+.cloud.fr { top: 440px; left: 290px; z-index: 3; }
+.wide .cloud.bk { top: 195px; left: 0; width: 600px; height: 110px; }
+.wide .cloud.fr { top: 350px; left: 170px; width: 560px; height: 103px; }
+
+.look-moon #top .over { font-size: 24px; font-weight: normal; letter-spacing: 0.12em; }
+
+.cloud.card-hidden { visibility: hidden; }

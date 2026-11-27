@@ -1,0 +1,21 @@
+#sub { position:absolute; top:96px; left:32px; right:32px; height:40px; line-height:40px; }
+#stats { top:152px; left:32px; width:1008px; }
+#stats td { border:0; font-weight:normal; }
+#stats td.k-btn { display:table-cell; min-width:0; padding:0; font-size:26px; }
+#stats td.k-outline { border:2px solid #000; }
+#stats td.off { color:#888; }
+#board { top:270px; left:168px; width:736px; }
+#board td { width:164px; height:164px; line-height:164px; }
+#pad { top:1050px; left:168px; width:736px; }
+#pad td { height:104px; }
+#pad td.arrow { display:table-cell; min-width:0; padding:0; }
+#pad td:active i.up { border-bottom-color:#fff; }
+#pad td:active i.down { border-top-color:#fff; }
+#pad td:active i.left { border-right-color:#fff; }
+#pad td:active i.right { border-left-color:#fff; }
+@media (orientation:landscape) {
+ #board { top:120px; left:48px; }
+ #stats { top:200px; left:900px; width:516px; }
+ #sub { left:900px; top:130px; }
+ #pad { top:400px; left:900px; width:516px; }
+}

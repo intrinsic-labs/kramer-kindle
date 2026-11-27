@@ -1,0 +1,33 @@
+/* The face (look.js): a class on <html>, the three shared faces, for his words only:
+   the writing page, the plain read, and a note's title and first line in
+   the list. Classic is style.css as it stands; the frame around the words is
+   always sans (style.css). Each face has its own sizes, to read alike at arm's
+   length; the size choice (z-s, z-l) scales the writing and reading text only. */
+@font-face { font-family: "Cardo"; src: url("Cardo-Regular.ttf") format("truetype"); font-weight: normal; font-style: normal; }
+@font-face { font-family: "Cardo"; src: url("Cardo-Bold.ttf") format("truetype"); font-weight: bold; font-style: normal; }
+@font-face { font-family: "Cardo"; src: url("Cardo-Italic.ttf") format("truetype"); font-weight: normal; font-style: italic; }
+
+html.f-serif #paper, html.f-serif #soft, html.f-serif #readBox, html.f-serif .row.note .t, html.f-serif .row.note .l { font-family: "Cardo", Bookerly, Georgia, serif; }
+html.f-sans #paper, html.f-sans #soft, html.f-sans #readBox, html.f-sans .row.note .t, html.f-sans .row.note .l { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; }
+
+.row.note .t { font-size: 33px; line-height: 46px; max-height: 46px; }
+html.f-serif .row.note .t { font-size: 42px; line-height: 50px; max-height: 50px; }
+html.f-serif .row.note .l { font-size: 32px; }
+html.f-sans .row.note .t { font-size: 37px; line-height: 46px; max-height: 46px; }
+html.f-sans .row.note .l { font-size: 29px; }
+
+/* the words: writing (#paper, #soft) and reading (#readBox) */
+#paper, #soft, #readBox { font-size: 33px; line-height: 50px; }
+html.z-s #paper, html.z-s #soft, html.z-s #readBox { font-size: 27px; line-height: 42px; }
+html.z-l #paper, html.z-l #soft, html.z-l #readBox { font-size: 40px; line-height: 60px; }
+html.f-serif #paper, html.f-serif #soft, html.f-serif #readBox { font-size: 42px; line-height: 60px; }
+html.f-serif.z-s #paper, html.f-serif.z-s #soft, html.f-serif.z-s #readBox { font-size: 35px; line-height: 50px; }
+html.f-serif.z-l #paper, html.f-serif.z-l #soft, html.f-serif.z-l #readBox { font-size: 51px; line-height: 72px; }
+html.f-sans #paper, html.f-sans #soft, html.f-sans #readBox { font-size: 37px; line-height: 56px; }
+html.f-sans.z-s #paper, html.f-sans.z-s #soft, html.f-sans.z-s #readBox { font-size: 31px; line-height: 46px; }
+html.f-sans.z-l #paper, html.f-sans.z-l #soft, html.f-sans.z-l #readBox { font-size: 45px; line-height: 66px; }
+
+/* the Appearance rows show each face in itself */
+html .row.face-classic .t { font-family: "Departure Mono", monospace; font-size: 33px; }
+html .row.face-serif .t { font-family: "Cardo", Bookerly, Georgia, serif; font-size: 42px; }
+html .row.face-sans .t { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 37px; }

@@ -1,0 +1,15 @@
+/* Full white page; kit rows, leaders and blocks, with no menu/drawer border. */
+#settings { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: #fff; color: #000; z-index: 70; }
+#settings .settings-rows { padding-top: 100px; }
+#settings .settings-col + .settings-col { padding-top: 40px; }
+#settings .setting-level { display: inline-block; min-width: 76px; text-align: center; vertical-align: middle; font-size: 30px; letter-spacing: 0; text-transform: none; margin-left: 12px; }
+@media (orientation: landscape) {
+  #settings .settings-col { float: left; width: 50%; }
+  #settings .settings-col + .settings-col { padding-top: 0; }
+  #settings .k-row { padding: 0 24px; }
+  #settings .k-row .k-dots { padding-left: 24px; right: 24px; }
+  #settings .k-row .k-label { font-size: 36px; }
+  #settings .k-gap { height: 24px; }
+  #settings .k-ch { padding: 11px 12px; margin-left: 8px; }
+  #settings .k-ch.k-first { margin-left: 0; }
+}

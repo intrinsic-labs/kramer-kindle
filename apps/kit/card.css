@@ -1,0 +1,19 @@
+/* The controls panel: a ruled box in the middle of the page, over a clear
+   sheet that closes it. The same on every look; lit means on. */
+#scrim { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 100; }
+#controls { position: fixed; left: 50%; top: 50%; margin-left: -360px; margin-top: -285px; width: 714px; height: 564px; z-index: 101; background: #fff; border: 3px solid #000; }
+.look-moon #controls { height: 664px; position: absolute; left: 176px; top: 380px; margin: 0; }
+.look-moon.wide #controls { left: 364px; top: 190px; }
+#scrim.hidden, #controls.hidden { display: none; }
+#controls div { position: absolute; white-space: nowrap; text-align: center; font-family: "Amazon Ember", Helvetica, Arial, sans-serif; color: #000; }
+#controls #paneltitle, #controls #lightword { left: 40px; font-size: 22px; font-weight: bold; letter-spacing: 7px; text-transform: uppercase; }
+#controls #paneltitle { top: 24px; line-height: 68px; }
+#controls #lightword { top: 124px; line-height: 100px; }
+#controls .kc-step { top: 124px; width: 130px; height: 100px; font-size: 72px; line-height: 92px; font-weight: bold; }
+#controls #dim { left: 284px; }
+#controls #level { left: 414px; top: 124px; width: 130px; font-size: 56px; line-height: 100px; font-weight: bold; }
+#controls #lift { left: 544px; }
+#controls .kc-button { height: 74px; border: 3px solid #000; font-size: 24px; line-height: 74px; font-weight: bold; letter-spacing: 4px; }
+#controls .kc-button.lit { background: #000; color: #fff; }
+#controls #wifi, #controls #bt, #controls #plane { letter-spacing: 2px; }      /* three to a row: BLUETOOTH must fit 196px */
+#controls #shut { height: 62px; line-height: 62px; font-size: 44px; }

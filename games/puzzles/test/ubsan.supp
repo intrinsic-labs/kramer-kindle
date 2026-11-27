@@ -1,0 +1,7 @@
+# Undefined behaviour in upstream at the pinned commit, known and harmless
+# on the Kindle; anything else stops the run (test.sh: halt_on_error).
+# mines.c, in the generator's "sort for backwards compatibility" step:
+# `mask <<= x-xmin` shifts by a negative amount. The value only orders
+# candidate sets for the generator, so at worst a layout differs between
+# builds; nothing is read or written out of bounds.
+shift-exponent:mines.c

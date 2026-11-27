@@ -1,0 +1,6 @@
+{
+  "id": "home",
+  "name": "Home",
+  "entry": "Home.sh",
+  "kind": "script"
+}

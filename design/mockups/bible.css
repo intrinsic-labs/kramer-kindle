@@ -1,0 +1,10 @@
+/* Bible frames only: the reading page. The language itself is in language.css. */
+#page { position: absolute; top: 96px; left: 0; right: 0; padding: 0 40px; font-size: 38px; line-height: 62px; height: 1150px; overflow: hidden; }
+#page .chap { text-align: center; font-size: 80px; line-height: 130px; }
+#page .v { margin-bottom: 4px; }
+#page .ln { padding-left: 0; }
+#page .ln.cont { padding-left: 48px; }
+#page .vn { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 20px; position: relative; top: -14px; margin-right: 8px; line-height: 0; }
+
+/* the Bible keeps Cardo, its face today */
+.cardo .title, .cardo .mrow .k:not(.ui), .cardo #page { font-family: Cardo, Georgia, serif; }

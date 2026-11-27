@@ -1,0 +1,7 @@
+/* Notes frames only. The language itself is in language.css. */
+#list { position: absolute; top: 96px; left: 0; right: 0; padding: 0 32px; }
+#list .cnt { padding: 12px 0 8px 0; }
+.note { padding: 22px 0 22px 0; }
+.note .t { font-size: 40px; line-height: 52px; }
+.note .s { font-size: 30px; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note .m { margin-top: 8px; line-height: 30px; }

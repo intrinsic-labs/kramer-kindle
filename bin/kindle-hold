@@ -1,0 +1,6 @@
+#!/bin/sh
+# Keeps the Kindle awake and its Wi-Fi out of power saving for a transfer.
+# `bin/kindle-hold 600` holds for ten minutes (it gives back by itself);
+# `bin/kindle-hold off` gives back now. bin/deploy and bin/put-kterm use it.
+cd "$(dirname "$0")/.."
+exec bin/k "cat >/tmp/klinux-hold.sh && sh /tmp/klinux-hold.sh ${1:-300}" <device/power/hold.sh

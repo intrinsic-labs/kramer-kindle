@@ -1,0 +1,8 @@
+#!/bin/sh
+# Device connection settings: explicit environment overrides the optional local file.
+set -e
+. "$(dirname "$0")/kindle-config"
+: "${KINDLE_HOST:?Set KINDLE_HOST or KINDLE_CONFIG}"
+KINDLE_PORT=${KINDLE_PORT:-2222}
+KINDLE_HOST_KEY_ALIAS=${KINDLE_HOST_KEY_ALIAS:-$KINDLE_HOST}
+exec ssh -p "$KINDLE_PORT" -i "$HOME/.ssh/kindle_ed25519" -o IdentitiesOnly=yes -o IdentityAgent=none -o PasswordAuthentication=no -o UserKnownHostsFile="$HOME/.ssh/kindle_known_hosts" -o HostKeyAlias="$KINDLE_HOST_KEY_ALIAS" -o ConnectTimeout=25 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "root@$KINDLE_HOST" "$@"

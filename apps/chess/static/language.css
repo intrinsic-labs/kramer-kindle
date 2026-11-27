@@ -1,0 +1,20 @@
+#sub { position:absolute; top:96px; left:32px; right:32px; height:40px; line-height:40px; }
+#board { top:152px; left:48px; width:976px; }
+#board tr { height:122px; }
+#board td { width:114px; height:114px; }
+#board img { width:114px; height:114px; }
+#foot { position:absolute; top:1160px; left:32px; right:32px; text-align:center; }
+#foot .k-btn { margin:0 16px; }
+#pick { position:absolute; top:1256px; left:32px; width:1008px; border-spacing:12px 0; table-layout:fixed; }
+#pick .k-btn { display:table-cell; min-width:0; padding:0; }
+@media (orientation:landscape) {
+ #board { top:120px; left:48px; width:800px; }
+ #board tr { height:100px; }
+ #board td { width:92px; height:92px; }
+ #board img { width:92px; height:92px; }
+ #sub { left:928px; top:130px; white-space:normal; height:auto; }
+ #foot { left:928px; top:340px; text-align:left; }
+ #foot .k-btn { display:block; margin:0 0 32px; width:200px; }
+ #pick { top:600px; left:900px; width:516px; }
+ #pick .k-btn { font-size:20px; letter-spacing:0; }
+}

@@ -1,0 +1,11 @@
+#!/bin/sh
+# A tap on the Kindle's screen at X Y (the screen's own pixels; a half-size
+# bin/kindle-shot is x2), sent through X with xdotool inside the Alpine image:
+#   bin/kindle-tap X Y
+# For web apps, the launcher and the terminal. Native games take the
+# touch panel for themselves, so X never sees this: use device/tools/touch.py there.
+# Keys go the same way: bin/k 'sh /mnt/us/klinux/device/enter.sh sh -c "DISPLAY=:0 xdotool key Return"'
+# Honours KINDLE_SSH like bin/k.
+X="${1:?usage: bin/kindle-tap X Y}"; Y="${2:?usage: bin/kindle-tap X Y}"
+case "$X$Y" in *[!0-9]*) echo "X and Y are whole numbers" >&2; exit 2 ;; esac
+exec "$(dirname "$0")/k" "sh /mnt/us/klinux/device/enter.sh sh -c 'DISPLAY=:0 xdotool mousemove $X $Y click 1'"

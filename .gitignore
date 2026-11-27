@@ -1,0 +1,77 @@
+# build output and downloaded images (bin/deploy rebuilds them)
+dist/
+# Python caches
+__pycache__/
+*.pyc
+# device SSH config stays on the machine
+rootfs/root/.ssh/
+.DS_Store
+# each helper writes its page key here when it starts (relay/httpd.py)
+apps/*/static/key.js
+# and the build it is (relay/httpd.py mark_build), which bin/deploy removes
+apps/*/static/build.js
+# Shared kit fonts copied into app pages
+apps/notes/static/*.ttf
+apps/notes/static/LICENSE-*
+apps/bible/static/*.ttf
+apps/bible/static/LICENSE-*
+loom/loomlib/web/static/*.ttf
+loom/loomlib/web/static/LICENSE-*
+apps/reader/static/*.ttf
+apps/reader/static/LICENSE-*
+# the Bible app's copies of his place and the text around it, written on the Kindle (apps/bible/kept.py)
+apps/*/static/kept-*.js
+# Bible text built by bin/bible-build: the publisher's, never committed
+bible-out/
+# Game data: Freedoom is fetched; other WADs are user-supplied. Never committed.
+*.wad
+# Device-generated credential records are never tracked
+device.new
+device.sealed
+agent.sealed
+agent.tmp
+# design mockups: Bookerly and Amazon Ember are the Kindle's, never ours to commit; Bible text is licensed
+design/mockups/fonts/
+design/mockups/content/
+design/mockups/out/
+design/mockups/index.html
+private/design/mockups/out/
+
+# Generated language layer copies (sources live in apps/kit/).
+apps/*/static/lang.css
+apps/*/static/kit-menu.js
+apps/*/static/kit-icons.js
+apps/*/static/kit-prefs.js
+apps/*/static/kit-pages.js
+apps/*/static/icons/
+loom/loomlib/web/static/lang.css
+loom/loomlib/web/static/kit-menu.js
+loom/loomlib/web/static/kit-icons.js
+loom/loomlib/web/static/kit-prefs.js
+loom/loomlib/web/static/kit-pages.js
+loom/loomlib/web/static/icons/
+
+apps/*/static/kit-tabs.js
+loom/loomlib/web/static/kit-tabs.js
+
+apps/*/static/kit-card.js
+apps/*/static/kit-card.css
+loom/loomlib/web/static/kit-card.js
+loom/loomlib/web/static/kit-card.css
+
+/config/local.env
+/config/device.env
+
+private/apps/*/static/key.js
+private/apps/*/static/build.js
+private/apps/*/static/kept-*.js
+private/apps/*/static/lang.css
+private/apps/*/static/kit-*.js
+private/apps/*/static/kit-card.css
+private/apps/*/static/icons/
+
+private/apps/*/static/kit.js
+private/apps/*/static/*.ttf
+private/apps/*/static/LICENSE-*
+
+private/apps/*/static/kit.css

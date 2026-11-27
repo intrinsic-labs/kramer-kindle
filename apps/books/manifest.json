@@ -1,0 +1,12 @@
+{
+  "id": "books",
+  "name": "Books",
+  "entry": "/mnt/us/klinux/device/home/amazon.sh",
+  "kind": "external",
+  "shelf": {
+    "name": "Books",
+    "order": 1,
+    "folder": false
+  },
+  "order": 2
+}

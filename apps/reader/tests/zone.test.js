@@ -1,0 +1,13 @@
+var assert = require('assert'), Zone = require('../static/zone.js').zone;
+assert.strictEqual(Zone(100, 600, 1000, 1000, false), 'back');
+assert.strictEqual(Zone(900, 600, 1000, 1000, false), 'on');
+assert.strictEqual(Zone(500, 600, 1000, 1000, false), '', 'the middle is dead');
+assert.strictEqual(Zone(333, 600, 1000, 1000, false), 'back');
+assert.strictEqual(Zone(666, 600, 1000, 1000, false), '');
+assert.strictEqual(Zone(667, 600, 1000, 1000, false), 'on');
+assert.strictEqual(Zone(100, 50, 1000, 1000, false), 'back', 'the top strip is only for immersive reading');
+assert.strictEqual(Zone(100, 50, 1000, 1000, true), 'bars');
+assert.strictEqual(Zone(500, 119, 1000, 1000, true), 'bars');
+assert.strictEqual(Zone(100, 121, 1000, 1000, true), 'back');
+assert.strictEqual(Zone(100, 100, 0, 0, true), '', 'no size, no zone');
+console.log('Reader zones: thirds, a dead middle, a top strip');

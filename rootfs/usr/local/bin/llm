@@ -1,0 +1,21 @@
+#!/bin/sh
+# Talks to the tiny local model (SmolLM2-135M) with llama.cpp.
+#   llm                 interactive chat (Ctrl-C to interrupt, Ctrl-D to quit)
+#   llm "a question"    one answer, then exit
+# One thread (the Kindle has one core), a small context to stay inside RAM,
+# and no colours because the screen is black-and-white e-ink. Logs go to
+# stderr and are dropped; the model text itself is on stdout.
+KL=/mnt/us/klinux
+MODEL=${LLM_MODEL:-$KL/models/smollm2-135m-instruct-q4_k_m.gguf}
+COMMON="-m $MODEL -t 1 -c 1024 -n 256 --temp 0.7 -co off --no-warmup"
+SYSTEM="You are a tiny assistant running on a Kindle e-reader. Answer briefly."
+if [ $# -gt 0 ]; then
+  exec "$KL/bin/llama-completion" $COMMON -cnv -st -sys "$SYSTEM" -p "$*" 2>/dev/null
+fi
+# --simple-io: the default line editor segfaults in this static build.
+# Not exec'd, so the terminal modes can be put back if it dies mid-chat.
+SAVED=$(stty -g 2>/dev/null)
+"$KL/bin/llama-completion" $COMMON -cnv --simple-io -sys "$SYSTEM" 2>/dev/null
+RC=$?
+[ -n "$SAVED" ] && stty "$SAVED" 2>/dev/null
+exit $RC

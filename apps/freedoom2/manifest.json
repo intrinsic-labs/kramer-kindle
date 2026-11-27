@@ -1,0 +1,16 @@
+{
+  "id": "freedoom2",
+  "name": "Freedoom 2",
+  "entry": "Freedoom2.sh",
+  "kind": "script",
+  "shelf": {
+    "name": "Books",
+    "order": 1,
+    "folder": false
+  },
+  "order": 2,
+  "folder": {
+    "name": "Games",
+    "order": 0
+  }
+}

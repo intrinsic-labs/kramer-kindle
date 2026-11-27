@@ -1,0 +1,7 @@
+/* System sheet only: lays the language's parts out on one page at true size, each in its own
+   absolute band so nothing can collide. */
+.band { position: absolute; left: 0; right: 0; }
+.cap { position: absolute; left: 32px; top: 0; height: 36px; line-height: 36px; white-space: nowrap; }
+.sample { position: absolute; left: 32px; white-space: nowrap; font-size: 38px; line-height: 52px; }
+.zone { position: absolute; top: 0; height: 96px; line-height: 96px; text-align: center; background: #e2e2e2; }
+.zone.mid { background: #f2f2f2; }

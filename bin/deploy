@@ -1,0 +1,133 @@
+#!/bin/sh
+# Copies everything that runs on the Kindle to /mnt/us/klinux, and the library
+# entries (device/launcher/*.sh except the webapp.sh/page.sh plumbing) to
+# /mnt/us/documents. The shared kit is copied into each touch app's
+# page folder first (a Kindle app can only load files from its own folder).
+set -e
+cd "$(dirname "$0")/.."
+# Extra (side-repo) apps and device settings come from the same config as bin/k.
+. bin/kindle-config
+[ -z "${KINDLE_EXTRA_APPS-}" ] || export KINDLE_EXTRA_APPS
+[ -z "${KINDLE_DEVICE_CONFIG-}" ] || export KINDLE_DEVICE_CONFIG
+# Pure staging is separately callable as tools/stage-deploy; it never contacts the device.
+STAGE_PARENT=$(mktemp -d)
+STAGE=$STAGE_PARENT/runtime
+trap 'rm -rf "$STAGE_PARENT"' EXIT
+python3 -B tools/stage-deploy "$STAGE"
+# The bundle lands whole before anything is unpacked, so a dropped connection
+# (the Kindle asleep, a phone hotspot) cannot leave a half-written file.
+bin/kindle-hold 600 >/dev/null || true      # awake, radio not dozing, until the bundle is in
+trap 'bin/kindle-hold off >/dev/null 2>&1 || true; rm -rf "$STAGE_PARENT"' EXIT
+# Upgrade preflight runs before unpacking any code. A legacy Loom can be ended
+# only without its generation hold; retained helpers must finish writes in their existing process.
+# Every app id in this deploy: a helper still running on the Kindle for an app missing here
+# (an extra app left out of KINDLE_EXTRA_APPS) would lose its protection, so deploy stops.
+KNOWN=$(for m in "$STAGE"/apps/*/manifest.json; do basename "$(dirname "$m")"; done | tr '\n' ' ')
+bin/k "KNOWN='$KNOWN'
+$(cat <<'PREFLIGHT'
+  R=/var/tmp/alpine/tmp
+  . /mnt/us/klinux/device/lock.sh
+  lock_take /tmp/klinux-launch-loom deploy 50 || { echo "Loom is opening; deploy stopped." >&2; exit 1; }
+  trap 'lock_give /tmp/klinux-launch-loom' EXIT
+  if [ -f "$R/relay-8377.pid" ] && [ ! -f "$R/relay-8377.guard" ]; then
+    if [ -e /tmp/klinux-awake.d/busy ]; then
+      echo "Deploy blocked: legacy Loom is generating. Stop or finish it, then retry." >&2
+      exit 1
+    fi
+    echo "Upgrade: stopping idle legacy Loom before installing retirement support." >&2
+    pid=$(cat "$R/relay-8377.pid")
+    held=$(netstat -ltnp 2>/dev/null | awk '$4 == "127.0.0.1:8377" { split($7,p,"/"); print p[1]; exit }')
+    if [ -n "$held" ]; then
+      [ "$held" = "$pid" ] || { echo "Loom port owner mismatch; deploy stopped." >&2; exit 1; }
+      identity=$(started "$pid")
+      alive "$pid $identity" || exit 1
+      # Freeze before checking again: a legacy Generate cannot slip between
+      # the busy check and termination. Always unfreeze on abort or TERM.
+      kill -STOP "$pid" || exit 1
+      trap 'kill -CONT "$pid" 2>/dev/null; lock_give /tmp/klinux-launch-loom' EXIT
+      n=0
+      while [ "$(sed 's/^.*) //' "/proc/$pid/stat" 2>/dev/null | cut -d' ' -f1)" != T ]; do
+        n=$((n + 1)); [ "$n" -lt 50 ] || { echo "Loom did not pause; deploy stopped." >&2; exit 1; }
+        usleep 100000
+      done
+      # busy.sh observes the Python activity flag asynchronously. A recent touch
+      # covers that lag, including a Generate request just admitted before STOP.
+      recent=0
+      if [ -e "$R/klinux-busy" ]; then
+        age=$(( $(date +%s) - $(stat -c %Y "$R/klinux-busy") ))
+        [ "$age" -gt 60 ] || recent=1
+      fi
+      if [ -e /tmp/klinux-awake.d/busy ] || [ "$recent" = 1 ]; then
+        echo "Deploy blocked: Loom started generating. Stop or finish it, leave it idle for a minute, then retry." >&2
+        exit 1
+      fi
+      alive "$pid $identity" || exit 1
+      kill "$pid" || exit 1
+      kill -CONT "$pid" 2>/dev/null || true
+      trap 'lock_give /tmp/klinux-launch-loom' EXIT
+      n=0
+      while netstat -ltn 2>/dev/null | grep -q "127.0.0.1:8377 "; do
+        n=$((n + 1)); [ "$n" -lt 50 ] || { echo "Loom did not stop; deploy stopped." >&2; exit 1; }
+        usleep 100000
+      done
+    fi
+    rm -f "$R/relay-8377.pid" "$R/relay-8377.want" "$R/relay-8377.safe"
+  fi
+  for f in "$R"/relay-*.name; do
+    [ -f "$f" ] || continue
+    name=$(cat "$f" 2>/dev/null); port=${f##*/relay-}; port=${port%.name}
+    # No case patterns here: their ")" would end the surrounding $(...) early.
+    echo " $KNOWN " | grep -q " $name " && continue
+    if netstat -ltn 2>/dev/null | grep -q "127.0.0.1:$port "; then
+      echo "Deploy stopped: $name runs on the Kindle but is not in this deploy. Add its root to KINDLE_EXTRA_APPS - see config/example.env." >&2
+      exit 1
+    fi
+  done
+  . /mnt/us/klinux/device/home/apps.generated.sh
+  # A device upgrading from before manifests has no capability registry yet: nothing is retained by name.
+  type app_retain_helper >/dev/null 2>&1 || app_retain_helper() { return 1; }
+  for f in "$R"/relay-*.name; do
+    name=$(cat "$f" 2>/dev/null)
+    app_retain_helper "$name" || continue
+    echo "$name helper retained until its next open can prove pending writes settled and replace it." >&2
+  done
+PREFLIGHT
+)" </dev/null
+# Then: the stamp that tells the launcher a helper started before it runs old
+# code (device/launcher/webapp.sh), and the apps compiled ahead into the image
+# (PYTHONPYCACHEPREFIX, as webapp.sh runs them), so the first launch after a
+# deploy does not compile them either.
+# Copy only this checkout's library entries and commands: removed files may
+# still be on the Kindle because unpacking the bundle does not prune them.
+ENTRIES=
+for f in "$STAGE"/device/launcher/*.sh; do
+  case ${f##*/} in webapp.sh|page.sh) ;; *) ENTRIES="$ENTRIES /mnt/us/klinux/device/launcher/${f##*/}" ;; esac
+done
+COMMANDS=
+for f in "$STAGE"/rootfs/usr/local/bin/*; do COMMANDS="$COMMANDS /mnt/us/klinux/rootfs/usr/local/bin/${f##*/}"; done
+CONFIG=
+[ ! -d "$STAGE/config" ] || CONFIG=config
+COPYFILE_DISABLE=1 tar -czf - -C "$STAGE" --exclude __pycache__ --exclude tests --exclude '*_test' --exclude '*_test.*' --exclude 'test_*.py' --exclude key.js --exclude key.js.part --exclude build.js --exclude build.js.part --exclude 'kept-*.js' device rootfs loom apps $CONFIG |
+  bin/k 'T=/mnt/us/klinux/.deploy.tgz; cat >$T && gzip -t $T && gzip -dc $T | tar -xf - -C /mnt/us/klinux && rm -f $T /mnt/us/klinux/apps/*/static/build.js && sh /mnt/us/klinux/device/mount.sh >/dev/null && for f in '"$COMMANDS"'; do cp "$f" /var/tmp/alpine/usr/local/bin/ || exit 1; done &&
+         mkdir -p /var/tmp/alpine/var/lib/klinux && touch /var/tmp/alpine/var/lib/klinux/deployed &&
+         for f in '"$ENTRIES"'; do cp "$f" /mnt/us/documents/ || exit 1; done && echo deployed &&
+         { sh /mnt/us/klinux/device/enter.sh /usr/bin/env PYTHONPYCACHEPREFIX=/var/cache/klinux-pyc python3 -m compileall -q /mnt/us/klinux/apps >/dev/null 2>&1 && echo compiled || echo "not compiled: the first launch of each app compiles it"; }'
+# A binary is installed only once all of it is there: a dropped connection ends
+# the remote cat as if the file were complete, and a short binary must not
+# replace a good one.
+send() {    # send <file> <folder on the Kindle> <name>
+  n=$(wc -c <"$1" | tr -d ' ')
+  bin/k "D=$2; mkdir -p \$D && cat >\$D/$3.new && [ \$(wc -c <\$D/$3.new) -eq $n ] && chmod +x \$D/$3.new && mv \$D/$3.new \$D/$3 && echo sent $3 ||
+         { rm -f \$D/$3.new; echo '$3: transfer cut short, the old one kept' >&2; exit 1; }" <"$1"
+}
+# Native games already built by games/build.sh (their library entries and runner came with device/ above);
+# bin/put-doom also sends Doom's data file.
+for g in snake puzzles doom; do
+  if [ -x "dist/$g/$g" ]; then send "dist/$g/$g" "/mnt/us/klinux/games/$g" "$g"; fi
+done
+bin/put-puzzle-help
+# The launcher in front is asked to the front again, which makes it check its
+# files and reload if they changed (apps/home/static/fresh.js); a launcher
+# behind an app does the same when the app closes and it comes back.
+bin/k 'K=/mnt/us/klinux; [ -f $K/home-launcher ] && [ "$(lipc-get-prop com.lab126.appmgrd activeApp 2>/dev/null)" = net.klinux.home ] &&
+       sh $K/device/home/show.sh >/dev/null 2>&1 </dev/null && echo "launcher asked to the front: it reloads if its files changed"; true' </dev/null

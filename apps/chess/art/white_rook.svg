@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112">
+  <title>White rook</title>
+  <g transform="translate(56 107.61) scale(1.16960000) translate(-56 -99)">
+    <path d="M26 24 H39 V34 H49 V24 H63 V34 H73 V24 H86 V47 L78 53 L75 78 L82 87 L86 92 V99 H26 V92 L30 87 L37 78 L34 53 L26 47 Z" fill="#fff" stroke="#000" stroke-width="1.898084" stroke-linejoin="round"/>
+    <path d="M29 45 H83 M35 53 H77 M38 78 H74 M32 87 H80 M30 93 H82" fill="none" stroke="#000" stroke-width="1.898084" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

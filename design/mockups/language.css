@@ -1,0 +1,117 @@
+/* One Kindle: the design language, as CSS. Every size, face and rule of the spec lives here; the
+   frames (*.html) only use these classes. Sizes are the screen's own pixels (1072 wide).
+   WebKit 534: no flexbox, calc or text-underline-offset, so layout is floats and absolute boxes,
+   and underlines are inline bottom borders (they break per line). The faces are loaded from the
+   gitignored fonts/ folder beside this file: Bookerly and Amazon Ember are the Kindle's own and
+   are never committed; Cardo and Departure Mono are OFL. On a real device the names resolve to
+   the system faces, with the fallbacks below elsewhere. */
+
+@font-face { font-family: "Bookerly"; src: url("fonts/Bookerly-Regular.ttf") format("truetype"); font-weight: normal; font-style: normal; }
+@font-face { font-family: "Bookerly"; src: url("fonts/Bookerly-Italic.ttf") format("truetype"); font-weight: normal; font-style: italic; }
+@font-face { font-family: "Bookerly"; src: url("fonts/Bookerly-Bold.ttf") format("truetype"); font-weight: bold; font-style: normal; }
+@font-face { font-family: "Amazon Ember"; src: url("fonts/Amazon-Ember-Regular.ttf") format("truetype"); font-weight: normal; font-style: normal; }
+@font-face { font-family: "Cardo"; src: url("fonts/Cardo-Regular.ttf") format("truetype"); font-weight: normal; font-style: normal; }
+@font-face { font-family: "Cardo"; src: url("fonts/Cardo-Italic.ttf") format("truetype"); font-weight: normal; font-style: italic; }
+@font-face { font-family: "Cardo"; src: url("fonts/Cardo-Bold.ttf") format("truetype"); font-weight: bold; font-style: normal; }
+@font-face { font-family: "Departure Mono"; src: url("fonts/DepartureMono-Regular.ttf") format("truetype"); font-weight: normal; font-style: normal; }
+
+/* ---- Type tokens ---- */
+html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+body { position: relative; width: 1072px; height: 1348px; overflow: hidden;
+       font-family: Bookerly, Georgia, serif; font-size: 40px; line-height: 1.4; font-weight: normal; }
+.reading  { font-family: Bookerly, Georgia, serif; }
+.cardo    { font-family: Cardo, Georgia, serif; }
+.mono     { font-family: "Departure Mono", monospace; }
+.title    { font-size: 44px; }
+.ui, .label { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-weight: normal; font-size: 24px;
+              text-transform: uppercase; letter-spacing: 0.12em; }
+.ui.mono { font-family: "Departure Mono", monospace; }   /* Loom's labels and controls keep the mono */
+.button   { font-size: 26px; }
+.pageno   { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; }
+
+/* ---- Top bar: 96px, no rule ---- */
+.bar { position: absolute; top: 0; left: 0; right: 0; height: 96px; }
+.bar .mbtn { position: absolute; left: 0; top: 0; width: 140px; height: 96px; line-height: 96px; padding-left: 32px; box-sizing: border-box; }
+.bar .title { position: absolute; left: 160px; right: 160px; top: 0; height: 96px; line-height: 96px; text-align: center;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .act { position: absolute; right: 32px; top: 0; height: 96px; line-height: 96px; }
+.bar .act .u, .bar .mbtn .u { border-bottom: 2px solid #000; }
+/* the text-size icon: a small serif A, then a large one, in the reading face (never the label face) */
+.aa { font-family: Bookerly, Georgia, serif; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.aa .s { font-size: 26px; } .aa .l { font-size: 42px; margin-left: 2px; }
+.bar .act .aa { line-height: 96px; }
+/* the menu control: two crisp lines (whole pixels, 2px thick, even 8px gap) that turn into an x in exactly the same box */
+.bar .mbtn .burger, .bar .mbtn .xmark { position: absolute; left: 32px; top: 36px; width: 34px; height: 24px; }
+.burger i { position: absolute; left: 0; width: 34px; height: 3px; background: #000; }
+.burger i:first-child { top: 4px; } .burger i:last-child { top: 17px; }
+.xmark { display: inline-block; position: relative; width: 34px; height: 24px; vertical-align: middle; }
+.xmark i { position: absolute; left: -3px; top: 11px; width: 40px; height: 2px; background: #000; }
+.xmark i.a { -webkit-transform: rotate(45deg); } .xmark i.b { -webkit-transform: rotate(-45deg); }
+.bar .act .xmark { position: absolute; right: 0; top: 36px; }
+
+/* ---- The menu: drops from the top, full width, white, 2px rule along its bottom edge ---- */
+.menu { position: absolute; top: 0; left: 0; right: 0; background: #fff; border-bottom: 2px solid #000; z-index: 5; }
+.menu .rows { padding-top: 4px; padding-bottom: 16px; }
+.mrow { position: relative; height: 88px; line-height: 88px; padding: 0 32px; white-space: nowrap; }
+.mrow .k { float: left; font-size: 40px; }
+/* dot leaders: a row of periods runs behind the label and the value, which sit on white; leaders.js adds the span */
+.mrow { overflow: hidden; }
+.mrow .dots { position: absolute; left: 0; right: 32px; top: 4px; padding-left: 32px; line-height: 88px; height: 88px; overflow: hidden; white-space: nowrap; z-index: 0;
+              font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 24px; letter-spacing: 0.22em; color: #000; }
+.mrow .k, .mrow .v { background: #fff; position: relative; z-index: 1; }
+.mrow .k { padding-right: 14px; }
+.mrow .v { padding-left: 14px; }
+.mrow .v { float: right; }
+.mrow .v { position: relative; top: 6px; }
+.mrow .k.ui { font-size: 24px; }
+.mrow .v.chev { top: 0; }
+.mrow .chev { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 40px; }
+.gap { height: 40px; }
+.msec { padding: 28px 32px 0 32px; height: 44px; line-height: 44px; }
+/* a choice (blocks): an empty 2px box; the chosen one is a solid black box with white text. Bigger to tap on e-ink. */
+.ch { display: inline-block; border: 2px solid #000; padding: 11px 20px; margin-left: 12px; min-width: 24px; text-align: center; line-height: 28px;
+      background: #fff; vertical-align: middle; }
+.ch.first { margin-left: 0; }
+.ch.on { background: #000; color: #fff; }
+.mrow .sub { clear: both; }
+
+/* ---- Selection underline (held text, a chosen verse): 2px, a few px under the letters ---- */
+.sel { border-bottom: 2px solid #000; padding-bottom: 6px; }
+
+/* ---- Hold popover: one row of Ember caps, 2px border, square, 24px padding, 48px between ---- */
+.pop { position: absolute; background: #fff; border: 2px solid #000; padding: 24px; white-space: nowrap; z-index: 6; }
+.pop .act { display: inline-block; margin-left: 48px; line-height: 30px; }
+.pop .act.first { margin-left: 0; }
+
+/* ---- Buttons: three standard styles, Ember caps 26px, at least 88px tall ----
+   plain (no box, Loom's style), outline (2px border, square), filled (black, white text).
+   A plain or outline button also goes black only for the brief pressed state. */
+.btn { display: inline-block; min-width: 200px; height: 88px; line-height: 88px; padding: 0 36px; box-sizing: border-box;
+       border: 2px solid transparent; text-align: center; white-space: nowrap; font-family: "Amazon Ember", Helvetica, Arial, sans-serif;
+       font-size: 26px; text-transform: uppercase; letter-spacing: 0.12em; }
+.btn.outline { border-color: #000; }
+.btn.filled { background: #000; color: #fff; border-color: #000; }
+.btn.pressed { background: #000; color: #fff; }
+
+/* ---- Page-turn zones ---- */
+.zones { position: absolute; left: 0; right: 0; }
+.zones .z { position: absolute; top: 0; bottom: 0; text-align: center; }
+
+
+/* ---- Row icons (standard): a Lucide line icon (ISC, vendored in icons/) at the row's text size, before the label ---- */
+.ico { width: 40px; height: 40px; vertical-align: middle; margin-right: 20px; position: relative; top: -3px; }
+
+/* ---- Table: horizontal rules only, between rows and under the header; no outline, no verticals ---- */
+table.md { border-collapse: collapse; width: 100%; }
+table.md th, table.md td { text-align: left; padding: 0; border: 0; }
+table.md th { padding-bottom: 10px; border-bottom: 1px solid #000; }
+table.md td { padding: 14px 0; line-height: 38px; border-bottom: 1px solid #000; }
+table.md tr.last td { border-bottom: 0; }
+
+/* the text-size icon as a row icon: the same serif small-A, large-A as the top bar, at the icon size (52 + 8 = the 60px icon cell) */
+.ico-aa { display: inline-block; width: 40px; margin-right: 20px; vertical-align: middle; position: relative; top: -3px; line-height: 40px; white-space: nowrap; font-family: Bookerly, Georgia, serif; }
+.ico-aa .s { font-size: 20px; } .ico-aa .l { font-size: 32px; margin-left: 1px; }
+
+.mrow .lvl { display: inline-block; min-width: 76px; text-align: center; vertical-align: middle; font-size: 30px; letter-spacing: 0; text-transform: none; margin-left: 12px; }
+/* icon-less variant of every menu (mockup comparison): the icon column goes, labels sit flush left */
+.noico .ico, .noico .ico-aa { display: none; }

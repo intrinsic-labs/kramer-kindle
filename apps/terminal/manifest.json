@@ -1,0 +1,12 @@
+{
+  "id": "terminal",
+  "name": "Terminal",
+  "entry": "Terminal.sh",
+  "kind": "script",
+  "shelf": {
+    "name": "Work",
+    "order": 0,
+    "folder": false
+  },
+  "order": 5
+}

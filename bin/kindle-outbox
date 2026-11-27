@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""The Kindle's key is allowed to run this and nothing else (forced command):
+
+    ssh kindle-key host                   a tar of the outbox, on stdout
+    ssh kindle-key host sent <id> ...     delete those (12 hex characters each)
+
+The tar and `sent` are self-contained. Before a tar, it also asks the bookmark
+sweep (apps/reader/mac/sweep.py) to queue a few new pages, and adds folder.json to the tar."""
+import io
+import json
+import os
+import re
+import sys
+import tarfile
+
+OUTBOX = os.environ.get("KINDLE_OUTBOX", os.path.expanduser("~/.local/share/kindle-reader/outbox"))
+ID = re.compile(r"[0-9a-f]{12}\Z")
+MAX_FILE = 4 * 1024 * 1024
+MAX_TOTAL = 40 * 1024 * 1024
+
+
+def sweep_bookmarks():
+    """New pages bookmarked in a Kindle folder join the outbox first, a few per call (stderr only; stdout is the tar).
+    Returns {"safari": [ids] | None, "brave": [ids] | None} for folder.json, or None if the sweep can't run."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "apps"))
+        from reader.mac.outbox import Outbox
+        from reader.mac.sweep import quietly
+        return quietly(Outbox(OUTBOX), limit=3, seconds=25)
+    except Exception as err:
+        sys.stderr.write("bookmark sweep skipped: %s\n" % err)
+        return None
+
+
+def tar_out(folder) -> None:
+    total = 0
+    with tarfile.open(fileobj=sys.stdout.buffer, mode="w|") as tar:
+        if folder is not None:        # the ids in each browser's Kindle folder; null where that file can't be read
+            data = json.dumps(folder).encode()
+            info = tarfile.TarInfo("folder.json")
+            info.size, info.mode = len(data), 0o600
+            tar.addfile(info, io.BytesIO(data))
+        for name in sorted(os.listdir(OUTBOX)) if os.path.isdir(OUTBOX) else []:
+            path = os.path.join(OUTBOX, name)
+            if not (name.endswith(".json") and ID.match(name[:-5])) or os.path.islink(path) or not os.path.isfile(path):
+                continue
+            size = os.path.getsize(path)
+            if size > MAX_FILE or total + size > MAX_TOTAL:
+                continue
+            total += size
+            info = tar.gettarinfo(path, arcname=name)
+            info.uid = info.gid = 0
+            info.uname = info.gname = ""
+            info.mode = 0o600
+            with open(path, "rb") as f:
+                tar.addfile(info, f)
+
+
+def sent(words) -> None:
+    for word in words:
+        if ID.match(word):
+            try:
+                os.remove(os.path.join(OUTBOX, word + ".json"))
+            except OSError:
+                pass
+
+
+def main() -> int:
+    command = os.environ.get("SSH_ORIGINAL_COMMAND", "").split()
+    if not command:
+        tar_out(sweep_bookmarks())
+    elif command[0] == "sent":
+        sent(command[1:])
+    else:
+        sys.stderr.write("not allowed\n")
+        return 2
+    return 0
+
+
+sys.exit(main())

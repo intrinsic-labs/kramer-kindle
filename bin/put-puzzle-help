@@ -1,0 +1,9 @@
+#!/bin/sh
+# Sends the puzzles' how-to texts and their font (built by games/build.sh) to the Kindle,
+# in one tar so a cut connection leaves the old ones in place.
+set -e
+cd "$(dirname "$0")/.."
+[ -d dist/puzzles/help ] && [ -f dist/puzzles/Cardo-Regular.ttf ] || exit 0
+G=/mnt/us/klinux/games/puzzles
+tar -C dist/puzzles -cf - help Cardo-Regular.ttf |
+  bin/k "mkdir -p $G && cd $G && rm -rf help.new && mkdir help.new && tar -xf - -C help.new && rm -rf help && mv help.new/help help && mv help.new/Cardo-Regular.ttf Cardo-Regular.ttf && rm -rf help.new && echo sent help"

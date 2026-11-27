@@ -1,0 +1,16 @@
+#!/bin/sh
+# Offline tldr: short worked examples for a command, from the tldr-pages
+# project. The pages live in /usr/share/tldr (linux first, then common).
+#   tldr tar        tldr -l   lists every page
+D=/usr/share/tldr
+[ "$1" = "-l" ] && { ls "$D/linux" "$D/common" | sed -n 's/\.md$//p' | sort -u | ${PAGER:-less}; exit; }
+[ -n "$1" ] || { echo "usage: tldr <command>   (tldr -l lists them)"; exit 1; }
+name=$(echo "$*" | tr ' ' '-')
+for dir in linux common; do
+  if [ -f "$D/$dir/$name.md" ]; then
+    # '> text' lines are descriptions, '- text' the task, `code` the command.
+    sed -e 's/^# //' -e 's/^> //' -e 's/^`\(.*\)`$/    \1/' -e 's/{{\([^}]*\)}}/\1/g' "$D/$dir/$name.md"
+    exit 0
+  fi
+done
+echo "no page for '$name'"; exit 1

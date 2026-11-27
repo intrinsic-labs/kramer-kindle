@@ -1,0 +1,13 @@
+#!/bin/sh
+# Puts an OpenRouter key on the Kindle for the loom, straight over SSH. The key
+# is read from standard input and never printed:
+#   pbpaste | bin/put-openrouter-key
+set -e
+KEY=$(tr -d ' \r\n')
+case "$KEY" in
+  sk-or-*) ;;
+  *) echo "That does not look like an OpenRouter key (they start with sk-or-)." >&2; exit 1 ;;
+esac
+DIR=/var/tmp/alpine/root/.config/loom
+printf '%s\n' "$KEY" | "$(dirname "$0")/k" "umask 077; mkdir -p $DIR && cat > $DIR/openrouter.key && chmod 600 $DIR/openrouter.key"
+echo "Key stored on the Kindle (${#KEY} characters)."

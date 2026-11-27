@@ -1,0 +1,7 @@
+/* Moon launcher: one fixed page, no animation. */
+body { background: #fff; overflow: hidden; }
+#top div, #foot, .label, .tile { position: absolute; white-space: nowrap; font-family: "Amazon Ember", Helvetica, Arial, sans-serif; color: #000; }
+.label, .over { font-size: 22px; line-height: 30px; font-weight: bold; letter-spacing: 7px; text-transform: uppercase; }
+.tile { overflow: hidden; }
+.tile.on, .tile.on div { background: #000; color: #fff; }
+#foot { height: 44px; font-size: 26px; line-height: 44px; letter-spacing: 1px; }

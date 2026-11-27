@@ -1,0 +1,8 @@
+#!/bin/sh
+# awake on|off: keep the Kindle from sleeping while the terminal is open even
+# with no typing (a long build, watching a log). Off again when the terminal closes.
+case "$1" in
+  on)  touch /tmp/stay-awake; echo "Staying awake until 'awake off' or the terminal closes." ;;
+  off) rm -f /tmp/stay-awake; echo "Sleeps again after ten idle minutes." ;;
+  *)   [ -e /tmp/stay-awake ] && echo on || echo off ;;
+esac

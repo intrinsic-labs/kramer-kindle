@@ -1,0 +1,95 @@
+#!/bin/sh
+# Mac-side device lease; no device commands or awake holds.
+# The lease belongs to a name (--who), not a process: an agent's shell commands
+# each run in a fresh shell, so their PIDs die between commands. A lease lapses
+# when it goes TTL seconds without a refresh, or at once if the --pid it was
+# taken with (optional: a long-lived process, such as a test runner) has died.
+set -eu
+. "$(dirname "$0")/kindle-config"
+lock=${KINDLE_LOCK:-$HOME/.cache/kramer-kindle/device.lock}
+mkdir -p "$(dirname "$lock")"
+action=${1:-who}
+[ "$#" -eq 0 ] || shift
+pid=
+who=
+ttl=${KINDLE_LOCK_TTL:-1200}
+wait=0
+while [ "$#" -gt 0 ]; do
+  [ "$#" -ge 2 ] || { echo 'Missing option value' >&2; exit 2; }
+  case $1 in
+    --pid) pid=$2 ;; --who) who=$2 ;; --wait) wait=$2 ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
+  esac
+  shift 2
+done
+case $pid in '') ;; *[!0-9]*|0) echo 'PID must be positive' >&2; exit 2 ;; esac
+[ "$action" = who ] || [ -n "$who" ] || { echo 'Name the holder: --who NAME' >&2; exit 2; }
+case $wait in ''|*[!0-9]*) echo 'Wait must be whole seconds' >&2; exit 2 ;; esac
+case $action in take|refresh|give|who) ;; *) echo 'Usage: kindle-lock take|refresh|give|who [--pid PID] [--who NAME] [--wait SECONDS]' >&2; exit 2 ;; esac
+# Serialize inspection, takeover and release. The symlink publishes its PID
+# atomically, including if a process dies before it can write an owner file.
+guard=$lock.guard
+trap '[ "$(readlink "$guard" 2>/dev/null || true)" != "$$" ] || rm -f "$guard"' EXIT
+trap 'exit 1' HUP INT TERM
+deadline=$(( $(date +%s) + wait ))
+read_owner() {
+  held_pid= held_time= held_who=
+  if [ -f "$lock/owner" ]; then
+    { IFS= read -r held_pid; IFS= read -r held_time; IFS= read -r held_who; } < "$lock/owner" || true
+  fi
+}
+valid_number() { case $1 in ''|*[!0-9]*|0) return 1 ;; esac; }
+while :; do
+  if ! ln -s "$$" "$guard" 2>/dev/null; then
+    other=$(readlink "$guard" 2>/dev/null || true)
+    if valid_number "$other" && ! kill -0 "$other" 2>/dev/null; then
+      # Recheck identity before clearing a crashed operation.
+      [ "$(readlink "$guard" 2>/dev/null || true)" != "$other" ] || rm -f "$guard"
+    fi
+    sleep 1
+    continue
+  fi
+  read_owner
+  now=$(date +%s)
+  case $action in
+    who)
+      if [ -d "$lock" ]; then
+        printf '%s (pid %s, refreshed %s)\n' "$held_who" "$held_pid" "$held_time"
+      else echo 'unlocked'; fi
+      exit 0 ;;
+    refresh|give)
+      [ -d "$lock" ] && [ "$held_who" = "$who" ] || { echo "Not the Kindle lock owner (held by ${held_who:-nobody})" >&2; exit 1; }
+      if [ "$action" = give ]; then
+        rm -f "$lock/owner" "$lock/owner.new"; rmdir "$lock"
+      else
+        printf '%s\n%s\n%s\n' "$held_pid" "$now" "$held_who" > "$lock/owner.new"
+        mv "$lock/owner.new" "$lock/owner"
+      fi
+      exit 0 ;;
+    take)
+      stale=0
+      if [ -d "$lock" ] && [ "$held_who" = "$who" ]; then          # already ours: renew it
+        printf '%s\n%s\n%s\n' "${pid:-$held_pid}" "$now" "$who" > "$lock/owner.new"
+        mv "$lock/owner.new" "$lock/owner"
+        exit 0
+      fi
+      if [ -d "$lock" ]; then
+        # A lock with no owner file (a bare mkdir) counts from when it was made.
+        valid_number "$held_time" || held_time=$(stat -c %Y "$lock" 2>/dev/null || stat -f %m "$lock" 2>/dev/null || echo 0)
+        if [ "$((now - held_time))" -ge "$ttl" ]; then stale=1
+        elif valid_number "$held_pid" && ! kill -0 "$held_pid" 2>/dev/null; then stale=1
+        fi
+        if [ "$stale" = 1 ]; then
+          printf 'Taking over Kindle lock from %s (pid %s, refreshed %s)\n' "$held_who" "$held_pid" "$held_time"
+          rm -f "$lock/owner" "$lock/owner.new"; rmdir "$lock"
+        fi
+      fi
+      if mkdir "$lock" 2>/dev/null; then
+        printf '%s\n%s\n%s\n' "$pid" "$now" "$who" > "$lock/owner"
+        exit 0
+      fi ;;
+  esac
+  rm -f "$guard"
+  [ "$now" -lt "$deadline" ] || { echo "Kindle locked by $held_who (pid $held_pid)" >&2; exit 1; }
+  sleep 1
+done

@@ -1,0 +1,3 @@
+#!/bin/sh
+# The how-to for this Kindle, paged.
+exec less /mnt/us/klinux/rootfs/root/GUIDE.md

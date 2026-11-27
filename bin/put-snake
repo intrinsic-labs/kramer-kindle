@@ -1,0 +1,9 @@
+#!/bin/sh
+# Puts Snake on the Kindle: the binary built by games/build.sh and its library entry.
+set -e
+cd "$(dirname "$0")/.."
+[ -x dist/snake/snake ] || games/build.sh
+G=/mnt/us/klinux/games/snake
+bin/k "mkdir -p $G && cat >$G/snake.new && chmod +x $G/snake.new && mv $G/snake.new $G/snake" <dist/snake/snake
+bin/k "cat >/mnt/us/documents/Snake.sh && ls -l $G" <device/launcher/Snake.sh
+bin/k "mkdir -p /mnt/us/klinux/device/games && cat >/mnt/us/klinux/device/games/run.sh" <device/games/run.sh

@@ -1,0 +1,69 @@
+#!/bin/sh
+# kindle-wallpapers <folder of pictures>: his own sleep-screen pictures on the Kindle.
+# Crops each to the screen (1072x1448), greys it, saves it in the stock files' format
+# (8-bit palette PNG, bg_ssNN.png) and puts the set in /var/local/screensavers, which
+# device/screensaver/klinux-screensavers.conf mounts over the stock folder at boot.
+# A second set, cropped to the screen on its side and saved turned a quarter, goes in
+# /var/local/screensavers-wide for when the launcher is in landscape (device/screensaver/side.sh):
+# the Kindle draws its sleep screen upright whichever way the launcher is.
+# `kindle-wallpapers wide` makes that set from the pictures already on the Kindle.
+# Needs ffmpeg and pngquant on the Mac. `kindle-wallpapers off` goes back to stock.
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+OWN=/var/local/screensavers
+STOCK=/usr/share/blanket/screensaver
+JOB=/etc/upstart/klinux-screensavers.conf
+
+SIDE=/mnt/us/klinux/device/screensaver/side.sh
+# On the Kindle: every mount over the stock folder taken off, or nothing is
+# deleted (a folder removed while still mounted leaves the sleep screen empty).
+UNMOUNT="n=0; while grep -q ' $STOCK ' /proc/mounts; do umount $STOCK 2>/dev/null || true; n=\$((n + 1))
+    [ \$n -lt 5 ] || { echo 'the sleep-screen folder is in use: nothing changed' >&2; exit 1; }; sleep 1; done"
+# The launcher kept on its side (klinux/home-side) shows the set saved turned.
+RESIDE="[ \"\$(cat /mnt/us/klinux/home-side 2>/dev/null)\" = 1 ] && { rm -f /tmp/klinux-sleepside; sh $SIDE 1 || true; }"
+
+if [ "${1:-}" = off ]; then
+    "$HERE/k" "$UNMOUNT; rm -rf $OWN $OWN-wide /tmp/klinux-sleepside; echo stock"
+    exit 0
+fi
+TALL="scale=1072:1448:force_original_aspect_ratio=increase:flags=lanczos,crop=1072:1448,format=gray"
+WIDE="scale=1448:1072:force_original_aspect_ratio=increase:flags=lanczos,crop=1448:1072,transpose=2,format=gray"   # a quarter turn anticlockwise: upright when the screen is in landscape
+picture() {   # picture <file> <filter> <out.png>
+    ffmpeg -loglevel error -y -i "$1" -frames:v 1 -vf "$2" "$work/grey.png" && pngquant --force 64 --output "$3" "$work/grey.png"
+}
+if [ "${1:-}" = wide ]; then
+    work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+    mkdir "$work/in" "$work/out"
+    "$HERE/k" "cd $OWN && tar -cf - bg_ss*.png" | tar -C "$work/in" -xf -
+    for f in "$work"/in/bg_ss*.png; do picture "$f" "$WIDE" "$work/out/$(basename "$f")"; done
+    rm -f "$work/grey.png"
+    COPYFILE_DISABLE=1 tar -C "$work/out" -cf - . | "$HERE/k" "set -e; rm -rf $OWN-wide.new; mkdir -p $OWN-wide.new; cd $OWN-wide.new; tar -xf -
+        cp $OWN/bg_k* . 2>/dev/null || true; rm -rf $OWN-wide; mv $OWN-wide.new $OWN-wide; $RESIDE; ls $OWN-wide | grep -c bg_ss"
+    exit 0
+fi
+[ -d "${1:-}" ] || { echo "usage: kindle-wallpapers <folder>|wide|off" >&2; exit 2; }
+
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+mkdir "$work/wide"
+n=0
+for f in "$1"/*; do
+    [ -f "$f" ] || continue
+    name=$(printf 'bg_ss%02d.png' "$n")
+    picture "$f" "$TALL" "$work/$name" || { echo "skipped $f" >&2; continue; }
+    picture "$f" "$WIDE" "$work/wide/$name"
+    n=$((n + 1))
+done
+rm -f "$work/grey.png"
+[ "$n" -gt 0 ] || { echo "no pictures in $1" >&2; exit 1; }
+
+# The stock folder's other files (kids' pictures, the black background) come along, so nothing it holds goes missing.
+COPYFILE_DISABLE=1 tar -C "$work" -cf - . | "$HERE/k" "set -e; $UNMOUNT
+    rm -rf $OWN.new $OWN-wide /tmp/klinux-sleepside; mkdir -p $OWN.new; cd $OWN.new; tar -xf -; cp $STOCK/bg_k* . 2>/dev/null || true
+    cp bg_k* wide/ 2>/dev/null || true; mv wide $OWN-wide
+    rm -rf $OWN; mv $OWN.new $OWN"
+if ! "$HERE/k" "[ -f $JOB ]"; then
+    "$HERE/k" "cat > /tmp/job.conf && mntroot rw >/dev/null 2>&1 && cp /tmp/job.conf $JOB && sync; mntroot ro >/dev/null 2>&1" \
+        < "$HERE/../device/screensaver/klinux-screensavers.conf"
+fi
+"$HERE/k" "initctl start klinux-screensavers >/dev/null; $RESIDE; grep -c ' $STOCK ' /proc/mounts"
+echo "$n pictures on the Kindle's sleep screen"

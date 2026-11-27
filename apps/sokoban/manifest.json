@@ -1,0 +1,22 @@
+{
+  "id": "sokoban",
+  "name": "Sokoban",
+  "entry": "Sokoban.sh",
+  "kind": "web",
+  "shelf": {
+    "name": "Books",
+    "order": 1,
+    "folder": false
+  },
+  "order": 7,
+  "folder": {
+    "name": "Games",
+    "order": 0
+  },
+  "port": null,
+  "kit_card": true,
+  "kit_assets": [
+    "base"
+  ],
+  "fonts": []
+}

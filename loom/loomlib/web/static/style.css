@@ -1,0 +1,65 @@
+/* E-ink: black on white, no greys, no transitions, big touch targets.
+   Sizes are in the Kindle's own pixels (1072 x 1448 at 300 per inch), which
+   is why they look huge on a desktop browser. */
+html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+body { font-family: Bookerly, Georgia, serif; font-size: 38px; line-height: 1.4; }
+.hidden { display: none; }
+.screen { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+.head { height: 80px; line-height: 80px; padding: 0 24px; font-size: 36px;
+        font-family: Helvetica, Arial, sans-serif; font-weight: bold; overflow: hidden; white-space: nowrap; }
+.head #meta, .head .side { font-weight: normal; float: right; font-size: 28px; }
+table.bar { position: absolute; bottom: 0; left: 0; width: 100%; border-collapse: collapse; table-layout: fixed;
+            font-family: Helvetica, Arial, sans-serif; font-weight: bold; }
+table.bar td { height: 128px; text-align: center; border: 3px solid #000; font-size: 38px; }
+table.bar.top { top: 0; bottom: auto; }
+table.bar td.plain { font-weight: normal; }
+td.on { background: #000; color: #fff; }
+/* The on-screen keyboard covers the lower part of the page, so the writing
+   box and its buttons keep to the top half. */
+textarea { position: absolute; top: 134px; left: 0; width: 100%; height: 560px; box-sizing: border-box;
+           border: 0; border-bottom: 3px solid #000; padding: 16px 28px; font: inherit; resize: none; outline: none; }
+table.list { width: 100%; border-collapse: collapse; font-family: Helvetica, Arial, sans-serif; }
+table.list td { height: 118px; padding: 0 28px; border-bottom: 3px solid #000; font-size: 38px; font-weight: bold; }
+table.list td.plain, .thin { font-weight: normal; }
+.step { float: right; width: 130px; height: 88px; line-height: 88px; margin: 0 0 0 20px; text-align: center;
+        border: 3px solid #000; font-weight: bold; font-size: 48px; }
+#listRows { position: absolute; top: 83px; bottom: 134px; left: 0; right: 0; overflow: hidden;
+           font-family: Helvetica, Arial, sans-serif; font-size: 30px; }
+#listRows div { height: 76px; line-height: 76px; padding: 0 20px; border-bottom: 2px solid #000;
+               overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#listRows div.cur { font-weight: bold; }
+#down { position: absolute; top: 300px; left: 0; right: 0; padding: 0 40px; text-align: center;
+        font-family: Helvetica, Arial, sans-serif; }
+#listRows div .open { font-weight: normal; padding-left: 10px; }
+#listRows div .side { float: right; font-size: 24px; padding-left: 16px; }
+#setRows { position: absolute; top: 83px; bottom: 134px; left: 0; right: 0; overflow: hidden;
+           font-family: Helvetica, Arial, sans-serif; }
+#setRows div { height: 100px; line-height: 100px; padding: 0 20px 0 28px; border-bottom: 2px solid #000;
+               font-size: 32px; overflow: hidden; white-space: nowrap; }
+#setRows div b { padding-left: 14px; }
+#setRows div small { font-size: 22px; padding-left: 14px; }
+#setRows div.unused { color: #000; }
+#setRows div.unused b { text-decoration: line-through; font-weight: normal; }
+#setRows .step { height: 76px; line-height: 76px; margin-top: 9px; width: 120px; }
+#setRows .pick { float: right; height: 76px; line-height: 76px; margin: 9px 0 0 16px; padding: 0 22px;
+                 border: 3px solid #000; font-weight: bold; }
+#setRows .pick.on { background: #000; color: #fff; }
+/* The error box: over every screen, white behind it so nothing shows through. */
+#notice { position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: #fff; z-index: 10; }
+#noticeBox { position: absolute; top: 200px; left: 50px; right: 50px; border: 6px solid #000; background: #fff;
+             font-family: Helvetica, Arial, sans-serif; }
+#noticeTitle { padding: 26px 30px; font-size: 40px; font-weight: bold; border-bottom: 3px solid #000; }
+#noticeText { padding: 26px 30px; font-size: 32px; line-height: 1.35; max-height: 620px; overflow: hidden; word-wrap: break-word; }
+#noticeOk { height: 128px; line-height: 128px; text-align: center; font-size: 40px; font-weight: bold;
+            border-top: 3px solid #000; background: #000; color: #fff; }
+/* One model described: facts as two columns, then what OpenRouter says of it. */
+#cardBody { position: absolute; top: 83px; bottom: 134px; left: 0; right: 0; overflow: hidden; padding: 14px 28px;
+            font-family: Helvetica, Arial, sans-serif; font-size: 28px; line-height: 1.3; }
+#cardId { font-size: 24px; padding-bottom: 8px; word-wrap: break-word; }
+#cardFacts { width: 100%; border-collapse: collapse; table-layout: fixed; }
+#cardFacts td { padding: 9px 0; border-bottom: 2px solid #000; vertical-align: top; word-wrap: break-word; }
+#cardFacts td.k { width: 300px; font-weight: bold; }
+#cardSays { padding-top: 18px; font-family: Bookerly, Georgia, serif; font-size: 30px; line-height: 1.35; }
+/* The system prompt: the note sits under the writing box, where the keyboard covers it while typing. */
+#sysNote { position: absolute; top: 710px; left: 0; right: 0; padding: 0 28px; font-family: Helvetica, Arial, sans-serif; font-size: 26px; }
+#sysBox { font-size: 30px; line-height: 1.3; }

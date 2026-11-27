@@ -1,0 +1,8 @@
+#!/bin/sh
+# Builds the Bible app's text on the Mac: bin/bible-build <epub> <outdir>
+# One small JSON file per chapter in <outdir>/text (never committed: the text is
+# the publisher's). bin/bible-put <outdir> sends it to the Kindle.
+# python3 -I: the ePub is someone else's file, so nothing from the current
+# folder or the environment is imported while it is read.
+APPS="$(cd "$(dirname "$0")/../apps" && pwd)"
+exec python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from bible.build.cli import main; sys.exit(main(sys.argv[2:]))' "$APPS" "$@"

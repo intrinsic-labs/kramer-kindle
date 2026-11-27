@@ -1,0 +1,21 @@
+{
+  "id": "loom",
+  "name": "Loom",
+  "entry": "Loom.sh",
+  "kind": "web",
+  "shelf": {
+    "name": "Work",
+    "order": 0,
+    "folder": false
+  },
+  "order": 4,
+  "port": 8377,
+  "kit_card": true,
+  "kit_assets": [
+    "base",
+    "hold"
+  ],
+  "fonts": [
+    "DepartureMono"
+  ]
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html class="z-m">
+<head>
+<meta charset="utf-8">
+<title>Bible</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="lang.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="kit-card.css">
+</head>
+<body>
+<div id="view" class="k-page"></div>
+<div id="foot"><span id="pageLabel" class="k-page-number k-ui"></span></div>
+<div id="sheet" class="hidden"></div>
+
+
+<div id="about" class="screen hidden">
+  <div class="head"></div>
+  <div class="body">
+    <div class="abLabel">English Standard Version</div>
+    <p id="esv">Scripture quotations are from the ESV&reg; Bible (The Holy Bible, English Standard Version&reg;), &copy; 2001 by Crossway, a publishing ministry of Good News Publishers. ESV Text Edition: 2025. The ESV text may not be quoted in any publication made available to the public by a Creative Commons license. The ESV may not be translated in whole or in part into any other language. Used by permission. All rights reserved.</p>
+    <div class="abLabel">Type</div>
+    <p id="type">Set in Cardo, &copy; 2002&ndash;2011 David J. Perry, used under the SIL Open Font License, Version 1.1.</p>
+  </div>
+</div>
+
+<div id="jump" class="screen hidden">
+  <div class="head"><div class="htitle" id="jumpTitle"></div><div class="hsub" id="jumpSub"></div></div>
+  <div id="jumpBox" class="body"></div>
+</div>
+
+<div id="list" class="screen hidden">
+  <div class="head"><div class="htitle">Underlines &amp; notes</div><div class="hsub" id="listSub"></div></div>
+  <div id="listBox" class="body"></div>
+  <table id="listPages" class="bar"><tr><td class="arrow" data-tap="listPrev">&lsaquo;</td><td id="listLabel" class="label"></td><td class="arrow" data-tap="listNext">&rsaquo;</td></tr></table>
+</div>
+
+<div id="edit" class="screen hidden">
+  <span id="editTitle" class="hidden"></span>
+  <div id="editVerse"></div>
+  <textarea id="editBox" autocapitalize="sentences"></textarea>
+</div>
+
+<div id="note" class="hidden"></div>
+<script src="key.js"></script>
+<script src="kit.js"></script>
+<script src="kit-card.js"></script>
+<script src="kit-prefs.js"></script>
+<script src="kit-icons.js"></script>
+<script src="kit-menu.js"></script>
+<script src="kit-pages.js"></script>
+<script src="kept-text.js"></script>
+<script src="kept-place.js"></script>
+<script src="books.js"></script>
+<script src="net.js"></script>
+<script src="store.js"></script>
+<script src="flow.js"></script>
+<script src="hold.js"></script>
+<script src="reader.js"></script>
+<script src="bookmarks.js"></script>
+<script src="sheet.js"></script>
+<script src="editor.js"></script>
+<script src="look.js"></script>
+<script src="jump.js"></script>
+<script src="marklist.js"></script>
+<script src="about.js"></script>
+<script src="menu.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

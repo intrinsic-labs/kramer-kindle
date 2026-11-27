@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Bible menu</title>
+<link rel="stylesheet" href="language.css"><link rel="stylesheet" href="bible.css">
+</head><body class="cardo noico">
+<div id="page"></div>
+<div class="pageno ui">1 / 4</div>
+<div class="menu">
+  <div style="position:relative;height:96px">
+    <div class="bar">
+      <div class="mbtn"><span class="xmark"><i class="a"></i><i class="b"></i></span></div>
+      <div class="title">Proverbs 18</div>
+    </div>
+  </div>
+  <div class="rows" style="padding-bottom:16px">
+    <div class="mrow"><span class="k"><img class="ico" src="icons/highlighter.svg" alt="">Underlines &amp; notes</span><span class="v chev">&rsaquo;</span></div>
+    <div class="mrow"><span class="k"><img class="ico" src="icons/info.svg" alt="">About</span><span class="v chev">&rsaquo;</span></div>
+    <div class="gap"></div>
+    <div class="mrow"><span class="k"><span class="ico-aa"><span class="s">A</span><span class="l">A</span></span>Text size</span><span class="v ui"><span class="ch first">S</span><span class="ch">M</span><span class="ch on">L</span><span class="ch">XL</span></span></div>
+    <div class="mrow"><span class="k"><img class="ico" src="icons/type.svg" alt="">Face</span><span class="v ui"><span class="ch on first">Cardo</span><span class="ch">Bookerly</span></span></div>
+    <div class="mrow"><span class="k"><img class="ico" src="icons/hash.svg" alt="">Verse numbers</span><span class="v ui"><span class="ch on first">Shown</span><span class="ch">Hidden</span></span></div>
+    <div class="mrow"><span class="k"><img class="ico" src="icons/link.svg" alt="">Cross-references</span><span class="v ui"><span class="ch on first">Off</span><span class="ch">On</span></span></div>
+    <div class="gap"></div>
+    <div class="mrow"><span class="k"><img class="ico" src="icons/bookmark.svg" alt="">Bookmark 1 here</span><span class="v ui">Proverbs 18:1</span></div>
+    <div class="mrow"><span class="k"><img class="ico" src="icons/bookmark.svg" alt="">Bookmark 2 here</span><span class="v ui">Proverbs 18:1</span></div>
+    <div class="gap"></div>
+    <div class="mrow"><span class="k"><img class="ico" src="icons/log-out.svg" alt="">Close Bible</span></div>
+  </div>
+</div>
+<script src="content/bible.js"></script>
+<script>bibleVerses(false);</script>
+<script src="snapmenu.js"></script><script>setTimeout(function () { snapMenu("#page"); }, 1200);</script>
+<script src="leaders.js"></script>
+</body></html>

@@ -1,0 +1,25 @@
+Microban: the 155 levels in levels.js
+
+Author:   David W. Skinner <sasquatch@bentonrea.com>
+Set:      Microban (155 puzzles, revised April 2000)
+Source:   http://sneezingtiger.com/sokoban/levels/microbanText.html
+          (the set's text file, from Scott Lindhurst's Sokoban levels page,
+          http://sneezingtiger.com/sokoban/levels.html), checked against the
+          author's own page as archived on 2005-12-26:
+          http://web.archive.org/web/20051226081923/http://users.bentonrea.com/~sasquatch/sokoban/microban.html
+
+Terms. The author's page ("David W. Skinner - Sokoban", same archive
+snapshot of http://users.bentonrea.com/~sasquatch/sokoban/) says:
+
+    "My sets are available here in text format. [...] These sets may be
+    freely distributed provided they remain unchanged and credited with my
+    name and email address."
+
+So the levels here are kept exactly as he published them (every grid and every
+title line, in his order), credited to David W. Skinner, sasquatch@bentonrea.com.
+The page is no longer online at its original address; the archive copy above is
+where the terms were read. The levels were taken from the plain-text set; only
+the layout is changed (levels.js holds each grid as a string), not a square.
+
+Sokoban itself was invented by Hiroyuki Imabayashi, Copyright (c) 1982
+THINKING RABBIT Inc. JAPAN. Nothing of that program is used here.

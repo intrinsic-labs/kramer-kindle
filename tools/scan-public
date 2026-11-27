@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Fail when the public core contains private names, coordinates or content."""
+import argparse
+from pathlib import Path
+from public_boundary import scan
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('root', nargs='?', type=Path, default=Path(__file__).resolve().parents[1])
+args = parser.parse_args()
+hits = scan(args.root)
+for name, line, rule in hits:
+    print('%s:%d: %s' % (name, line, rule))
+if hits:
+    raise SystemExit(1)
+print('Public boundary passed')

@@ -1,0 +1,41 @@
+/* 2048 on e-ink: tiles are told apart by their number and a border that grows with it, on greys
+   that darken as the number grows; no colour, no animation. Sizes are screen pixels (1072 wide). */
+
+#stats { border-collapse: separate; border-spacing: 0; }
+#stats td { height: 96px; }
+#stats td.gap { border: 0; width: 22px; }
+#stats td.stat { line-height: 30px; }
+#stats td.stat span { display: block; font-size: 24px; letter-spacing: 3px; }
+#stats td.stat b { display: block; font-size: 46px; line-height: 50px; }
+
+#board { position: absolute; border-collapse: separate; border-spacing: 0; table-layout: fixed;
+         border: 6px solid #000; background: #000; font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-weight: bold; text-align: center; }
+#board td { padding: 0; border: 8px solid #000; overflow: hidden; }
+#board td.hole { background: #ddd; border-color: #000; }
+/* a tile: 2 4 8 ... light to dark, and a black frame inside it that gets thicker; past 512 a white ring on black */
+#board td.tile { color: #000; }
+#board td.l1 { background: #fff; box-shadow: inset 0 0 0 2px #000; }
+#board td.l2 { background: #f2f2f2; box-shadow: inset 0 0 0 3px #000; }
+#board td.l3 { background: #e2e2e2; box-shadow: inset 0 0 0 4px #000; }
+#board td.l4 { background: #cfcfcf; box-shadow: inset 0 0 0 5px #000; }
+#board td.l5 { background: #b8b8b8; box-shadow: inset 0 0 0 6px #000; }
+#board td.l6 { background: #9c9c9c; box-shadow: inset 0 0 0 7px #000; }
+#board td.l7 { background: #777; color: #fff; box-shadow: inset 0 0 0 8px #000; }
+#board td.l8 { background: #555; color: #fff; box-shadow: inset 0 0 0 9px #000; }
+#board td.l9 { background: #333; color: #fff; box-shadow: inset 0 0 0 10px #000; }
+#board td.l10 { background: #000; color: #fff; box-shadow: inset 0 0 0 6px #fff; }
+#board td.l11 { background: #000; color: #fff; box-shadow: inset 0 0 0 10px #fff; }
+#board td.l12 { background: #000; color: #fff; box-shadow: inset 0 0 0 14px #fff; }
+#board td.d1 { font-size: 100px; }
+#board td.d2 { font-size: 92px; }
+#board td.d3 { font-size: 76px; }
+#board td.d4 { font-size: 62px; }
+#board td.d5 { font-size: 50px; }
+
+#pad { border-collapse: separate; border-spacing: 0; }
+#pad td.none { border: 0; }
+#pad i { display: inline-block; width: 0; height: 0; vertical-align: middle; }
+#pad i.up { border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 56px solid #000; }
+#pad i.down { border-left: 40px solid transparent; border-right: 40px solid transparent; border-top: 56px solid #000; }
+#pad i.left { border-top: 40px solid transparent; border-bottom: 40px solid transparent; border-right: 56px solid #000; }
+#pad i.right { border-top: 40px solid transparent; border-bottom: 40px solid transparent; border-left: 56px solid #000; }

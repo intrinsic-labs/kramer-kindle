@@ -1,0 +1,8 @@
+#!/bin/sh
+# Save web pages for reading on the Kindle (Reader app, Saved):
+#   bin/kindle-save <url> [<url> ...]   fetch, extract, queue, send what the Kindle will take
+#   bin/kindle-save                     just try to send the queue
+# Pages the Kindle can't take now (asleep) stay in ~/.local/share/kindle-reader/outbox.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+KINDLE_SSH="${KINDLE_SSH:-$ROOT/bin/k}"; export KINDLE_SSH
+PYTHONPATH="$ROOT/apps" PYTHONDONTWRITEBYTECODE=1 exec python3 -m reader.mac.cli "$@"

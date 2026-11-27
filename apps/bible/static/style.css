@@ -1,0 +1,62 @@
+/* The reading screen: a thin strip on top (menu, where he is, text size), the
+   text as pages, the page number under it. Black on white, nothing that moves.
+   Faces and sizes are in fonts.css; the other screens in screens.css. */
+body { -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overflow: hidden; }
+.sansl { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; }
+
+.tb { position: absolute; top: 0; height: 84px; line-height: 84px; padding: 0 44px; z-index: 1;
+      font-size: 22px; font-weight: bold; letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; }
+.tb.left { left: 0; }
+.tb.back { font-family: Helvetica, Arial, sans-serif; font-size: 96px; font-weight: normal; letter-spacing: 0; padding: 0 40px; }
+#view { position:absolute; top:96px; bottom:100px; left:0; right:0; overflow:hidden; }
+#foot { font-family:"Amazon Ember", Helvetica, Arial, sans-serif; }
+.k-bar, .k-menu { font-family:Cardo, Georgia, serif; }
+html.f-bookerly .k-bar, html.f-bookerly .k-menu { font-family:Bookerly, Georgia, serif; }
+
+/* the text (flow.js sets the column sizes) */
+.flow { position: absolute; -webkit-column-fill: auto; column-fill: auto; text-align: left; }
+.flow p { margin: 0; text-indent: 1.2em; }
+/* a chapter opens on its number; the first chapter of a book also on the book's name */
+.flow h1.ch { margin: 0; font-size: 2.1em; line-height: 1.63; font-weight: normal; text-align: center; }
+.flow h1.ch .bk { display: block; padding-top: 0.25em; font-size: 0.32em; line-height: 1.6; letter-spacing: 6px; text-transform: uppercase; }
+.flow p.n, .flow p.h, .flow p.pt, .flow p.pb, .flow p.pa, .flow p.sp, .flow p.tn, .flow p.dc, .flow p.dx,
+.flow h1.ch + p.p, .flow p.h + p.p, .flow p.pt + p.p { text-indent: 0; }
+.flow p.s { margin-top: 0.5em; }
+.flow p.h { margin: 0.8em 0 0.3em 0; font-size: 0.8em; line-height: 1.35; font-weight: bold;
+            -webkit-column-break-after: avoid; break-after: avoid; -webkit-column-break-inside: avoid; break-inside: avoid; }
+.flow h1.ch + p.h { margin-top: 0.2em; }
+.flow p.pt { font-size: 0.82em; line-height: 1.4; font-style: italic; margin: 0.2em 0 0.3em 0; }
+.flow p.pb { font-size: 0.62em; letter-spacing: 4px; text-transform: uppercase; text-align: center; margin-top: 0.8em; }
+.flow p.pa, .flow p.sp { font-style: italic; margin-top: 0.5em; }
+.flow p.pa { text-align: center; }
+.flow p.tn { font-size: 0.85em; font-style: italic; margin: 0.5em 0; }
+.flow p.dc { text-align: right; }
+.flow p.dx { font-style: italic; margin-top: 0.3em; }
+/* poetry: each line on its own, a wrapped line hanging under it */
+.flow p.l { padding-left: 1.8em; text-indent: -1.2em; }
+.flow p.l2 { padding-left: 3em; text-indent: -1.2em; }
+.flow p.l3 { padding-left: 4.2em; text-indent: -1.2em; }
+
+.sc { font-size: 0.8em; text-transform: uppercase; }
+.dn { font-variant: small-caps; }
+.sl { font-style: italic; }
+b.vn { font-size: 0.54em; font-weight: bold; line-height: 0; vertical-align: 0.6em; padding: 0 0.2em 0 0.1em; }
+/* verse numbers hidden: no width, but still a box, so flow.js can find where each verse starts */
+html.nov b.vn { display: inline-block; width: 0; height: 0; overflow: hidden; padding: 0; margin: 0; }
+/* footnote numbers are serif and light, so beside a bold verse number they read as a different thing */
+sup.f { font-size: 0.56em; line-height: 0; vertical-align: 0.7em; padding: 0.7em 0.06em; }
+sup.x { display: none; }
+html.xr sup.x { display: inline; font-style: italic; font-size: 0.5em; line-height: 0; vertical-align: 0.75em; padding: 0.6em 0.15em; }
+b.vn + sup.f, b.vn + sup.x { margin-left: 0.12em; }
+b.vn + sup.f { margin-right: 0.15em; }
+
+/* marks: an underlined verse is underlined, as with a pen; a note turns the verse number over;
+   the verse a sheet is open on is a grey band, like a selection (and keeps its underline under it) */
+span.hl { border-bottom: 3px solid #000; }
+span.nt b.vn { background: #000; color: #fff; padding: 0.12em 0.3em; margin-right: 0.12em; }
+html.nov span.nt b.vn { background: transparent; padding: 0; margin: 0; }
+span.sel { background: #d4d4d4; }
+
+@media (orientation:landscape) {
+ .flow h1.ch { font-size:1.684em; line-height:1.5625; }
+}

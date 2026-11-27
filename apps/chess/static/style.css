@@ -1,0 +1,15 @@
+/* Chess on e-ink: white and grey squares, the picked piece and where it may go
+   ringed in black. Sizes are screen pixels (1072 wide). */
+#board { position: absolute; border-collapse: separate; border-spacing: 0; table-layout: fixed;
+         border: 2px solid #000; text-align: center; }
+#board td { padding: 0; border: 4px solid #fff; background: #fff; line-height: 0; overflow: hidden; }
+#board td.dark { background: #bbb; border-color: #bbb; }
+#board td.last { border-style: dotted; border-color: #000; }
+#board td.sel, #board td.to { border-style: solid; border-color: #000; }
+#board img { vertical-align: middle; }
+#board i { display: inline-block; width: 36px; height: 36px; background: #000; border-radius: 18px; vertical-align: middle; }
+
+/* Portable piece letters work without unlicensed image assets. */
+.piece { display: inline-block; font: bold 65px Georgia, serif; line-height: 82px; width: 70px; text-align: center; }
+.piece.black { color: #000; }
+.piece.white { color: #fff; -webkit-text-stroke: 2px #000; }

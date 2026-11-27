@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Loom</title>
+<link rel="stylesheet" href="lang.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="kit-card.css">
+</head>
+<body class="k-language">
+<div id="reader" class="screen">
+  <div id="head">
+    <div id="titleEdit" class="hidden">
+      <table class="top"><tr>
+        <td><input id="titleBox" type="text" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="off"></td>
+        <td id="titleCancel" class="lab btn">Cancel</td><td id="titleSave" class="lab btn">Save</td>
+      </tr></table>
+      <div id="titleNote" class="lab dim"></div>
+    </div>
+  </div>
+  <div id="story" class="k-page"><div id="flow"><span id="before"></span><span id="text"></span><span id="ghost"></span></div></div>
+  <div id="strip" class="k-page-number k-ui k-mono"><span id="pageNo">1 / 1</span></div>
+  <div id="node" class="k-ui k-mono"></div>
+  <div id="note" class="hidden"></div>
+  <div id="nav">
+    <div class="k-btn k-mono arrow a" data-do="parent">&uarr;</div><div class="k-btn k-mono arrow b" data-do="prev">&lsaquo;</div>
+    <div class="k-btn k-mono arrow c" data-do="next">&rsaquo;</div><div class="k-btn k-mono arrow d" data-do="child">&darr;</div>
+    <div id="gen" class="k-btn k-mono" data-do="generate">Generate</div><div id="write" class="k-btn k-mono" data-open="write">Write</div>
+  </div>
+  <div id="nodeMenu" class="hidden"><div id="nodePanel">
+    <div id="nmEdit" class="lab">Edit</div><div id="nmStar" class="lab"></div><div id="nmClose" class="lab dim">&times;</div>
+  </div></div>
+</div>
+
+<div id="immersive" class="screen hidden">
+  <div id="iStory"><div id="iFlow"></div></div>
+  <div id="iPage" class="k-page-number k-ui k-mono"></div>
+</div>
+
+<div id="compose" class="screen hidden">
+  <table class="bar top"><tr><td id="composeCancel">Cancel</td><td id="composeTitle" class="plain"></td><td id="composeSave">Save</td></tr></table>
+  <textarea id="box"></textarea>
+</div>
+
+<div id="system" class="screen hidden">
+  <table class="bar top"><tr><td id="sysCancel">Cancel</td><td id="sysOn">Off</td><td id="sysStarter">Starter</td><td id="sysSave">Save</td></tr></table>
+  <textarea id="sysBox"></textarea>
+  <div id="sysNote"></div>
+</div>
+
+<div id="settings" class="screen hidden">
+  <div class="head"><span>Settings</span><span id="setModel" class="side"></span></div>
+  <div id="setRows"></div>
+  <table class="bar"><tr><td id="setReset">Reset sampling</td><td data-open="more">Back</td></tr></table>
+</div>
+
+<!-- One paged list, used for the tree map, the trees and the models. -->
+<div id="list" class="screen hidden">
+  <div class="head"><span id="listTitle"></span></div>
+  <div id="listRows"></div>
+  <table class="bar"><tr><td id="listUp">&laquo;</td><td id="listPage" class="plain"></td><td id="listDown">&raquo;</td><td id="listClose">Close</td></tr></table>
+</div>
+<div id="card" class="screen hidden">
+  <div class="head"><span id="cardName"></span></div>
+  <div id="cardBody"><div id="cardId"></div><table id="cardFacts"></table><div id="cardSays"></div></div>
+  <table class="bar"><tr><td id="cardUse" class="on">Use this model</td><td id="cardBack">Back</td></tr></table>
+</div>
+<div id="notice" class="hidden"><div id="noticeBox">
+  <div id="noticeTitle"></div><div id="noticeText"></div><div id="noticeOk">Dismiss</div>
+</div></div>
+<div id="down" class="hidden">The loom is not answering yet: it is starting, or was stopped. This page keeps trying.</div>
+<script src="kit.js"></script>
+<script src="kit-card.js"></script>
+<script src="kit-prefs.js"></script>
+<script src="kit-icons.js"></script>
+<script src="kit-menu.js"></script>
+<script src="kit-pages.js"></script>
+<script src="chrome.js"></script>
+<script src="notice.js"></script>
+<script src="modelcard.js"></script>
+<script src="sysprompt.js"></script>
+<script src="notes.js"></script>
+<script src="pages.js"></script>
+<script src="hold.js"></script>
+<script src="nodemenu.js"></script>
+<script src="titleedit.js"></script>
+<script src="reading.js"></script>
+<script src="immersive.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Icons</title>
+<link rel="stylesheet" href="language.css">
+<style>
+.cap { position: absolute; left: 32px; top: 20px; white-space: nowrap; }
+.cell { position: absolute; width: 504px; height: 110px; }
+.cell .ic { position: absolute; left: 0; top: 28px; width: 60px; }
+.cell .ic .ico { margin: 0; top: 0; }
+.cell .ic .ico-aa { margin: 0; top: 0; }
+.cell .nm { position: absolute; left: 76px; top: 18px; white-space: nowrap; line-height: 30px; }
+.cell .use { position: absolute; left: 76px; top: 52px; font-size: 30px; line-height: 40px; white-space: nowrap; }
+</style></head><body>
+<div class="cap ui">Icon registry &middot; one name, one icon, in every app</div>
+<script>
+var R = [
+ ['close-app', 'log-out', 'Close the app'],
+ ['text-size', 'aa', 'Text size (our own glyph)'],
+ ['face', 'type', 'Face, Font'],
+ ['search', 'search', 'Search'],
+ ['bookmarks', 'bookmark', 'Bookmark 1 here'],
+ ['underlines', 'highlighter', 'Underlines & notes'],
+ ['notes', 'sticky-note', 'All notes'],
+ ['about', 'info', 'About'],
+ ['settings', 'settings', 'Settings'],
+ ['back', 'arrow-left', 'Back one screen'],
+ ['new', 'plus', 'New note, New tree'],
+ ['new-folder', 'folder-plus', 'New folder'],
+ ['delete', 'trash', 'Delete this part'],
+ ['save', 'save', 'Save'],
+ ['share', 'send', 'Send, share'],
+ ['sync', 'cloud-upload', 'Back up, sync'],
+ ['tag', 'tag', '#lists'],
+ ['verse-numbers', 'hash', 'Verse numbers'],
+ ['cross-references', 'link', 'Cross-references']
+], h = '', i, x, y, ic;
+for (i = 0; i < R.length; i++) {
+  x = 32 + (i % 2) * 520; y = 96 + Math.floor(i / 2) * 124;
+  ic = R[i][1] === 'aa' ? '<span class="ico-aa"><span class="s">A</span><span class="l">A</span></span>'
+                        : '<img class="ico" src="icons/' + R[i][1] + '.svg" alt="">';
+  h += '<div class="cell" style="left:' + x + 'px;top:' + y + 'px"><div class="ic">' + ic + '</div><div class="nm ui">' + R[i][0] + '</div><div class="use">' + R[i][2].replace('&', '&amp;') + '</div></div>';
+}
+document.write(h);
+</script>
+</body></html>

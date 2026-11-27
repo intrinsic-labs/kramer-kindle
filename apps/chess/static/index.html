@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Chess</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lang.css">
+<link rel="stylesheet" href="language.css">
+<link rel="stylesheet" href="kit-card.css">
+</head>
+<body>
+<div id="sub" class="k-ui"></div>
+<div id="note" class="hidden"></div>
+<table id="board"></table>
+<div id="foot"><span class="k-btn" data-tap="undo">Undo</span><span id="fresh" class="k-btn k-outline" data-tap="fresh">New</span></div>
+<table id="pick" class="bar"><tr>
+  <td class="k-btn k-outline" data-tap="promote" data-kind="queen">QUEEN</td><td class="k-btn k-outline" data-tap="promote" data-kind="rook">ROOK</td>
+  <td class="k-btn k-outline" data-tap="promote" data-kind="bishop">BISHOP</td><td class="k-btn k-outline" data-tap="promote" data-kind="knight">KNIGHT</td>
+</tr></table>
+<script src="kit.js"></script>
+<script src="kit-card.js"></script>
+<script src="kit-prefs.js"></script>
+<script src="kit-icons.js"></script>
+<script src="kit-menu.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+<script src="save.js"></script>
+<script src="prefs.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+<script src="chrome.js"></script>
+</body>
+</html>

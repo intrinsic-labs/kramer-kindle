@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Minesweeper</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lang.css">
+<link rel="stylesheet" href="language.css">
+<link rel="stylesheet" href="kit-card.css">
+</head>
+<body>
+<div id="sub" class="k-ui"></div>
+<div id="note" class="hidden"></div>
+<table id="board"></table>
+<div id="foot" class="k-ui k-button">
+ <div id="mode"><span id="dig" class="k-ch k-first on" data-tap="dig">Dig</span><span id="flag" class="k-ch" data-tap="flag">Flag</span></div>
+ <span class="k-btn k-outline" data-tap="fresh">New</span>
+ <div id="size"><span class="k-ch k-first on" data-tap="size" data-size="0">9×9</span><span class="k-ch" data-tap="size" data-size="1">12×12</span><span class="k-ch" data-tap="size" data-size="2">16×16</span></div>
+</div>
+<script src="kit.js"></script>
+<script src="kit-card.js"></script>
+<script src="kit-prefs.js"></script>
+<script src="kit-icons.js"></script>
+<script src="kit-menu.js"></script>
+<script src="board.js"></script>
+<script src="clock.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+<script src="chrome.js"></script>
+</body>
+</html>

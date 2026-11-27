@@ -1,0 +1,18 @@
+# Sourced settings; environment values take precedence over a config file.
+# The file is KINDLE_CONFIG if set, else config/local.env in this checkout,
+# else ~/.config/kramer-kindle/local.env (shared by every checkout and worktree).
+_kh=${KINDLE_HOST-}; _kp=${KINDLE_PORT-}; _ka=${KINDLE_HOST_KEY_ALIAS-}
+_kx=${KINDLE_EXTRA_APPS-}; _kd=${KINDLE_DEVICE_CONFIG-}; _kl=${KINDLE_LOCK-}
+_root=$(cd "$(dirname "$0")/.." && pwd)
+if [ -n "${KINDLE_CONFIG-}" ]; then _config=$KINDLE_CONFIG
+elif [ -f "$_root/config/local.env" ]; then _config=$_root/config/local.env
+else _config=$HOME/.config/kramer-kindle/local.env
+fi
+[ ! -f "$_config" ] || . "$_config"
+[ -z "$_kh" ] || KINDLE_HOST=$_kh
+[ -z "$_kp" ] || KINDLE_PORT=$_kp
+[ -z "$_ka" ] || KINDLE_HOST_KEY_ALIAS=$_ka
+[ -z "$_kx" ] || KINDLE_EXTRA_APPS=$_kx
+[ -z "$_kd" ] || KINDLE_DEVICE_CONFIG=$_kd
+[ -z "$_kl" ] || KINDLE_LOCK=$_kl
+unset _kh _kp _ka _kx _kd _kl _config _root

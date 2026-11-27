@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Buttons</title>
+<link rel="stylesheet" href="language.css">
+<style>.label { white-space: nowrap; }
+.col { position: absolute; top: 0; width: 320px; text-align: center; }
+.col .btn { min-width: 0; width: 300px; padding: 0; }
+.row-cap { position: absolute; left: 32px; }
+.use { position: absolute; width: 320px; text-align: center; font-size: 34px; line-height: 44px; }
+</style></head><body>
+<div class="row-cap label" style="top:40px">The three button styles &middot; Ember caps 26, 88px tall at least</div>
+
+<div class="label" style="position:absolute;left:32px;top:140px;">Rest</div>
+<div class="col" style="left:32px;top:200px"><div class="btn">Plain</div></div>
+<div class="col" style="left:376px;top:200px"><div class="btn outline">Outline</div></div>
+<div class="col" style="left:720px;top:200px"><div class="btn filled">Filled</div></div>
+<div class="use" style="left:32px;top:310px">no box</div>
+<div class="use" style="left:376px;top:310px">2px border</div>
+<div class="use" style="left:720px;top:310px">black, white text</div>
+
+<div class="label" style="position:absolute;left:32px;top:480px;">Pressed (brief)</div>
+<div class="col" style="left:32px;top:540px"><div class="btn pressed">Plain</div></div>
+<div class="col" style="left:376px;top:540px"><div class="btn outline pressed">Outline</div></div>
+
+<div class="label" style="position:absolute;left:32px;top:760px;">Where each is used</div>
+<div class="use" style="left:32px;top:820px">Loom<br>(tool rows)</div>
+<div class="use" style="left:376px;top:820px">games,<br>Home</div>
+<div class="use" style="left:720px;top:820px">the one main<br>action of a screen</div>
+
+<div class="label" style="position:absolute;left:32px;top:1020px;">In a row, as Loom's tool bar</div>
+<div style="position:absolute;left:32px;top:1080px;right:32px;height:88px">
+  <div class="btn" style="position:absolute;left:0;min-width:0;width:88px;padding:0">&uarr;</div>
+  <div class="btn" style="position:absolute;left:104px;min-width:0;width:88px;padding:0">&lsaquo;</div>
+  <div class="btn" style="position:absolute;left:208px;min-width:0;width:88px;padding:0">&rsaquo;</div>
+  <div class="btn" style="position:absolute;left:312px;min-width:0;width:88px;padding:0">&darr;</div>
+  <div class="btn" style="position:absolute;left:560px;min-width:0;width:200px;padding:0">Generate</div>
+  <div class="btn" style="position:absolute;left:790px;min-width:0;width:200px;padding:0">Write</div>
+</div>
+</body></html>

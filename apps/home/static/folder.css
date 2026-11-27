@@ -1,0 +1,20 @@
+/* A folder's popup (folder.js): a thin-ruled box over a clear sheet that closes
+   it, sized and centred by folder.js. Light, the same in every look: names
+   and the cross stand unboxed (their tap areas are still the old
+   buttons), in Bookerly, over two columns. */
+#folderscrim { position: absolute; left: 0; top: 0; width: 1448px; height: 1448px; z-index: 50; }
+#folder { position: absolute; z-index: 51; background: #fff; border: 2px solid #000; }
+#folderscrim.hidden, #folder.hidden { display: none; }
+#folder div { position: absolute; white-space: nowrap; text-align: center; font-family: "Amazon Ember", Helvetica, Arial, sans-serif; color: #000; }
+#foldertitle { left: 40px; top: 24px; line-height: 68px; font-size: 22px; letter-spacing: 7px; text-transform: uppercase; }
+#folder .ctl { height: 62px; font-size: 22px; line-height: 62px; letter-spacing: 5px; text-transform: uppercase; }
+#folder .app { height: 74px; }
+#folder .app .name { position: static; font-family: Bookerly, Georgia, serif; font-size: 44px; line-height: 74px; }
+/* The cross, drawn rather than typeset: the Kindle's fonts may lack the glyph. */
+#folder .x { position: relative; display: inline-block; width: 22px; height: 22px; margin-right: 16px; vertical-align: -3px; }
+#folder .x:before, #folder .x:after { content: ""; position: absolute; left: 10px; top: -3px; width: 2px; height: 28px; background: #000; }
+#folder .x:before { -webkit-transform: rotate(45deg); }
+#folder .x:after { -webkit-transform: rotate(-45deg); }
+
+#top.folder-open .when, #top.folder-open .over { visibility: hidden; }
+#folder .x { margin-right: 0; }

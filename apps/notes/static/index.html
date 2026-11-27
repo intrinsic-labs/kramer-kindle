@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Notes</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="lang.css">
+<link rel="stylesheet" href="language.css">
+<link rel="stylesheet" href="kit-card.css">
+</head>
+<body class="k-language">
+<div id="busy" class="hidden">…</div>
+<div id="summary" class="k-ui"><span id="sub"></span></div>
+<div id="box" class="k-page"></div>
+<div id="pageLabel" class="k-page-number k-ui">1 / 1</div>
+
+<!-- the writing screen: the words, and one quiet strip -->
+<div id="edit" class="sheet hidden">
+  <div id="strip" class="top">
+    <span id="editSay"></span>
+  </div>
+  <div id="paper"></div>
+  <textarea id="soft" class="hidden" autocapitalize="sentences"></textarea>
+</div>
+
+<!-- reading: nothing but the words -->
+<div id="read" class="sheet hidden">
+  <div class="top">
+  </div>
+  <div id="readBox" class="k-page"></div>
+  <div id="readFoot" class="k-page-number"><span id="readLabel"></span></div>
+</div>
+
+<div id="ask" class="sheet hidden">
+  <input id="askBox" type="text" autocomplete="off">
+</div>
+
+<div id="note" class="hidden"></div>
+<script src="key.js"></script>
+<script src="kit.js"></script>
+<script src="kit-card.js"></script>
+<script src="prefs.js"></script>
+<script src="kit-prefs.js"></script>
+<script src="kit-icons.js"></script>
+<script src="kit-menu.js"></script>
+<script src="kit-pages.js"></script>
+<script src="look.js"></script>
+<script src="choices.js"></script>
+<script src="shell.js"></script>
+<script src="sheets.js"></script>
+<script src="notemenu.js"></script>
+<script src="quiet.js"></script>
+<script src="rescue.js"></script>
+<script src="paper.js"></script>
+<script src="editor.js"></script>
+<script src="read.js"></script>
+<script src="list.js"></script>
+<script src="shelves.js"></script>
+<script src="keys.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

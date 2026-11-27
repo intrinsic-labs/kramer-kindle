@@ -1,0 +1,22 @@
+{
+  "id": "chess",
+  "name": "Chess",
+  "entry": "Chess.sh",
+  "kind": "web",
+  "shelf": {
+    "name": "Books",
+    "order": 1,
+    "folder": false
+  },
+  "order": 4,
+  "folder": {
+    "name": "Games",
+    "order": 0
+  },
+  "port": null,
+  "kit_card": true,
+  "kit_assets": [
+    "base"
+  ],
+  "fonts": []
+}

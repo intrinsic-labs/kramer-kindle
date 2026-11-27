@@ -1,0 +1,20 @@
+{
+  "id": "reader",
+  "name": "Reader",
+  "entry": "Reader.sh",
+  "kind": "web",
+  "shelf": {
+    "name": "Work",
+    "order": 0,
+    "folder": false
+  },
+  "order": 2,
+  "port": 8380,
+  "kit_card": true,
+  "kit_assets": [
+    "base"
+  ],
+  "fonts": [
+    "Cardo"
+  ]
+}

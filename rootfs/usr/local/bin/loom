@@ -1,0 +1,10 @@
+#!/bin/sh
+# The loom: write by branching, with the tiny base model on this Kindle.
+#   loom [name]          open (or start) a tree in the terminal
+#   loom --touch [name]  serve the touch-screen version on 127.0.0.1:8377
+#   loom --list
+# Trees are JSON files in ~/looms. Settings: ~/.config/loom/config.json.
+cd /mnt/us/klinux/loom || exit 1
+# Compiled code is kept in the image, not beside the code on the Kindle's FAT
+# storage, so a start does not compile the loom again.
+PYTHONPYCACHEPREFIX=/var/cache/klinux-pyc EDITOR="${EDITOR:-nvim}" exec python3 -m loomlib "$@"

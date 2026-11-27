@@ -1,0 +1,7 @@
+<!-- @license lucide-static v1.82.0 - ISC -->
+<!-- Filled tab variant derived from Lucide (c) Lucide Icons and Contributors; see LICENSE-Lucide. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3" y="3" width="18" height="18" rx="2" fill="#000" />
+  <path d="M8 2v3 M16 2v3" />
+  <path stroke="#fff" d="M4 9h16 M8 13h.01 M12 13h.01 M16 13h.01 M8 17h.01 M12 17h.01 M16 17h.01" />
+</svg>

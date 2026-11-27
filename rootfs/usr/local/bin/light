@@ -1,0 +1,26 @@
+#!/bin/sh
+# Kindle front light, from the terminal.
+#   light            show the current level (0-24)
+#   light 12         set a level
+#   light up|down    one step brighter or dimmer
+#   light off|max
+# Writes the backlight driver directly, on a squared curve so the low steps
+# are fine-grained like the Kindle's own slider.
+B=/sys/class/backlight/bl
+MAX=$(cat "$B/max_brightness")
+STEPS=24
+level() { awk -v r="$(cat "$B/brightness")" -v m="$MAX" -v s="$STEPS" 'BEGIN{printf "%d", s*sqrt(r/m)+0.5}'; }
+set_level() {
+  n=$1; [ "$n" -lt 0 ] && n=0; [ "$n" -gt "$STEPS" ] && n=$STEPS
+  awk -v n="$n" -v m="$MAX" -v s="$STEPS" 'BEGIN{printf "%d", m*(n/s)*(n/s)+0.5}' > "$B/brightness"
+  echo "light $n/$STEPS"
+}
+case "${1:-}" in
+  "")    echo "light $(level)/$STEPS" ;;
+  up)    set_level $(( $(level) + 1 )) ;;
+  down)  set_level $(( $(level) - 1 )) ;;
+  off)   set_level 0 ;;
+  max)   set_level "$STEPS" ;;
+  *[!0-9]*) echo "usage: light [0-$STEPS|up|down|off|max]" >&2; exit 1 ;;
+  *)     set_level "$1" ;;
+esac

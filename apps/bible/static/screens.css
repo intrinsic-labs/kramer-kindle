@@ -1,0 +1,75 @@
+/* What opens over the text: the sheet (a verse, a footnote, cross-references),
+   the book and chapter grids, the list of marks, the note editor. */
+.screen { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #fff; z-index: 4; overflow: hidden; }
+.head { position: absolute; top: 0; left: 0; right: 0; height: 110px; }
+.head .tb { height: 110px; line-height: 104px; }
+.htitle { position: absolute; top: 10px; left: 150px; right: 150px; height: 56px; line-height: 56px; text-align: center; font-size: 42px;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hsub { position: absolute; top: 66px; left: 150px; right: 150px; height: 34px; line-height: 34px; text-align: center;
+        font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 20px; letter-spacing: 3px; text-transform: uppercase; }
+.body { position: absolute; top: 112px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.eyebrow { font-size: 20px; letter-spacing: 4px; padding: 24px 40px 8px 40px; height: 26px; line-height: 26px; }
+
+/* the grids: no boxes, just the names, the one he is in underlined */
+table.grid { width: 1024px; margin: 0 24px; border-collapse: collapse; table-layout: fixed; }
+table.grid td { text-align: center; font-size: 34px; padding: 0; }
+table.grid.books td { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 30px; white-space: nowrap; }
+table.grid.chapters td { font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 34px; }
+table.grid td.on { background: #fff; color: #000; }
+table.grid td .u { padding-bottom: 3px; border-bottom: 3px solid #fff; }
+table.grid td.on .u { border-bottom-color: #000; }
+table.grid td .bn { margin-right: 10px; font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 18px; vertical-align: 10px; }
+.eyebrow { position: relative; }
+.eyebrow .bmLabel { position: absolute; left: 574px; top: 24px; }
+
+/* the sheet: at the bottom, or the top when the verse is low on the page */
+#sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: #fff; border-top: 2px solid #000; padding: 0 44px 20px 44px; }
+#sheet.top { top: 96px; bottom: auto; border-top: 0; border-bottom: 2px solid #000; }
+#sheet .sh { position: relative; height: 92px; line-height: 92px; }
+#sheet .st { font-size: 22px; letter-spacing: 3px; text-transform: uppercase; }
+#sheet .sx { position: absolute; top: 0; right: -24px; height: 92px; padding: 0 24px; font-size: 22px; letter-spacing: 3px; text-transform: uppercase; }
+#sheet .sx .x { font-family: Cardo, Georgia, serif; font-size: 34px; letter-spacing: 0; margin-right: 10px; vertical-align: -2px; }
+#sheet .sb { margin-top: 0; font-size: 34px; line-height: 50px; max-height: 400px; overflow: hidden; }
+#sheet .sb + .sb { margin-top: 14px; }
+#sheet .sb.note { font-style: italic; max-height: 200px; }
+#sheet .sb.refs { font-size: 32px; line-height: 64px; max-height: 512px; }
+#sheet .ref { border-bottom: 2px solid #000; padding: 8px 2px; }
+#sheet .sc { font-size: 0.8em; text-transform: uppercase; }
+#sheet .sa { height: 92px; margin-top: 8px; }
+#sheet .sa span { display: inline-block; height: 92px; line-height: 92px; margin-right: 44px; font-size: 24px; letter-spacing: 3px; text-transform: uppercase; }
+
+/* the list of marks */
+.row { padding: 20px 40px; border-bottom: 2px solid #000; }
+.row .t { font-size: 38px; line-height: 50px; }
+.row .tag { margin-left: 18px; padding: 2px 10px; vertical-align: middle; border: 2px solid #000;
+            font-family: "Amazon Ember", Helvetica, Arial, sans-serif; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; }
+.row .n { font-size: 32px; line-height: 44px; max-height: 88px; overflow: hidden; }
+.row .w { font-size: 32px; line-height: 44px; font-style: italic; max-height: 88px; overflow: hidden; }
+.empty { padding: 160px 60px; text-align: center; font-size: 32px; line-height: 50px; font-style: italic; }
+#listBox { bottom: 96px; }
+#listPages { bottom: 0; }
+#listPages td { height: 90px; font-size: 22px; letter-spacing: 2px; border-left: 0; border-right: 0; border-bottom: 0; }
+#listPages td.arrow { width: 160px; font-size: 72px; font-family: Helvetica, Arial, sans-serif; line-height: 60px; }
+#listPages.quiet { display: none; }
+
+/* the note: buttons on top, the keyboard covers the lower half */
+#edit table.bar.top { top: 0; }
+#edit table.bar td { height: 110px; font-size: 24px; letter-spacing: 2px; text-transform: uppercase; border: 0; }
+#edit table.bar td.on { background: #fff; color: #000; }
+#edit table.bar td.side { width: 210px; }
+#editTitle { text-transform: none; letter-spacing: 0; font-size: 34px; font-weight: normal; font-family: "Cardo", Georgia, serif; }
+#editVerse { margin: 136px 40px 0 40px; max-height: 208px; overflow: hidden; font-size: 36px; line-height: 52px; font-style: italic; }
+#editBox { display: block; margin: 24px 0 0 40px; width: 992px; height: 330px; box-sizing: border-box; -webkit-box-sizing: border-box;
+           border: 3px solid #000; padding: 16px 20px; font-size: 36px; line-height: 50px; outline: none; resize: none;
+           background: #fff; color: #000; -webkit-user-select: text; }
+#note { z-index: 9; }
+
+/* Screen titles and Back live in KitBar; only the subtitle remains below it. */
+.head .htitle { display:none; }
+.head .hsub { top:96px; }
+#jumpBox, #listBox { top:140px; }
+
+/* About: the page inset every reading screen uses, Ember caps labels over the credit text. */
+#about .body { padding: 8px 40px 0 40px; }
+#about .abLabel { font-size: 22px; letter-spacing: 0.12em; text-transform: uppercase; margin: 32px 0 12px 0; }
+#about p { margin: 0 0 8px 0; font-size: 34px; line-height: 50px; }

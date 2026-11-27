@@ -1,0 +1,54 @@
+name: Checks
+# Core checks never contact a device. Extra apps have a separate optional runner.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  # A later main push must not cancel the check of an earlier merged commit.
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    # CI_RUNNER_LINUX (a repository variable) routes the job to the Mac's local runners;
+    # unset, it runs on GitHub's hosted runners. Pinned to 24.04: setup-python has no 3.9 build for
+    # ubuntu-latest (26.04).
+    runs-on: ${{ vars.CI_RUNNER_LINUX || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.9'
+      - name: Node tests
+        if: ${{ !cancelled() }}
+        run: |
+          failed=""
+          for t in apps/*/tests/*.test.js; do
+            echo "::group::$t"
+            node "$t" || failed="$failed $t"
+            echo "::endgroup::"
+          done
+          [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
+      - name: Helper and docs tests
+        if: ${{ !cancelled() }}
+        working-directory: apps
+        run: python3 -B -m unittest discover -s . -t . -p 'test_*.py'
+      - name: Loom tests
+        if: ${{ !cancelled() }}
+        working-directory: loom
+        run: python3 -B -m unittest discover -s tests
+      - name: Public boundary scanner
+        if: ${{ !cancelled() }}
+        run: python3 -B tools/scan-public
+      - name: Extra app tests
+        if: ${{ !cancelled() && hashFiles('private/run-tests') != '' }}
+        run: python3 -B private/run-tests
