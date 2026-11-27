@@ -1,6 +1,7 @@
 /* Doom on a Kindle Paperwhite: doomgeneric's platform half. Picture on the
    e-ink screen (picture.c), keys and the drag pad from the touch panel (layout.c, drag.c, ../kindle), no sound. */
 #include "doomgeneric.h"
+#include "doomstat.h"
 #include "drag.h"
 #include "eink.h"
 #include "i_system.h"
@@ -39,10 +40,15 @@ void DG_Init(void) {
   if (touch_open() < 0) { fprintf(stderr, "doom: no touch panel, or another game has it\n"); exit(1); }
   if (eink_open() < 0) { fprintf(stderr, "doom: this screen is not a 1072x1448 8-bit Kindle\n"); exit(1); }
   atexit(leave);                                  /* only now is there a screen to put back */
-  eink_watch(PAD_TOP);
+  eink_watch(0);
   picture_open();
   pad_draw();
   drag_start();
+}
+
+/* Nothing moves but the menu: Doom's own test for pausing under it. */
+static int standing(void) {
+  return paused || (menuactive && !demoplayback && !netgame && gamestate == GS_LEVEL);
 }
 
 /* Shows the picture, then sleeps until the next one is due, so Doom runs
@@ -54,11 +60,14 @@ void DG_DrawFrame(void) {
   if (touch_quit() || eink_keep() < 0) finish();
   stop_alive();
   picture_frame(DG_ScreenBuffer, DOOMGENERIC_RESX, DOOMGENERIC_RESY, now);
-  due += frame_tics;
-  if (due < tic || due > tic + frame_tics) due = tic;   /* behind, or the clock went round: count from now */
+  int still = standing();
+  uint32_t gap = still ? PAUSED_TICS : frame_tics;
+  due += gap;
+  if (due < tic || due > tic + gap) due = tic;   /* behind, or the clock went round: count from now */
   now = DG_GetTicksMs();
   uint64_t at = (due * 1000 + TIC_HZ - 1) / TIC_HZ;
-  if (at > now) DG_SleepMs((uint32_t)(at - now));
+  if (at > now && still) touch_wait((int)(at - now));
+  else if (at > now) DG_SleepMs((uint32_t)(at - now));
 }
 
 void DG_SleepMs(uint32_t ms) { usleep(ms * 1000); }

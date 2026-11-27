@@ -13,6 +13,7 @@
 #include "help.h"
 #include "play.h"
 #include "screen.h"
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -78,6 +79,18 @@ static void play_some(int i) {
     drive_wait(700);
     drive_check(CATALOGUE[i].file);
     shot(i, "2-holding");
+    /* Cleaning waits for the lift; a still finger must not leave a due-now
+       deadline that play_tick cannot serve, spinning the native loop. */
+    Canvas *canvas = screen_canvas();
+    unsigned char before = canvas->px[0];
+    for (int j = 0; j < CLEAN_AFTER; j++) {
+      canvas->px[0] ^= 255;
+      screen_changed((Rect){0, 0, 1, 1});
+      screen_push();
+    }
+    assert(canvas->px[0] == before && screen_partials() >= CLEAN_AFTER);
+    drive_wait(QUIET_MS + 1);
+    assert(app_rest(drive_now) == -1);
     drive_up(at.x + at.w * 3 / 8, at.y + at.h * 3 / 8);
   } else drive_hold(at.x + at.w * 3 / 8, at.y + at.h * 3 / 8);
   drive_drag(at.x + at.w / 8, at.y + at.h * 7 / 8, at.x + at.w * 3 / 8, at.y + at.h * 7 / 8, 6);

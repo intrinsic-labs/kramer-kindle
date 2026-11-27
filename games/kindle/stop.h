@@ -6,6 +6,7 @@
 #define STOP_H
 void stop_open(void);     /* call first: signals only ask, the watchdog starts */
 int stop_asked(void);     /* a signal came, the power button was pressed, or no finger for too long */
+int stop_fds(int *fd, int most);   /* the power-button devices, to wake a sleeping game: how many */
 void stop_touched(void);  /* a finger came down or moved: the idle time starts again */
 void stop_alive(void);    /* call each time round the game's loop */
 void stop_busy(int s);    /* a long piece of work ahead (making a puzzle): the watchdog waits s seconds, once */

@@ -64,6 +64,12 @@ int stop_asked(void) {
   return why != 0;
 }
 
+int stop_fds(int *fd, int most) {
+  int n = 0;
+  for (int i = 0; i < buttons && n < most; i++) fd[n++] = button[i];
+  return n;
+}
+
 void stop_touched(void) { touched = now_s(); }
 
 void stop_alive(void) { alarm(HUNG_S); }

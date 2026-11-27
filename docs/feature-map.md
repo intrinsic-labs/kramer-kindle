@@ -300,9 +300,17 @@ a game), `pad.c`, `touch.c` (fingers as keys, or one finger as a pointer with `t
 `stop.c` (signals, the power button, idle time, the watchdog; `stop_busy` lengthens it once for
 long work) and the stroke font every game writes with (`text.c`, `font.c`, `raster.c`,
 `canvas.c`, `ink.c`): words are drawn into the game's own copy and copied out, never read back
-from the framebuffer. `games/test/png.c` writes the Mac tests' frames. `games/build.sh`
+from the framebuffer. Screen repair samples rotating 16-byte chunks rather than whole rows,
+backing off to checks every two seconds after repeated clean looks. Snake and Puzzles sleep
+until their next game deadline, short-tap release or `eink_rest()`; touch and power-button input wake them sooner
+through `poll` (`touch_wait_for` also accepts another input fd). Doom watches its picture as
+well as its pad: `eink_rows` recreates picture rows for repairs, and paused/menu frames run
+every ten tics, drawing and refreshing only the changed rows.
+`games/test/png.c` writes the Mac tests' frames. `games/build.sh`
 cross-builds Doom, Snake and Puzzles in Docker into the Mac's `dist/` (Freedoom runs on Doom's),
 and `bin/deploy` sends whichever it finds there.
+`games/test/idle.sh` checks repair deadlines and Doom's partial frames on the host
+([testing.md](testing.md#native-games)).
 
 ### Doom
 - **ID:** `game.doom`

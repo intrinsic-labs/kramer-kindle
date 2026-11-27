@@ -9,8 +9,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define LOOK_MS 250     /* the longest it sleeps: the power button and screen are looked at between */
-
 static long now_ms(void) {
   struct timespec t;
   clock_gettime(CLOCK_MONOTONIC, &t);
@@ -32,7 +30,7 @@ int main(void) {
     if (touch_quit() || eink_keep() < 0) { app_leave(); return 0; }
     stop_alive();
     app_tick(now_ms());
-    long rest = app_rest(now_ms());
-    touch_wait(rest < 0 || rest > LOOK_MS ? LOOK_MS : rest);
+    long rest = app_rest(now_ms()), keep = eink_rest();   /* a finger and the button wake it sooner */
+    touch_wait(rest < 0 || rest > keep ? keep : rest);
   }
 }

@@ -11,8 +11,6 @@
 #include <time.h>
 #include <unistd.h>
 
-#define LOOK_MS 250     /* the longest it sleeps: the power button and screen are looked at between */
-
 static Snake snake;
 static int best, going;
 
@@ -73,7 +71,8 @@ int main(void) {
       if (snake.dead) { keep_best(); board_say(&snake, best, "OUCH. NEW?"); }
       next = now_ms() + (step < 140 ? 140 : step);
     }
-    rest = going && !snake.dead ? next - now_ms() : LOOK_MS;   /* asleep until the next step, a finger, or a look round */
-    touch_wait(rest < 1 ? 1 : rest > LOOK_MS ? LOOK_MS : rest);
+    rest = eink_rest();                           /* asleep until the next step, a finger, the button or a look round */
+    if (going && !snake.dead && next - now_ms() < rest) rest = next - now_ms();
+    touch_wait(rest < 1 ? 1 : rest);
   }
 }

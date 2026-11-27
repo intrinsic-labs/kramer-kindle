@@ -8,6 +8,9 @@
                                changes it, to the nearest whole tic (114 gives 4 tics) */
 #define WAIT_FOR_GLASS 1    /* a picture waits until the last one has finished on the glass,
                                so refreshes never queue up behind each other */
+#define PAUSED_TICS 10      /* while the game stands still under its menu (or paused) a picture
+                               every 10 tics, 286 ms, enough for the menu's skull; a finger wakes
+                               it at once, so the menu answers as quickly as ever */
 #define STILL_MS 3000       /* a picture unchanged this long ... */
 #define CLEAN_AFTER 30      /* ... after at least this many fast refreshes is refreshed once
                                more, slowly, rubbing out what the fast ones left behind */

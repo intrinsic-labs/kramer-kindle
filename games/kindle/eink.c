@@ -18,7 +18,19 @@ static unsigned char *mine;               /* what the game drew, to put back whe
 static size_t stride;
 
 unsigned char *eink_at(int x, int y) { return fb + (size_t)y * stride + x; }
-unsigned char *eink_mine(int y) { return mine + (size_t)y * SCREEN_W; }
+static void (*make)(int y, unsigned char *row);   /* rows the game makes again when asked, instead of a copy */
+static int make_top, make_end;
+
+/* A game that redraws much of the screen many times a second (Doom) would
+   spend more keeping its copy than drawing: it says how to make those rows
+   again instead, and draws them straight to the framebuffer. */
+void eink_rows(int top, int end, void (*made)(int y, unsigned char *row)) { make = made; make_top = top; make_end = end; }
+
+unsigned char *eink_mine(int y) {
+  static unsigned char row[SCREEN_W];
+  if (make && y >= make_top && y < make_end) { make(y, row); return row; }
+  return mine + (size_t)y * SCREEN_W;
+}
 
 int eink_open(void) {
   size_t len;

@@ -219,9 +219,9 @@ void play_tick(long now) {
 }
 
 long play_rest(long now) {
-  long due = pointer_due(&pointer, now);
+  long due = on_board ? pointer_due(&pointer, now) : -1;
   if (due >= 0) return due;
-  if (screen_partials() >= CLEAN_AFTER) return now - last_touch >= QUIET_MS ? 0 : QUIET_MS - (now - last_touch);
+  if (!on_board && screen_partials() >= CLEAN_AFTER) return now - last_touch >= QUIET_MS ? 0 : QUIET_MS - (now - last_touch);
   return -1;
 }
 

@@ -842,8 +842,12 @@ games/snake/src/main.c
 games/snake/src/snake.c
 games/snake/src/snake.h
 games/snake/test.c
+games/test/idle.sh
+games/test/keep.c
+games/test/picture.c
 games/test/png.c
 games/test/png.h
+games/test/touch.c
 llm/Dockerfile
 llm/build.sh
 llm/measure.py

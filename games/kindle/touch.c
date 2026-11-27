@@ -15,6 +15,7 @@
 #define FINGERS 16          /* the most slots asked about; the panel says how many it has */
 #define SHORTEST_MS 70      /* a tap is held at least this long, so a game tick sees it */
 #define WAITING 64
+#define BUTTONS_MOST 4      /* power-button devices woken by (stop.c has as many) */
 
 static int fd = -1, slot, slots = FINGERS, quit, max_x = SCREEN_W - 1, max_y = SCREEN_H - 1;
 /* stale: down when the game opened (the tap that started it), ignored until lifted.
@@ -236,11 +237,25 @@ int touch_drag_missed(Drag *d) {
   return 1;
 }
 
-void touch_wait(int ms) {
-  struct pollfd p = {fd, POLLIN, 0};
+/* The power button wakes it too, so a game need not wake on a beat to look
+   at the button: it sleeps until there is work (eink_rest) or a finger. */
+void touch_wait_for(int ms, int also) {
+  settle();                       /* rendering may have outlasted a short tap's release */
+  struct pollfd p[2 + BUTTONS_MOST] = {{fd, POLLIN, 0}, {also, POLLIN, 0}};
+  int power[BUTTONS_MOST], n = stop_fds(power, BUTTONS_MOST);
   if (head != tail || c_head != c_tail) return;
-  if (poll(&p, 1, ms) > 0 && (p.revents & (POLLERR | POLLHUP | POLLNVAL))) quit = 1;
+  /* A short tap's release may still be owed by settle(). Wake for it before
+     a second tap on the same key can be mistaken for the first hold. */
+  long now = now_ms();
+  for (int k = 1; k < 256; k++) {
+    long rest = since[k] + SHORTEST_MS - now;
+    if (held[k] && rest > 0 && (ms < 0 || rest < ms)) ms = (int)rest;
+  }
+  for (int i = 0; i < n; i++) p[2 + i] = (struct pollfd){power[i], POLLIN, 0};
+  if (poll(p, 2 + n, ms) > 0 && (p[0].revents & (POLLERR | POLLHUP | POLLNVAL))) quit = 1;
 }
+
+void touch_wait(int ms) { touch_wait_for(ms, -1); }
 
 int touch_quit(void) { return quit || stop_asked(); }
 

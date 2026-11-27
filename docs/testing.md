@@ -21,6 +21,7 @@ the device is in [working-on-the-device.md](working-on-the-device.md).
 | Doom's D-pad holds and taps | `cc -Wall -Wextra -Igames/doom/src -o /tmp/hold-test games/doom/test_hold.c games/doom/src/hold.c && /tmp/hold-test` |
 | `touch.py` drag paths | `cd device/tools && python3 -B -m unittest test_touch` |
 | Snake rules | `cc -Igames/snake/src -o /tmp/snake-test games/snake/test.c games/snake/src/snake.c && /tmp/snake-test` |
+| Native idle deadlines, screen repair and Doom's partial frames | `sh games/test/idle.sh` (ASan and UBSan; also runs in CI) |
 | Shared lifecycle / Loom hidden retry | `node apps/kit/tests/lifecycle.test.js && node apps/kit/tests/loom-lifecycle.test.js`; launcher tests run with Python helpers (`apps/test_page_lifecycle.py`) |
 | Shared hold | `node apps/kit/tests/hold.test.js`; panel coverage runs once in `apps/relay/tests/test_panel.py` with the Python helpers |
 | Device lease | `cd apps && python3 -B -m unittest test_kindle_lock` (temporary `KINDLE_LOCK`, no device access) |
@@ -75,6 +76,15 @@ package. The copies are committed, like `kit.js`'s; edit the source, then run th
 lines from `bin/deploy` (or deploy). `apps/test_copies.py` fails when a copy differs. The panel tests run only in relay.
 
 ## Native games
+
+`sh games/test/idle.sh` checks screen repair and sleep deadlines against a fake clock and
+framebuffer, including refresh retries and a narrow overwritten patch. It also checks Doom's
+changed-row refresh bounds and the picture rows recreated for repairs. On Linux (including CI)
+it checks power-button polling and short-tap release deadlines; that check needs Linux input
+headers and is skipped on the Mac. These host checks do
+not measure CPU use or establish e-ink behavior on the device.
+The Puzzles rendering checks also ensure that a still finger postpones cleaning without
+leaving a deadline that makes the game loop spin.
 
 `games/puzzles/test.sh` builds every puzzle with our front end against a fake screen
 (`games/puzzles/test/fake_eink.c`), plays each through its real pages into PNG frames (look at

@@ -10,7 +10,8 @@
 int eink_open(void);                                   /* 0 when ready; keeps what was showing */
 void eink_close(void);                                 /* puts it back */
 unsigned char *eink_at(int x, int y);                  /* the pixel's byte; a row runs on from it (not watched) */
-unsigned char *eink_mine(int y);                       /* the game's own copy of a row (keep.c) */
+unsigned char *eink_mine(int y);                       /* the game's own copy of a row (keep.c), until the next call */
+void eink_rows(int top, int end, void (*made)(int y, unsigned char *row));   /* rows top..end-1 drawn with eink_at: made() draws one again */
 void eink_fill(int x, int y, int w, int h, unsigned char shade);
 void eink_box(int x, int y, int w, int h, int thick);  /* a black outline */
 void eink_put(int x, int y, int w, int h, const unsigned char *from, int from_stride);   /* a picture's patch, grey bytes */
@@ -26,4 +27,5 @@ void eink_full(void);                                  /* the whole screen, flas
 int eink_moved(void);                                  /* 1 once the screen is no longer the shape it opened in */
 void eink_watch(int top);                              /* from this row down, what the calls above drew is kept on the screen */
 int eink_keep(void);                                   /* puts back what the Kindle painted over; call often; -1: leave */
+long eink_rest(void);                                  /* ms until eink_keep has something to do: sleep no longer */
 #endif

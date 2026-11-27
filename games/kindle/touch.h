@@ -6,7 +6,8 @@
 #define TOUCH_H
 int touch_open(void);                               /* 0 when ready */
 int touch_key(int *pressed, unsigned char *key);    /* 1 while there is one to hand over */
-void touch_wait(int ms);                            /* sleeps until a finger moves or the time is up */
+void touch_wait(int ms);                            /* sleeps until a finger moves, the power button, or the time is up */
+void touch_wait_for(int ms, int fd);                /* the same, or until fd can be read (-1: none) */
 int touch_fingers(int *x, int *y, int most);        /* where the fingers are now, screen pixels, the last to land first */
 int touch_quit(void);                               /* QUIT was tapped, or a way out in stop.h */
 
