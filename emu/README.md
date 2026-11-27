@@ -21,9 +21,11 @@ run in Docker on the Mac (Apple Silicon), in their own Colima profile `kpub`:
   (`-colorspace Gray -depth 4`), which is the palette, not the panel.
 - **Touch.** There is no input: a tap is `--js "document.querySelector('[data-tap=x]').click()"`.
   The Kindle's rules (taps fire on lift, a 0.6 s hold is no tap) are not reproduced.
-- **300 ppi font rendering.** Fonts are DejaVu at 1× device pixels, not the Kindle's fonts or
-  hinting, so text width and line breaks differ. The shared kit fonts (`*.ttf`, gitignored, copied in by
-  `bin/deploy`) are not in a checkout, so Notes, Reader and Bible fall back to DejaVu.
+- **300 ppi font rendering.** The fallback is DejaVu at 1× device pixels; Kindle hinting is not reproduced,
+  so text width and line breaks can differ. Public OFL fonts live in
+  [apps/kit/fonts](../apps/kit/fonts/); run the
+  [asset-copy commands](../docs/testing.md#shared-asset-copies-and-export-checks)
+  to populate app pages before rendering.
 - **Jailbreak, lipc, eips, fbink, the keyboard, Wi-Fi, Bluetooth, battery, the status bar.** Device
   scripts get logging stubs only. A stub `lipc-get-prop` answers from a state file; it knows nothing
   of the real services.
@@ -34,12 +36,12 @@ run in Docker on the Mac (Apple Silicon), in their own Colima profile `kpub`:
 ## Driving the browser
 
 ```sh
-emu/shot.sh home /tmp/home.png                                  # an app under apps/ (static folder)
-emu/shot.sh game2048 /tmp/2048.png --landscape                  # 1448x1072
-emu/shot.sh home /tmp/h.png --landscape --page-area             # 1448x972, the real page area
-emu/shot.sh notes /tmp/n.png --js "document.title"              # result printed to stdout
-emu/shot.sh game2048 /tmp/x.png --js "navigator.userAgent"
-emu/shot.sh https://example.com /tmp/e.png                      # any URL the container can reach
+emu/shot.sh home "$HOME/kindle-check/home.png"                                  # an app under apps/ (static folder)
+emu/shot.sh game2048 "$HOME/kindle-check/2048.png" --landscape                  # 1448x1072
+emu/shot.sh home "$HOME/kindle-check/h.png" --landscape --page-area             # 1448x972, the real page area
+emu/shot.sh notes "$HOME/kindle-check/n.png" --js "document.title"              # result printed to stdout
+emu/shot.sh game2048 "$HOME/kindle-check/x.png" --js "navigator.userAgent"
+emu/shot.sh https://example.com "$HOME/kindle-check/e.png"                      # any URL the container can reach
 ```
 
 Output: the `--js` result is the only thing on stdout (`js result: <value>`, UTF-8); the engine's user agent, console messages and `wrote ...` are on stderr. The exit status is non-zero, with no PNG left behind, when the page fails to load or no PNG is produced. Write the PNG under your home folder: Colima shares only `$HOME` with the VM, so `/tmp` fails (and says so).

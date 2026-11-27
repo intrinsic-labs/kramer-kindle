@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -49,7 +51,13 @@ jobs:
         run: python3 -B -m unittest discover -s tests
       - name: Public boundary scanner
         if: ${{ !cancelled() }}
-        run: python3 -B tools/scan-public
+        run: |
+          python3 -B tools/scan-public
+          # New commits only; the full-history scan is the release gate (VERIFY.md).
+          if [ "${{ github.event_name }}" = pull_request ]; then since="origin/${{ github.base_ref }}"
+          elif [ -n "${{ github.event.before }}" ] && [ "${{ github.event.before }}" != 0000000000000000000000000000000000000000 ]; then since="${{ github.event.before }}"
+          else since=""; fi
+          python3 -B tools/scan-public --history ${since:+--since "$since"}
       - name: Native game idle checks
         if: ${{ !cancelled() }}
         run: sh games/test/idle.sh

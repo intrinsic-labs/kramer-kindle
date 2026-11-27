@@ -8,6 +8,7 @@ LICENSE
 README.md
 SECURITY.md
 THIRD_PARTY.md
+VERIFY.md
 apps/README.md
 apps/bible/__init__.py
 apps/bible/__main__.py
@@ -447,6 +448,7 @@ apps/test_page_lifecycle.py
 apps/test_power_hold.py
 apps/test_public_boundary.py
 apps/test_public_cut.py
+apps/test_public_history.py
 apps/test_stay_awake.py
 bin/bible-build
 bin/bible-put
@@ -624,6 +626,7 @@ docs/feature-map.md
 docs/games.md
 docs/install.md
 docs/licenses/LICENSE-DepartureMono
+docs/licenses/LICENSE-Freedoom
 docs/licenses/LICENSE-Lucide-Feather
 docs/licenses/LICENSE-NotoEmoji.txt
 docs/screenshots/chess.png
@@ -946,5 +949,6 @@ tools/cut-public
 tools/emoji-glyphs.json
 tools/public-files.txt
 tools/public_boundary.py
+tools/public_history.py
 tools/scan-public
 tools/stage-deploy

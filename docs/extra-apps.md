@@ -19,6 +19,93 @@ and shell registries there, copies declared assets, and uploads that tree. It re
 staging afterwards. `tools/stage-deploy <new-directory>` performs exactly the preparation
 without SSH, holds, or any device command. Its destination must be outside the checkout.
 
+## Worked example: a static app
+
+An agent can add a tile without changing core files. From the platform repository
+root, create a disposable extension outside the checkout (keep this shell open):
+
+```sh
+DEMO_ROOT=$(mktemp -d)
+mkdir -p "$DEMO_ROOT/extra/apps/verify_demo/static"
+cat > "$DEMO_ROOT/extra/apps/verify_demo/manifest.json" <<'JSON'
+{
+  "id": "verify_demo",
+  "name": "Verify Demo",
+  "entry": "VerifyDemo.sh",
+  "kind": "web",
+  "port": null,
+  "shelf": {"name": "Demo", "order": 90, "folder": false},
+  "order": 0
+}
+JSON
+cat > "$DEMO_ROOT/extra/apps/verify_demo/static/index.html" <<'HTML'
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Verify Demo</title></head>
+<body><h1>Verify Demo</h1><p>Disposable app. No saved data.</p></body></html>
+HTML
+cat > "$DEMO_ROOT/extra/apps/verify_demo/static/config.xml" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<widget id="net.klinux.verify_demo" version="1.0" viewmodes="application"
+        xmlns="http://www.w3.org/ns/widgets"
+        xmlns:kindle="http://kindle.amazon.com/ns/widget-extensions">
+  <name xml:lang="en">Verify Demo</name>
+  <content src="index.html" />
+  <kindle:settings>
+    <kindle:setting name="internetRequired" value="no" />
+    <kindle:setting name="saveContext" value="no" />
+  </kindle:settings>
+</widget>
+XML
+python3 -B tools/stage-deploy "$DEMO_ROOT/staged" --extra-root "$DEMO_ROOT/extra"
+node - "$DEMO_ROOT/staged/apps/home/static/apps.js" <<'JS'
+var fs = require('fs'), vm = require('vm'), assert = require('assert'), context = {};
+vm.runInNewContext(fs.readFileSync(process.argv[2], 'utf8'), context);
+assert.strictEqual(context.APP_ENTRIES['VerifyDemo.sh'], 'verify_demo');
+assert(context.SHELVES.some(function (s) {
+  return s.name === 'Demo' && s.tiles.some(function (t) {
+    return t.name === 'Verify Demo' && t.run === 'VerifyDemo.sh';
+  });
+}));
+console.log('Staged Demo tile and launch entry verified');
+JS
+test -f "$DEMO_ROOT/staged/apps/verify_demo/static/index.html"
+sh -n "$DEMO_ROOT/staged/device/launcher/VerifyDemo.sh"
+```
+
+The widget ID must be net.klinux. followed by the manifest ID; config.xml is
+required by the device page runner, independently of the launcher manifest.
+The null port selects a static page, so no Python helper or package is needed.
+Staging generates the standard library wrapper and merged Home/kit/shell registries;
+the checkout's generated files stay core-only. The demo uses its own shelf to
+avoid the core shelf slots; choose unique IDs, entries and slots for real apps.
+For a helper-backed app, use an unused port and an importable Python package
+with a module entry point, following an existing app and the relay contracts below.
+
+Stop here for a no-device check. Only with device/deploy authorization and a
+previously [installed platform](install.md), follow the
+[device lock and screen checks](working-on-the-device.md#before-you-touch-it), then:
+
+```sh
+KINDLE_EXTRA_APPS="$DEMO_ROOT/extra" bin/deploy
+bin/k 'setsid sh /mnt/us/documents/VerifyDemo.sh >/tmp/verify-demo-open.log 2>&1 </dev/null &'
+```
+
+If other extra apps are installed, include their roots in KINDLE_EXTRA_APPS too
+(colon-separated); deploy refuses to omit an extra app with a running helper.
+Open Home and tap Demo → Verify Demo to check tile dispatch too. Inspect a
+[device screenshot](working-on-the-device.md#screenshots-and-taps), then return
+Home with `bin/k 'sh /mnt/us/klinux/device/home/show.sh'`. Test the installed
+wrapper rather than calling the app-manager API directly.
+
+Offline cleanup: `rm -rf "$DEMO_ROOT"` removes only this example's files. After a
+device trial, close the demo first; redeploy with the previous extra-root setting
+to remove its tile. Deploy does not prune old files: its app directory, launcher
+wrapper under /mnt/us/klinux/device/launcher and library entry
+/mnt/us/documents/VerifyDemo.sh need separate authorized removal. Remove the test
+log, release the awake hold and device lock as described in
+[after testing](working-on-the-device.md#after-testing). Keep the local extension
+until any device cleanup is complete.
+
 ## Manifest capabilities
 
 - `retain_helper: true`: do not stop this helper on hidden-page cleanup, warm-helper

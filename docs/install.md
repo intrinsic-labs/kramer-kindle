@@ -135,16 +135,12 @@ do not recreate the image. Mounting copies the current DNS configuration.
 
 ## 4. Deploy and open Home
 
-The public packaging change must relocate shared fonts and update their build
-and deploy paths before this step is ready for a public checkout. Check
-[third-party packaging notes](../THIRD_PARTY.md). Do not simply delete missing
-font copy commands.
-
-Reader’s delivery and Notes’ backup helpers also still have a fixed upstream
-computer name in their app configuration. The public version needs an explicit
-setup for READER_MAC and NOTES_MAC and their outbound SSH key. That setup is
-not provided here; base installation does not establish article delivery from
-your Mac or Notes backup. Keep your own USB copy of notes.
+Shared public fonts and their notices live in apps/kit/fonts; deploy copies the
+faces declared by each app's manifest. See [third-party notices](../THIRD_PARTY.md).
+For Reader delivery and Notes backup, configure READER_MAC and NOTES_MAC in a
+local device configuration file as described in [local configuration](extra-apps.md#machine-configuration).
+Base installation does not establish outbound SSH keys or article delivery and
+Notes backup. Keep a USB copy of notes.
 
 Once those prerequisites are satisfied:
 

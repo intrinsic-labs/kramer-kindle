@@ -54,7 +54,7 @@ rendered in a browser at the Kindle's size, with invented text.
 Work lands on dev through pull requests. main holds tagged releases only:
 releases merge dev into main and receive a vX.Y.Z Semantic Versioning tag.
 Release candidates are tags, such as v1.0.0-rc.1. See
-[contributing](CONTRIBUTING.md) for setup and tests, the [changelog](CHANGELOG.md)
+[contributing](CONTRIBUTING.md) for setup and [verification](VERIFY.md), the [changelog](CHANGELOG.md)
 for changes, and [security](SECURITY.md) to report a vulnerability privately.
 
 ## License

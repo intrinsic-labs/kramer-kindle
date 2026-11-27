@@ -55,33 +55,36 @@ def patterns():
     return found
 
 
+def scan_content(name, body, active):
+    """Check one named blob; the same rules apply to trees and commit messages."""
+    hits = []
+    texts = [body.decode('utf-8', errors='replace')]
+    if b'\0' in body:
+        texts += [body.decode(encoding, errors='replace') for encoding in ('utf-16-be', 'utf-16-le')]
+    for text in texts:
+        for number, line in enumerate((name + '\n' + unquote(text)).splitlines()):
+            # Generic declarations may describe their own forbidden shapes.
+            declaration = False
+            if name == 'tools/public_boundary.py' and line.startswith('    \x27'):
+                try:
+                    definition = ast.literal_eval('{' + line + '}')
+                except (ValueError, SyntaxError):
+                    definition = {}
+                if len(definition) == 1 and all(RULES.get(k) == v for k, v in definition.items()):
+                    declaration = True
+            for rule, pattern in active.items():
+                if declaration and rule in RULES:
+                    continue
+                matches = any(p.search(line) for p in pattern) if isinstance(pattern, list) else pattern.search(line)
+                if matches and (name, hashlib.sha256(line.encode()).hexdigest(), rule) not in NOTICE_EXCEPTIONS:
+                    hits.append((name, number, rule))
+    return sorted(set(hits))
+
+
 def scan(root):
     root = Path(root)
-    hits = []
     active = patterns()
-    for path in files(root):
-        name = path.relative_to(root).as_posix()
-        if name.split('/')[0] == 'private':
-            continue
-        body = path.read_bytes()
-        texts = [body.decode('utf-8', errors='replace')]
-        if b'\0' in body:
-            texts += [body.decode(encoding, errors='replace') for encoding in ('utf-16-be', 'utf-16-le')]
-        for text in texts:
-            for number, line in enumerate((name + '\n' + unquote(text)).splitlines()):
-                # Generic declarations may describe their own forbidden shapes.
-                declaration = False
-                if name == 'tools/public_boundary.py' and line.startswith('    \x27'):
-                    try:
-                        definition = ast.literal_eval('{' + line + '}')
-                    except (ValueError, SyntaxError):
-                        definition = {}
-                    if len(definition) == 1 and all(RULES.get(k) == v for k, v in definition.items()):
-                        declaration = True
-                for rule, pattern in active.items():
-                    if declaration and rule in RULES:
-                        continue
-                    matches = any(p.search(line) for p in pattern) if isinstance(pattern, list) else pattern.search(line)
-                    if matches and (name, hashlib.sha256(line.encode()).hexdigest(), rule) not in NOTICE_EXCEPTIONS:
-                        hits.append((name, number, rule))
-    return sorted(set(hits))
+    return sorted(set(hit for path in files(root)
+                      if path.relative_to(root).parts[0] != 'private'
+                      for hit in scan_content(path.relative_to(root).as_posix(),
+                                              path.read_bytes(), active)))

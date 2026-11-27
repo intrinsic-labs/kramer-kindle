@@ -6,7 +6,7 @@ Read [AGENTS.md](../AGENTS.md) for the rules first; paths and ports are in
 
 ## Before you touch it
 
-1. **Is Asher using it?** Check what is in front (below). If he is reading, writing or playing,
+1. **Is the device owner using it?** Check what is in front (below). If they are reading, writing or playing,
    don't drive the screen; work on the Mac or ask.
 2. **Is another agent on it?** Take the [device lock](#device-lock) before launching, closing or deploying anything.
 3. **Plan your undo.** Every change below has its way back in [Undo and recovery](#undo-and-recovery).
@@ -22,7 +22,7 @@ holder. A lease without a refresh for 20 minutes (`KINDLE_LOCK_TTL` seconds) is 
 naming the previous holder, as is a bare `mkdir` lock that old. `--pid PID` is optional:
 give it a process that lives as long as the work (a test runner), and the lease ends
 when that process does. `KINDLE_LOCK` overrides the shared Mac-side path. The lock coordinates
-agents; still check whether Asher is using the Kindle.
+agents; still check whether the owner is using the Kindle.
 
 ## Reach it
 
@@ -60,8 +60,8 @@ A transfer or a long check needs the Kindle awake with Wi-Fi out of power saving
 - `bin/kindle-hold 600` holds for ten minutes and gives back by itself (an hour at most).
 - `bin/kindle-hold off` gives back now. Run it when you finish, even after a failure.
 - Never set `preventScreenSaver` by hand; a forgotten one drains the battery.
-- STAY AWAKE in the launcher's controls is Asher's own hold (`stay` in `/tmp/klinux-awake.d`). Leave
-  it as he set it: your hold and his switch are counted apart, so neither ends the other.
+- STAY AWAKE in the launcher's controls is the user's own hold (`stay` in `/tmp/klinux-awake.d`). Leave
+  it as the user set it: your hold and the user's switch are counted apart, so neither ends the other.
 
 `bin/deploy` and the `bin/put-*` scripts take and give back their own hold.
 
@@ -176,7 +176,7 @@ the previous complete file visible until the new one is ready.
 bin/deploy
 ```
 
-Deploy changes what Asher is running. Deploy only when the work is meant for the device, from
+Deploy changes what the user is running. Deploy only when the work is meant for the device, from
 an explicitly selected release tag or dev commit, only while
 `bin/k 'lipc-get-prop com.lab126.appmgrd activeApp'` says `net.klinux.home`, and say what you
 deployed.
@@ -208,16 +208,16 @@ Other things that go to the device:
 | A stuck app | Bring the launcher forward (above); the keeper stops its helper | The library entry Home |
 
 Each boot job stays on the system partition after its flag is gone and does nothing without it.
-Removing a job needs `mntroot rw`, which is Asher's call: report it rather than doing it.
+Removing a job needs `mntroot rw`, which is the device owner's call: report it rather than doing it.
 
 ## After testing
 
-- Give back every awake hold and confirm `preventScreenSaver` is `0` (or `1` with Asher's STAY AWAKE
+- Give back every awake hold and confirm `preventScreenSaver` is `0` (or `1` with the user's STAY AWAKE
   switch on, which you leave as it is).
 - Delete what you created: test notes in `/mnt/us/notes`, Bible marks, loom trees, game saves
   (Puzzles' in `/mnt/us/klinux/games/puzzles/saves/`),
   scripts copied to `/tmp`.
-- Leave the launcher in front, or what Asher had in front, and say what you changed.
+- Leave the launcher in front, or what the user had in front, and say what you changed.
 
 ## Last-app device check
 

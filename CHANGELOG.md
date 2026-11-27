@@ -7,6 +7,9 @@ Releases will use [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Verification guide, worked external-app staging example, and full HEAD-history
+  boundary scanning in CI.
+
 - Home launcher with shared e-ink menus, device controls and access to Amazon Books.
 - Notes, saved web reading, an own-EPUB Bible reader, and branching writing in Loom.
 - Touch games including Chess and Sokoban, plus build recipes for native Puzzles,

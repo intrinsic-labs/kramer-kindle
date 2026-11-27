@@ -6,13 +6,19 @@ from public_boundary import scan
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('root', nargs='?', type=Path, default=Path(__file__).resolve().parents[1])
+parser.add_argument('--history', action='store_true', help='scan every HEAD ancestor tree and commit message; requires full history')
+parser.add_argument('--since', metavar='REV', help='with --history, scan only commits after REV (a pull request or push range)')
 args = parser.parse_args()
 try:
-    hits = scan(args.root)
+    if args.history:
+        from public_history import scan_history
+        hits = scan_history(args.root, args.since)
+    else:
+        hits = scan(args.root)
 except ValueError as error:
     parser.exit(1, str(error) + '\n')
 for name, line, rule in hits:
     print('%s:%d: %s' % (name, line, rule))
 if hits:
     raise SystemExit(1)
-print('Public boundary passed')
+print('Public history boundary passed' if args.history else 'Public boundary passed')

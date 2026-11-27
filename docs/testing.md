@@ -43,14 +43,6 @@ the device is in [working-on-the-device.md](working-on-the-device.md).
 It runs with the Python helpers' command above. When it fails, fix the doc in the same pull
 request; when a check is wrong, fix the check.
 
-The map also follows the house feature-mapping format (front matter, one entry per feature with
-the required fields), so the shared checker in that skill can read it:
-
-```sh
-CHECK=~/Documents/obsidian/intrinsic-labs-v01/Tools/skills/feature-mapping/check_map.md
-awk '/^```python$/{f=1;next} /^```$/{f=0} f' "$CHECK" | python3 - docs/feature-map.md
-```
-
 ## Web pages in a headless browser
 
 Each helper takes `--dev`: it serves its page over HTTP on its usual port and asks for no page
