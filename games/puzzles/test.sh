@@ -25,11 +25,24 @@ build() {   # build <name> <main> <extra flags>
 }
 build shots test/shots.c "-O1"
 build fuzz test/fuzz.c "-O1 $SAN"
+# Upstream does not use our screen geometry; reuse its sanitized objects.
+build_help() {
+  mkdir -p "$WORK/help-$1"
+  $CC $FLAGS -O1 $SAN $2 -Wall -Wextra -Werror -o "$WORK/help-$1/run" test/help.c $APP $TEST "$WORK/fuzz"/*.o -lm -lz
+}
+build_help portrait ""
+build_help landscape "-DSCREEN_W=1448 -DSCREEN_H=1072"
 mkdir -p "$OUT"
 # the pages' how-to texts and font sit beside the binary, as on the Kindle
 mkdir "$WORK/s" "$WORK/f"
 sh help/make.sh "$WORK/s/help"
 HELP_OUT="$WORK/s/help" python3 -B -m unittest discover -s help -p 'test_*.py'
 for d in s f; do [ $d = s ] || cp -R "$WORK/s/help" "$WORK/$d/help"; cp ../../apps/kit/fonts/Cardo-Regular.ttf "$WORK/$d/"; done
+help_failed=0
+for shape in portrait landscape; do
+  mkdir -p "$OUT/help-$shape"
+  (cd "$WORK/s" && "$WORK/help-$shape/run" "$OUT/help-$shape") || help_failed=1
+done
+[ "$help_failed" = 0 ] || exit 1
 (cd "$WORK/s" && "$WORK/shots/run" "$OUT" $PUZZLE)
 (cd "$WORK/f" && UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1:suppressions=$HERE/test/ubsan.supp" "$WORK/fuzz/run" "${TOUCHES:-400}" "${SEED:-1}" $PUZZLE)

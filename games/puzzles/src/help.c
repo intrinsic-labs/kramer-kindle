@@ -11,10 +11,10 @@
 #include <string.h>
 
 #define MARGIN 48
-#define TOP 150                    /* the text starts here ... */
+#define TOP (EINK_STATUS_H + 150)   /* text below the clock and help header */
 #define FOOT 28                    /* ... and ends this far above the buttons */
 #define TITLE_PX 66
-#define RULE_Y 114
+#define RULE_Y (EINK_STATUS_H + 114)
 
 enum { H_NONE = -1, H_PREV, H_NEXT, H_PLAY };
 
@@ -53,14 +53,14 @@ static void draw(void) {
   char count[16];
   const char *title = have && doc.title[0] ? doc.title : CATALOGUE[open_puzzle].g->name;
   ui_clear((Rect){0, 0, SCREEN_W, SCREEN_H});
-  p.clip = (Rect){0, 0, SCREEN_W, SCREEN_H};
+  p.clip = (Rect){0, EINK_STATUS_H, SCREEN_W, QUIT_Y - EINK_STATUS_H};
   if (ttf_ready()) {
-    ttf_draw(&p, (float)MARGIN, ttf_ascent(TITLE_PX) + 6, TITLE_PX, title, (int)strlen(title));
+    ttf_draw(&p, (float)MARGIN, EINK_STATUS_H + ttf_ascent(TITLE_PX) + 6, TITLE_PX, title, (int)strlen(title));
     if (have && doc.pages > 1) {
       float w;
       snprintf(count, sizeof count, "%d / %d", page + 1, doc.pages);
       w = ttf_width(34, count, (int)strlen(count));
-      ttf_draw(&p, SCREEN_W - MARGIN - w, 78, 34, count, (int)strlen(count));
+      ttf_draw(&p, SCREEN_W - MARGIN - w, EINK_STATUS_H + 78, 34, count, (int)strlen(count));
     }
     rule(&p, RULE_Y, 3);
     if (have) {

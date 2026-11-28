@@ -83,6 +83,11 @@ leaving a deadline that makes the game loop spin.
 them), checks the save is kept and restored and that the glass never misses a change, then
 taps at random on every puzzle under ASan and UBSan (`TOUCHES`, default 400; `SEED`; a puzzle's
 name as `PUZZLE` limits it). `games/snake/test.c` checks Snake's rules. `games/doom/test.c` checks Doom's drag maths and `games/doom/test_hold.c` its D-pad holds and taps. The how-to texts are extracted from the manual by `games/puzzles/help/` and checked by `test_extract.py` (every puzzle has rules and a touch section, no colour words, no markup left); `test.sh` also screenshots every how-to page.
+The `help-portrait` and `help-landscape` output folders render all help pages and
+missing-text/font fallbacks with a simulated clock. Checks reject help ink in the
+shared Kindle status area or against the bottom buttons. Landscape is a host
+layout check at the panel's rotated dimensions; the device binary currently
+accepts portrait only.
 
 ## Kindle-like engine and device scripts
 

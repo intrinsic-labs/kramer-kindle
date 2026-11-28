@@ -765,6 +765,7 @@ games/puzzles/test/drive.h
 games/puzzles/test/fake_eink.c
 games/puzzles/test/fake_stop.c
 games/puzzles/test/fuzz.c
+games/puzzles/test/help.c
 games/puzzles/test/shots.c
 games/puzzles/test/ubsan.supp
 games/puzzles/upstream/LICENCE

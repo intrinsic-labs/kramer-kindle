@@ -11,7 +11,6 @@
    the row above, so a few rows together cover the width. After each clean
    look the rows and the chunks move on by one, so narrow marks between the
    sampled chunks are eventually found too. */
-#define BAR_H 104
 #define FINE 8
 #define COARSE 32
 #define CHUNK 16          /* one load from the framebuffer */
@@ -28,8 +27,8 @@
 static int watch_top = SCREEN_H, gone, phase, rounds, calm, streak, lost, owed_first = -1, owed_last;
 static long looked, opened, shaped;
 
-static int gap(int y) { return y < BAR_H ? FINE : COARSE; }
-static int spread(int y) { return y < BAR_H ? BAR_SPREAD : SPREAD; }
+static int gap(int y) { return y < EINK_STATUS_H ? FINE : COARSE; }
+static int spread(int y) { return y < EINK_STATUS_H ? BAR_SPREAD : SPREAD; }
 
 /* The framebuffer is not cached, and with the Kindle idle its memory runs
    slow: a load from it cost about 40 us on the device, so whole rows (55 a

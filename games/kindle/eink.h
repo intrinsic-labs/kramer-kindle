@@ -2,8 +2,13 @@
    boxes and words, and the refreshes (fast black-and-white, clean, full). */
 #ifndef EINK_H
 #define EINK_H
+#ifndef SCREEN_W
 #define SCREEN_W 1072
+#endif
+#ifndef SCREEN_H
 #define SCREEN_H 1448
+#endif
+#define EINK_STATUS_H 104    /* Kindle clock/status area, also watched by keep.c */
 #define BLACK 0
 #define WHITE 255
 
