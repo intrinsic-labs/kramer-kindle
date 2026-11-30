@@ -17,5 +17,6 @@
   ],
   "fonts": [
     "DepartureMono"
-  ]
+  ],
+  "tailnet_on_open": true
 }

@@ -17,7 +17,7 @@ while read -r head; do [ -z "${head%"$CR"}" ] && break; done
 path=${line#* }; path=${path%% *}
 # Other controls need no app registry (and keep working independently of it).
 case "$path" in
-  /open?app=*|/resume?app=*) . "$(dirname "$0")/apps.generated.sh" ;;
+  /open?app=*|/resume?app=*|/shell-open?app=*|/shell-close?app=*) . "$(dirname "$0")/apps.generated.sh" ;;
 esac
 to=$(printf '%s' "$path" | sed -n 's/.*[?&]to=\([0-9]*\).*/\1/p')
 # Composer activity uses its own timed hold. No switch or transfer hold is touched.
@@ -54,6 +54,77 @@ case "$path" in
     fi
     printf 'HTTP/1.0 %s\r\nContent-Type: text/plain\r\nContent-Length: %s\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n%s' "$status" "${#body}" "$body"
     exit 0 ;;
+  /resume?app=*)
+    app=${path#*/resume?app=}
+    app_lookup "$app" || app=
+    [ -z "$app" ] || sh /mnt/us/klinux/device/launcher/webapp.sh "$app" "$port" "" resume >>"/tmp/klinux-$app-launch.log" 2>&1
+    printf 'HTTP/1.0 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{}'
+    exit 0 ;;
+  /shell-open?app=*)
+    app=${path#*/shell-open?app=}
+    app_lookup "$app" || entry=
+    mem=$(awk '/^MemAvailable:/ {print $2; exit}' "${KLINUX_PROC_ROOT:-/proc}/meminfo" 2>/dev/null)
+    wlim=2
+    if [ "${mem:-0}" -ge 204800 ] 2>/dev/null; then wlim=5
+    elif [ "${mem:-0}" -ge 143360 ] 2>/dev/null; then wlim=3
+    elif [ "${mem:-0}" -ge 97280 ] 2>/dev/null; then wlim=2
+    elif [ "${mem:-0}" -gt 0 ] 2>/dev/null; then wlim=1
+    fi
+    if [ -z "$entry" ] || [ "$app" = loom ]; then
+      status='400 Bad Request'; body='{"ok":false}'
+    elif [ -z "$port" ]; then
+      echo "$app" >/tmp/klinux-shell-app
+      status='200 OK'; body="{\"ok\":true,\"warmLimit\":$wlim}"
+    else
+      D="$(dirname "$0")/.."; . "$D/env.sh"; . "$D/lock.sh"
+      status='503 Service Unavailable'; body='{"ok":false}'
+      if lock_take /tmp/klinux-page-switch launch 30; then
+        if sh "$D/power/relayd.sh" start >/dev/null 2>&1; then
+          # Publish shell marker BEFORE open intent and remove stale key.js so
+          # helpers.sh follow never shuts it and key.js proves fresh reopen completed.
+          echo "$app" >/tmp/klinux-shell-app
+          echo "$app" >"$ROOT/tmp/relay-$port.name"
+          rm -f "/mnt/us/klinux/apps/$app/static/key.js"
+          echo "open shell.$(cut -d' ' -f1 /proc/uptime)" >"$ROOT/tmp/relay-$port.want.part" && mv -f "$ROOT/tmp/relay-$port.want.part" "$ROOT/tmp/relay-$port.want"
+          if sh "$D/power/relayd.sh" call "/api/start?app=$app&port=$port&log=/tmp/klinux-$app-launch.log" >/dev/null 2>&1; then
+            i=0
+            while [ $i -lt 40 ] && [ ! -f "/mnt/us/klinux/apps/$app/static/key.js" ]; do usleep 50000; i=$((i + 1)); done
+            if [ -f "/mnt/us/klinux/apps/$app/static/key.js" ]; then
+              touch "$ROOT/tmp/relay-$port.pid" 2>/dev/null
+              status='200 OK'; body="{\"ok\":true,\"warmLimit\":$wlim}"
+            else
+              rm -f /tmp/klinux-shell-app
+            fi
+          else
+            rm -f /tmp/klinux-shell-app
+          fi
+        fi
+        lock_give /tmp/klinux-page-switch
+      fi
+      if [ "$status" = '200 OK' ]; then
+        sh "$D/power/keeper.sh" >/dev/null 2>&1 </dev/null &
+        sh "$D/power/helpers.sh" trim "$port" >/dev/null 2>&1 </dev/null &
+        if app_tailnet_on_open "$app"; then
+          sh "$D/net/tailscale.sh" start >/dev/null 2>&1 </dev/null &
+        fi
+      fi
+    fi
+    printf 'HTTP/1.0 %s\r\nContent-Type: application/json\r\nContent-Length: %s\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n%s' "$status" "${#body}" "$body"
+    exit 0 ;;
+  /shell-close?app=*)
+    app=${path#*/shell-close?app=}
+    app_lookup "$app" || entry=
+    D="$(dirname "$0")/.."; . "$D/env.sh"; . "$D/lock.sh"
+    if lock_take /tmp/klinux-page-switch launch 30; then
+      [ "$(cat /tmp/klinux-shell-app 2>/dev/null)" = "$app" ] && rm -f /tmp/klinux-shell-app
+      if [ -n "$entry" ] && [ -n "$port" ]; then
+        echo shut >"$ROOT/tmp/relay-$port.want.part" && mv -f "$ROOT/tmp/relay-$port.want.part" "$ROOT/tmp/relay-$port.want"
+        sh "$D/power/relayd.sh" call "/api/signal?port=$port" >/dev/null 2>&1
+      fi
+      lock_give /tmp/klinux-page-switch
+    fi
+    printf 'HTTP/1.0 200 OK\r\nContent-Type: application/json\r\nContent-Length: 11\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{"ok":true}'
+    exit 0 ;;
   /open?app=*)
     app=${path#*/open?app=}
     app_lookup "$app" || entry=
@@ -87,11 +158,6 @@ case "$path" in
   /frontlight?*)
     [ "$to" = 0 ] && lipc-set-prop com.lab126.powerd flIntensity 0
     [ "$to" = 1 ] && lipc-set-prop com.lab126.powerd flIntensity "$last" ;;
-  /resume?app=*)
-    app=${path#*/resume?app=}
-    app_lookup "$app" || app=
-    [ -z "$app" ] || sh /mnt/us/klinux/device/launcher/webapp.sh "$app" "$port" "" resume >>"/tmp/klinux-$app-launch.log" 2>&1
-    ;;
   /light*) [ -n "$to" ] && [ "$to" -le "$max" ] && lipc-set-prop com.lab126.powerd flIntensity "$to" ;;
   /dark*)  # The power service sets the light to 0 when the display's mode changes
            # (it logs "new flintensity=0"), so the light is put back afterwards.
@@ -116,7 +182,7 @@ remember "$light"
 side=$(cat /mnt/us/klinux/home-side 2>/dev/null)      # none before a side was first kept: the page then turns itself
 case "$side" in 0|1) side=",\"side\":$side" ;; *) side="" ;; esac
 # A sum of the launcher's files: a page that started with other files reloads itself (static/fresh.js).
-page=$(cat /mnt/us/klinux/apps/home/static/* 2>/dev/null | md5sum | cut -c1-32)
+page=$(stat -c '%n:%s:%Y' /mnt/us/klinux/apps/home/static/* 2>/dev/null | md5sum | cut -c1-32)
 # A native game ended since the last answer (device/games/run.sh): the page draws itself again, once (static/repaint.js).
 repaint=""; rm /tmp/klinux-repaint 2>/dev/null && repaint=',"repaint":1'
 case "$path" in

@@ -1,7 +1,7 @@
 /* The controls panel: a ruled box in the middle of the page, over a clear
    sheet that closes it. The same on every look; lit means on. */
-#scrim { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 100; }
-#controls { position: fixed; left: 50%; top: 50%; margin-left: -360px; margin-top: -285px; width: 714px; height: 564px; z-index: 101; background: #fff; border: 3px solid #000; }
+#scrim { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 1000; }
+#controls { position: fixed; left: 50%; top: 50%; margin-left: -360px; margin-top: -285px; width: 714px; height: 564px; z-index: 1010; background: #fff; border: 3px solid #000; }
 .look-moon #controls { height: 664px; position: absolute; left: 176px; top: 380px; margin: 0; }
 .look-moon.wide #controls { left: 364px; top: 190px; }
 #scrim.hidden, #controls.hidden { display: none; }

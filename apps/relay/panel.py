@@ -116,23 +116,28 @@ class Panel:
         self.dev = dev
         self.cond = threading.Condition()
         self.waiting, self.seq, self.last = 0, 0, None
+        self._stop = False
+
+    def stop(self) -> None:
+        self._stop = True
 
     def start(self) -> bool:
         if not os.path.exists(self.dev):
             return False
+        self._stop = False
         threading.Thread(target=self._read, daemon=True).start()
         return True
 
     def _read(self) -> None:
         size = struct.calcsize(EVENT)
-        while True:
+        while not self._stop:
             try:
                 with open(self.dev, "rb", buffering=0) as f:      # read only: never EVIOCGRAB
                     mx, my = _max(f.fileno(), ABS_MT_POSITION_X, SCREEN_W - 1), _max(f.fileno(), ABS_MT_POSITION_Y, SCREEN_H - 1)
                     finger = Finger()
-                    while True:
+                    while not self._stop:
                         due = finger.deadline()
-                        wait = max(0.0, due - time.monotonic()) if due is not None else 30.0
+                        wait = max(0.0, due - time.monotonic()) if due is not None else 2.0
                         ready, _, _ = select.select([f], [], [], wait)
                         now = time.monotonic()
                         if ready:

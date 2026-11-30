@@ -20,7 +20,15 @@
 #                                   trigger guarded cleanup as a fallback.
 D="$(dirname "$0")/.."; . "$D/env.sh"; . "$D/lock.sh"
 . "$D/home/apps.generated.sh"
-WARM=${KLINUX_WARM_HELPERS:-2}
+if [ -n "${KLINUX_WARM_HELPERS:-}" ]; then
+  WARM=$KLINUX_WARM_HELPERS
+else
+  _mem=$(awk '/^MemAvailable:/ {print $2; exit}' "${KLINUX_PROC_ROOT:-/proc}/meminfo" 2>/dev/null)
+  if [ "${_mem:-0}" -ge 204800 ] 2>/dev/null; then WARM=5
+  elif [ "${_mem:-0}" -ge 143360 ] 2>/dev/null; then WARM=3
+  else WARM=2
+  fi
+fi
 
 holder() {
   netstat -ltnp 2>/dev/null | awk -v at="127.0.0.1:$1" '$4 == at { split($7, p, "/"); print p[1]; exit }'
@@ -52,13 +60,20 @@ stop() {
     fi
   fi
   [ "$(holder "$1")" = "$pid" ] || return 1
+  if [ -n "$pid" ] && [ -f "$D/power/relayd.sh" ] && [ "$pid" = "$(cat "$ROOT/tmp/klinux-relayd.pid" 2>/dev/null)" ]; then
+    # Shared daemon: only ever stop this app's port via its control channel, never kill the daemon process.
+    sh "$D/power/relayd.sh" call "/api/stop?port=$1" >/dev/null 2>&1
+    rm -f "$ROOT/tmp/relay-$1.pid" "$ROOT/tmp/relay-$1.want" "$ROOT/tmp/relay-$1.safe" "$ROOT/tmp/relay-$1.guard"
+    [ -z "$(holder "$1")" ]
+    return $?
+  fi
   rm -f "$ROOT/tmp/relay-$1.pid" "$ROOT/tmp/relay-$1.want" "$ROOT/tmp/relay-$1.safe" "$ROOT/tmp/relay-$1.guard"
   [ -n "$pid" ] || return 0
   [ "$(started "$pid")" = "$identity" ] || return 1
   [ "$(holder "$1")" = "$pid" ] || return 1
   kill "$pid" 2>/dev/null
   i=0   # gone in a tenth of a second or so; still there after 5 s (busy on a slow request): killed outright
-  while [ $i -lt 50 ] && [ -n "$(holder "$1")" ]; do usleep 100000; i=$((i + 1)); done
+  while [ $i -lt 100 ] && [ -n "$(holder "$1")" ]; do usleep 50000; i=$((i + 1)); done
   [ -n "$(holder "$1")" ] || return 0
   [ "$(holder "$1")" = "$pid" ] && [ "$(started "$pid")" = "$identity" ] || return 1
   kill -9 "$pid" 2>/dev/null
@@ -85,11 +100,23 @@ tell() {     # tell <port> <want>: written whole, then the helper is woken to re
   echo "$2" >"$ROOT/tmp/relay-$1.want.part" && mv -f "$ROOT/tmp/relay-$1.want.part" "$ROOT/tmp/relay-$1.want"
   [ "$(name_of "$1")" = loom ] && return 0
   pid=$(holder "$1")
+  if [ -n "$pid" ] && [ -f "$D/power/relayd.sh" ] && [ "$pid" = "$(cat "$ROOT/tmp/klinux-relayd.pid" 2>/dev/null)" ]; then
+    sh "$D/power/relayd.sh" call "/api/signal?port=$1" >/dev/null 2>&1
+    return 0
+  fi
   [ -n "$pid" ] && [ "$pid" = "$(cat "$ROOT/tmp/relay-$1.pid" 2>/dev/null)" ] && kill -USR1 "$pid" 2>/dev/null
+}
+effective_front() {
+  f=$(front)
+  if [ "$f" = net.klinux.home ]; then
+    sa=$(cat /tmp/klinux-shell-app 2>/dev/null)
+    [ -n "$sa" ] && echo "net.klinux.$sa" && return
+  fi
+  echo "$f"
 }
 # These run under the lock and look again: the app may have been opened since the look that chose it.
 retire() {   # retire <port>: stopped unless its app is the one on the screen
-  [ "$(front)" = "net.klinux.$(name_of "$1")" ] && return 0
+  [ "$(effective_front)" = "net.klinux.$(name_of "$1")" ] && return 0
   stop "$1"
 }
 rank() {     # rank <port>: how many helpers were opened after this one
@@ -121,7 +148,7 @@ end() {      # end <name> <front|launcher>: close page, shut retained helper or 
   for p in $(ports_of "$1"); do stop "$p" || return 1; done
   if pgrep -f "mesquite -l net[.]klinux[.]$1 " >/dev/null; then
     lipc-set-prop com.lab126.appmgrd stop "app://net.klinux.$1" 2>/dev/null
-    n=0; while [ $n -lt 25 ] && pgrep -f "mesquite -l net[.]klinux[.]$1 " >/dev/null; do usleep 200000; n=$((n + 1)); done
+    n=0; while [ $n -lt 100 ] && pgrep -f "mesquite -l net[.]klinux[.]$1 " >/dev/null; do usleep 50000; n=$((n + 1)); done
     pgrep -f "mesquite -l net[.]klinux[.]$1 " >/dev/null && return 1
   fi
   rm -rf "/var/local/mesquite/net.klinux.$1" 2>/dev/null
@@ -130,9 +157,28 @@ end() {      # end <name> <front|launcher>: close page, shut retained helper or 
   return 0
 
 }
-close_others() {    # close_others <front>: every app of ours but the launcher and the one in front
-  for nm in $( { pages; for f in "$ROOT"/tmp/relay-*.name; do [ -e "$f" ] && [ -n "$(holder "$(port_of "$f")")" ] && cat "$f"; done; } | sort -u); do
+close_others() {    # close_others <front>: every app of ours beyond the warm page limit
+  warm_keep=0
+  case "$1" in
+    net.klinux.home|net.klinux.loom) ;;
+    net.klinux.*)
+      if [ -f "$D/power/warm-limit.sh" ]; then
+        wl=$(sh "$D/power/warm-limit.sh" 2>/dev/null)
+        [ "${wl:-1}" -gt 1 ] 2>/dev/null && warm_keep=$((wl - 1))
+      fi ;;
+  esac
+  kept_warm=0
+  raw=$( { pages; for f in "$ROOT"/tmp/relay-*.name; do [ -e "$f" ] && [ -n "$(holder "$(port_of "$f")")" ] && cat "$f"; done; } | sort -u)
+  ordered=$(for nm in $raw; do
+    ts=$(stat -c %Y "/tmp/klinux-page-$nm" 2>/dev/null || echo 0)
+    echo "$ts $nm"
+  done | sort -rn | awk '{print $2}')
+  for nm in $ordered; do
     [ "$nm" = home ] || [ "net.klinux.$nm" = "$1" ] && continue
+    if [ "$warm_keep" -gt 0 ] && [ "$kept_warm" -lt "$warm_keep" ] && [ "$nm" != loom ] && pgrep -f "mesquite -l net[.]klinux[.]$nm " >/dev/null; then
+      kept_warm=$((kept_warm + 1))
+      continue
+    fi
     # Busy generation cannot retire. Do not hold the switch lock for repeated
     # two-second handshakes; reconsider once its busy hold has gone away.
     [ "$nm" != loom ] || [ ! -e /tmp/klinux-awake.d/busy ] || continue
@@ -163,10 +209,16 @@ case "$1" in
   trim)
     for f in $(ls -t "$ROOT"/tmp/relay-*.pid 2>/dev/null); do
       p=$(port_of "$f")
+      [ "$p" -gt 0 ] 2>/dev/null || continue
       [ "$p" = "$2" ] || with "$p" past "$p" "$2"
     done ;;
   stop-all)
-    for f in "$ROOT"/tmp/relay-*.pid; do [ -e "$f" ] && { p=$(port_of "$f"); with "$p" retire "$p"; }; done ;;
+    for f in "$ROOT"/tmp/relay-*.pid; do
+      [ -e "$f" ] || continue
+      p=$(port_of "$f")
+      [ "$p" -gt 0 ] 2>/dev/null || continue
+      with "$p" retire "$p"
+    done ;;
   follow)
     lock_take /tmp/klinux-page-switch keeper || exit 0
     trap 'lock_give /tmp/klinux-page-switch' EXIT
@@ -179,12 +231,18 @@ case "$1" in
       net.klinux.*) close_others "$2" ;;
       *) pidof doom snake puzzles kterm xterm >/dev/null && close_others "$2" ;;
     esac
+    shell_app=$(cat /tmp/klinux-shell-app 2>/dev/null)
     for f in "$ROOT"/tmp/relay-*.want; do
       [ -e "$f" ] || continue
       p=$(port_of "$f"); nm=$(name_of "$p")
       [ -n "$nm" ] || continue
       case "$(cat "$f" 2>/dev/null)" in
-        open*) [ "$2" = "net.klinux.$nm" ] || with "$p" shut "$p" "$2" ;;
+        open*)
+          if [ "$2" = "net.klinux.$nm" ] || { [ "$2" = "net.klinux.home" ] && [ "$nm" = "$shell_app" ]; }; then
+            :
+          else
+            with "$p" shut "$p" "$2"
+          fi ;;
         shut*) [ "$2" = "net.klinux.$nm" ] && pgrep -f "mesquite -l net[.]klinux[.]$nm" >/dev/null && with "$p" again "$p" ;;
       esac
     done

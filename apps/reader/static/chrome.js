@@ -17,12 +17,13 @@ var Chrome = (function () {
       rows.push(row('sync', now.tab === 'saved' ? 'Fetch' : 'Refresh', function () { Kit.fire(now.tab === 'saved' ? 'fetch' : 'newsRefresh'); }));
     }
     rows.push({ gap:true });
+    rows.push(row('text-size', 'Text & type', Sheet.open));
     rows.push(row('notes', 'News', News.open)); rows.push(row('save', 'Saved', Saved.open));
     KitMenu.set(rows, { app:'Reader', close:Kit.quit, onLayout:Shell.fitBox }); KitMenu.open();
   }
   function bar() {
     var screen = Shell.showing().bar;
-    KitBar.set({ title:'Reader', onMenu:open, onBack:screen === 'readBar' || screen === 'talkBar' ? function () { Kit.fire(screen === 'readBar' ? 'readBack' : 'talkBack'); } : null, action:{ icon:'text-size', onTap:function () { Sheet.open(); } } });
+    KitBar.set({ title:'Reader', onMenu:open, onBack:screen === 'readBar' || screen === 'talkBar' ? function () { Kit.fire(screen === 'readBar' ? 'readBack' : 'talkBack'); } : null });
   }
   function key(e) {
     if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { return; }

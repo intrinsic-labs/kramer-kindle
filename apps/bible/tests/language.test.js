@@ -29,7 +29,7 @@ function chapter() {
   await page.keyboard.press('m'); check(await page.locator('.k-menu:not(.k-hidden)').count()===1,'MENU key opens');
   await page.keyboard.press('m'); await page.waitForTimeout(650); check(await page.locator('.k-menu.k-hidden').count()===1,'MENU key closes');
   check(await page.locator('.k-bar').evaluate(function(e){return e.offsetHeight===96;}),'shared 96px bar');
-  check(await page.locator('.k-aa').count()===1,'Aa action');
+  check(await page.locator('.k-aa, .k-bar.k-has-action').count()===0,'reading options stay in the menu without a separate Aa action');
   await page.locator('#pageLabel').click(); check(!await page.locator('body').evaluate(function(e){return /immersive|full/.test(e.className);}), 'Bible has no immersive');
   await page.locator('.k-mbtn').click();
   await require('../../kit/tests/shots')(page,'bible','portrait-open');

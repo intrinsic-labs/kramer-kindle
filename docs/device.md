@@ -123,6 +123,7 @@ read-only on success or failure. Bluetooth job names remain upstream-compatible.
 | `/mnt/us/klinux/home-side` | ROTATE in the controls panel (`device/home/turn.sh`) | `1`: launcher on its side, and the turned sleep pictures |
 | `/mnt/us/klinux/stay-awake` | `device/power/awake.sh take stay` (removed by `give stay`) | Keep STAY AWAKE on across restarts; the launcher boot path restores the hold |
 | `/mnt/us/klinux/tailnet-always` | `bin/kindle-tailnet on` | Keep Tailscale up whenever Wi-Fi is connected |
+| `/mnt/us/klinux/tailnet-smart` | `bin/kindle-tailnet smart` | Pause `tailscaled` when reading offline-only apps with no active SSH; wake on networked app or `outOfScreenSaver` |
 
 ## Ports
 
@@ -133,6 +134,7 @@ Everything listens on loopback only, except what `tailscale serve` forwards.
 | 22 (tailnet) | Tailscale SSH (asks for a browser check) | `device/net/tailscale.sh up --ssh` |
 | 2222 | Jobman's dropbear, key-only; tailnet port 2222 is forwarded to it | `device/net/ssh.sh` |
 | 1055 | tailscaled's SOCKS5 and HTTP proxy, the helpers' way to tailnet sites | `device/net/tailscale.sh` |
+| 8376 | Shared Python helper daemon (`relayd`) | `apps/relay/daemon.py` |
 | 8377 | Loom helper | `loom/loomlib/web/server.py` |
 | 8380 | Reader helper | `apps/reader/config.py` |
 | 8381 | Notes helper | `apps/notes/config.py` |

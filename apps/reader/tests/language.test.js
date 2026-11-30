@@ -21,6 +21,10 @@ function check(v,label){assert.ok(v,label);count++;}
    if(p==='/api/refresh'){return {blocks:blocks};}
    return {};
   },writes);
+  async function openType() {
+   await page.locator('.k-mbtn').click();
+   await page.locator('.k-row').filter({hasText:'Text & type'}).click();
+  }
   await page.goto('http://reader.test/');await page.locator('#box .row').first().waitFor();
   await require('../../kit/tests/shots')(page,'reader','portrait-closed');
   await page.locator('.k-mbtn').click();
@@ -35,10 +39,10 @@ function check(v,label){assert.ok(v,label);count++;}
   count += await require('../../kit/tests/card-case')(page,'reader','#box');
   await require('../../kit/tests/shots')(page,'reader','article');
   check(await page.locator('.k-bar').evaluate(function(e){return e.offsetHeight===96;}),'96px bar');
-  await page.locator('.k-act').click();
+  await openType();
   check(await page.locator('.k-label').allTextContents().then(function(a){return a.join()==='Text size,Face';}),'Aa exact rows');
   check(await page.locator('.k-menu').evaluate(function(e){return e.getBoundingClientRect().bottom<400;}),'Aa rule snaps to a line without a paragraph-sized blank');
-  check(await page.locator('.k-bar .k-act .k-xmark').count()===1 && await page.locator('.k-burger').count()===1,'Aa toggles in place');
+  check(await page.locator('.k-bar.k-has-action').count()===0 && await page.locator('.k-burger').count()===1,'type options use the menu without a separate Aa action');
   check(await page.locator('.k-ch.on').allTextContents().then(function(a){return a.join()==='M,Bookerly';}),'real stored prefs');
   await page.locator('.k-row').filter({hasText:'Text size'}).locator('.k-ch').last().click();
   check(await page.evaluate(function(){return Look.size()==='xl';}),'size choice applied');
@@ -46,10 +50,10 @@ function check(v,label){assert.ok(v,label);count++;}
   check(await page.evaluate(function(){return Look.face()==='cardo';}),'Cardo applied');
   await page.locator('.k-row').filter({hasText:'Face'}).locator('.k-ch').last().click();
   check(await page.evaluate(function(){return Look.face()==='bookerly';}),'Bookerly applied');
-  await page.locator('.k-act').click();
+  await page.keyboard.press('Escape');
   await page.mouse.click(1000,650);check(await page.evaluate(function(){return Shell.page()===1;}),'right third once');
   await page.mouse.click(540,650);check(await page.evaluate(function(){return Shell.page()===1;}),'middle ignored');
-  await page.locator('.k-act').click();check(await page.evaluate(function(){return Shell.page()===1;}),'opening Aa keeps the page');await page.locator('.k-act').click();check(await page.evaluate(function(){return Shell.page()===1;}),'closing Aa keeps the page');
+  await openType();check(await page.evaluate(function(){return Shell.page()===1;}),'opening Aa keeps the page');await page.keyboard.press('Escape');check(await page.evaluate(function(){return Shell.page()===1;}),'closing Aa keeps the page');
   await page.locator('.k-mbtn').click();check(await page.evaluate(function(){return Shell.page()===1;}),'opening the menu keeps the page');await page.locator('.k-mbtn').click();
   await page.mouse.click(70,650);check(await page.evaluate(function(){return Shell.page()===0;}),'left third');
   await driver.swipe(page,800,650,-250,5);check(await page.evaluate(function(){return Shell.page()===1;}),'swipe');
@@ -57,21 +61,21 @@ function check(v,label){assert.ok(v,label);count++;}
   await page.locator('#pageLabel').click();check(await page.locator('.k-bar').isHidden(),'immersive hides bar');
   await page.locator('#pageLabel').click();check(await page.locator('.k-bar').isVisible(),'page number restores bar');
   await page.locator('.k-mbtn').click();
-  check(await page.locator('.k-row .k-label').allTextContents().then(function(a){return a.join()==='Comments,Save,News,Saved,Close Reader';}),'article actions retained with automatic Close');
+  check(await page.locator('.k-row .k-label').allTextContents().then(function(a){return a.join()==='Comments,Save,Text & type,News,Saved,Close Reader';}),'article actions retained with automatic Close');
   await page.keyboard.press('Escape');await page.keyboard.press('ArrowRight');check(await page.evaluate(function(){return Shell.page()>0;}),'keyboard page turn');
   await page.setViewportSize({width:1448,height:972});
   await page.waitForFunction(function(){return Array.prototype.some.call(Kit.$('box').children,function(e){return e.offsetHeight>0 && parseFloat(e.style.left)===724;});});
   check(await page.evaluate(function(){var b=Kit.$('box'),a=Array.prototype.filter.call(b.children,function(e){return e.offsetHeight>0;});return a.some(function(e){return parseFloat(e.style.left)===724;});}),'two columns with unchanged text size');
   check(await page.evaluate(function(){return Look.size()==='xl';}),'same landscape size');
   count += await require('../../kit/tests/card-case')(page,'reader','#box','landscape-controls-card');
-  await page.locator('.k-act').click();check(await page.locator('#box').evaluate(function(e){return e.getBoundingClientRect().left===0;}),'drawer reflows left');
+  await openType();check(await page.locator('#box').evaluate(function(e){return e.getBoundingClientRect().left===0;}),'drawer reflows left');
   await require('../../kit/tests/shots')(page,'reader','landscape-aa-open');
-  await page.locator('.k-act').click(); await page.locator('.k-mbtn').click();
+  await page.keyboard.press('Escape'); await page.locator('.k-mbtn').click();
   await require('../../kit/tests/shots')(page,'reader','landscape-open');
-  await page.locator('.k-mbtn').click(); await page.locator('.k-act').click();
+  await page.locator('.k-mbtn').click(); await openType();
   check(await page.locator('.k-menu-number').isHidden(),'Aa drawer fits without number');
   await page.evaluate(function(){KitPrefs.get=function(){return true;};KitMenu.refresh();});check(await page.locator('.k-ico-aa').count()===1,'Aa icon registry');
-  await page.locator('.k-act').click();await page.locator('.k-mbtn').click();await page.locator('.k-row').filter({hasText:'Saved'}).click();
+  await page.keyboard.press('Escape');await page.locator('.k-mbtn').click();await page.locator('.k-row').filter({hasText:'Saved'}).click();
   await page.locator('#box .row').first().click();await page.locator('.ahead').waitFor();
   await page.locator('.k-mbtn').click();check(await page.locator('.k-label').allTextContents().then(function(a){return a.indexOf('Refresh')>=0&&a.indexOf('Remove')>=0;}),'saved actions preserved');
   await page.keyboard.press('Escape');

@@ -31,8 +31,14 @@ var Shell = (function () {
 
   /* The page number is the one thing left in immersive reading, so a one-page article still has one. */
   function label() {
-    var l = $('pageLabel');
+    var l = $('pageLabel'), prev = $('pagePrev'), next = $('pageNext'), m;
     if (reads && l.textContent === '') { l.textContent = '1 / 1'; }
+    if (prev && next) {
+      m = (l.textContent || '').match(/(\d+)\s*\/\s*(\d+)/);
+      var at = m ? parseInt(m[1], 10) : 1, tot = m ? parseInt(m[2], 10) : 1;
+      prev.className = 'pg-btn' + (at <= 1 || tot <= 1 ? ' off' : '');
+      next.className = 'pg-btn' + (at >= tot || tot <= 1 ? ' off' : '');
+    }
   }
   function classes() { return (bar === 'readBar' ? 'read ' : '') + (reads ? 'reads ' : '') + (reads && full ? 'full k-immersive' : '') + (KitMenu.isOpen() ? ' k-menu-open' : ''); }
   function report() { if (turned) { turned(pager.at(), pager.first()); } }

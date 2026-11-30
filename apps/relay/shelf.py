@@ -40,7 +40,7 @@ AHEAD = 300      # a read ahead (a screen he may open next) of a copy younger th
 
 
 class Shelf:
-    def __init__(self, directory: str, keep: int = 12 * 3600, settle: int = 20, build: str = "", ahead: int = AHEAD):
+    def __init__(self, directory: str, keep: int = 7 * 24 * 3600, settle: int = 20, build: str = "", ahead: int = AHEAD):
         self.dir, self.keep, self.settle, self.build, self.ahead = directory, keep, settle, build, ahead
         os.makedirs(directory, mode=0o700, exist_ok=True)
         self._held: dict = {}
@@ -49,33 +49,47 @@ class Shelf:
         self._retired: set = set()   # keys dropped while a fetch of theirs was pending, and not asked for since: it is discarded
         self._queued: dict = {}      # key -> (rank, ticket) of its fetch still waiting in the queue; an older ticket is skipped
         self._changed = threading.Condition()
+        self._disk = threading.Lock()
+        self._dropping: dict = {}    # key -> count of in-flight drop() calls unlinking its disk file
         self._jobs: queue.PriorityQueue = queue.PriorityQueue()
         self._order = itertools.count()
-        self._prune()
         threading.Thread(target=self._work, daemon=True).start()
 
     def _file(self, key: str) -> str:
         return os.path.join(self.dir, hashlib.sha1(key.encode()).hexdigest()[:20] + ".json")
 
     def _prune(self) -> None:
-        for name in os.listdir(self.dir):
-            path = os.path.join(self.dir, name)
-            if time.time() - os.path.getmtime(path) > self.keep:
-                os.remove(path)
+        with self._disk:
+            for name in os.listdir(self.dir):
+                path = os.path.join(self.dir, name)
+                try:
+                    if time.time() - os.path.getmtime(path) > self.keep:
+                        os.remove(path)
+                except OSError:
+                    pass
 
     def _find(self, key: str) -> Optional[dict]:
         entry = self._held.get(key)
         if entry is None:
-            with self._reading(key) as tick:
+            with self._changed:
+                if self._dropping.get(key, 0) > 0:
+                    return None
+                tick = self._marks.begin(key)
+            try:
                 try:
                     with open(self._file(key), encoding="utf-8") as f:
                         entry = json.load(f)
                 except (OSError, ValueError):
                     return None
                 with self._changed:      # dropped while it was read: it stays gone; a newer copy kept: that one
+                    if self._dropping.get(key, 0) > 0:
+                        return None
                     entry = self._held.setdefault(key, entry) if self._marks.current(key, tick) else self._held.get(key)
                 if entry is None:
                     return None
+            finally:
+                with self._changed:
+                    self._marks.end(key)
         if entry.get("build", "") != self.build:      # kept by another build: another shape
             self._held.pop(key, None)
             return None
@@ -111,35 +125,51 @@ class Shelf:
         """The entry for what a route read, its read begun at `tick`: kept unless the key was dropped since, or a read
         begun later has kept its own copy. Not kept, it still answers the read that asked."""
         with self._changed:
-            kept = self._store(key, entry, tick)
+            kept = self._keep_mem(key, entry, tick)
             if kept is None:
                 return entry
             self._retired.discard(key)
-            return kept
+        self._write_disk(key, kept)
+        return kept
 
     def _entry(self, data) -> dict:
         stamp = hashlib.sha1(json.dumps(data, sort_keys=True).encode()).hexdigest()[:12]
         return {"data": data, "stamp": stamp, "at": time.time(), "build": self.build}
 
-    def _store(self, key: str, entry: dict, tick: int) -> Optional[dict]:
-        """Keeps `entry`, its read begun at `tick`, only if that read is still the newest (relay/marks.py): the check
-        and the keeping (in memory and on disk) are one step under the lock, so a write's drop() can't land between
-        them and have a fetch from before it put back. None when it was not kept."""
-        with self._changed:
-            if not self._marks.current(key, tick):
-                return None
-            self._marks.kept(key, tick)
-            self._held[key] = entry
-            self._changed.notify_all()
-            part = "%s.%d.part" % (self._file(key), threading.get_ident())      # a copy per thread: two stores of one key at once must not share a file
+    def _write_disk(self, key: str, entry: dict) -> None:
+        """Persist entry outside self._changed so disk I/O never blocks readers or wait()."""
+        payload = json.dumps(entry).encode("utf-8")
+        target = self._file(key)
+        part = "%s.%d.part" % (target, threading.get_ident())
+        with self._disk:
+            if self._held.get(key) is not entry:
+                return
             try:
                 fd = os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-                with os.fdopen(fd, "w", encoding="utf-8") as f:
-                    json.dump(entry, f)
-                os.replace(part, self._file(key))
+                with os.fdopen(fd, "wb") as f:
+                    f.write(payload)
+                os.replace(part, target)
             except OSError:      # a full or missing cache folder costs the copy on disk, not the answer
                 pass
+
+    def _keep_mem(self, key: str, entry: dict, tick: int) -> Optional[dict]:
+        """In-memory half of _store, called under self._changed."""
+        if not self._marks.current(key, tick):
+            return None
+        self._marks.kept(key, tick)
+        self._held[key] = entry
+        self._changed.notify_all()
         return entry
+
+    def _store(self, key: str, entry: dict, tick: int) -> Optional[dict]:
+        """Keeps `entry`, its read begun at `tick`, only if that read is still the newest (relay/marks.py): the check
+        and the keeping in memory are one step under the lock, so a write's drop() can't land between
+        them and have a fetch from before it put back. None when it was not kept."""
+        with self._changed:
+            kept = self._keep_mem(key, entry, tick)
+        if kept is not None:
+            self._write_disk(key, kept)
+        return kept
 
     def drop(self, *keys: str) -> None:
         """After a write, or once nothing will read them again: the next read of these waits for the Mac's answer,
@@ -150,10 +180,23 @@ class Shelf:
                 if key in self._busy:
                     self._retired.add(key)
                 self._held.pop(key, None)
-                try:
-                    os.remove(self._file(key))
-                except OSError:
-                    pass
+                self._dropping[key] = self._dropping.get(key, 0) + 1
+        try:
+            with self._disk:
+                for key in keys:
+                    if key not in self._held:
+                        try:
+                            os.remove(self._file(key))
+                        except OSError:
+                            pass
+        finally:
+            with self._changed:
+                for key in keys:
+                    n = self._dropping.get(key, 0) - 1
+                    if n > 0:
+                        self._dropping[key] = n
+                    else:
+                        self._dropping.pop(key, None)
 
     def get(self, key: str, now: Callable, later: Callable, fresh: bool = False, ahead: bool = False) -> Tuple[dict, bool]:
         """(entry, stale). Stale means a newer copy is being fetched: wait(). A read ahead (ahead) takes a copy only
@@ -201,9 +244,19 @@ class Shelf:
         if self._find(key) is None:
             self.refresh(key, fetch, SOON)
 
+    def close(self) -> None:
+        """Stop the background worker thread so a hosted app can be unloaded cleanly."""
+        self._jobs.put((-1, -1, None, None))
+
     def _work(self) -> None:
+        try:
+            self._prune()
+        except OSError:
+            pass
         while True:
             rank, ticket, key, fetch = self._jobs.get()
+            if key is None:
+                return
             with self._changed:
                 if self._queued.get(key, (None, None))[1] != ticket:      # moved up: fetched by its newer ticket
                     continue
@@ -218,12 +271,15 @@ class Shelf:
                 entry = self._entry(fetch())
             except Exception:      # unreachable Mac, a screen that no longer exists: the old copy stands
                 entry = None
+            kept = None
             with self._changed:
                 # One step: keep the copy, ask again, or let the key go. A drop and a refresh landing after the fetch
                 # are seen here, or come after the key is let go and fetch it anew; neither is lost between.
                 # Dropped meanwhile and not replaced, this copy is from before the drop: asked for again since (a
                 # write's drop, then a refresh), it is asked for once more; otherwise (retired) it is discarded.
-                if (entry is not None and self._store(key, entry, tick) is None
+                if entry is not None:
+                    kept = self._keep_mem(key, entry, tick)
+                if (entry is not None and kept is None
                         and key not in self._held and key not in self._retired):
                     self._queue(key, fetch, rank)
                 else:
@@ -231,6 +287,8 @@ class Shelf:
                     self._retired.discard(key)
                 self._marks.end(key)
                 self._changed.notify_all()
+            if kept is not None:
+                self._write_disk(key, kept)
 
     def wait(self, key: str, have: str, seconds: int = 25) -> Optional[dict]:
         """The entry once it differs from `have`; None if the refresh ended

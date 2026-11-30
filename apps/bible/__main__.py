@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 
 from relay.httpd import App
 from relay.panel import Panel
@@ -31,10 +32,15 @@ def build(dev: bool = False) -> App:
     routes.mount(app, text, marks, place, kept, panel)
     if not dev:
         panel.start()      # a desktop has no Kindle panel
-    try:
-        kept.moved(place.read()["at"])      # the next launch opens from these even if he never turns a page
-    except OSError:
-        pass
+        app.on_dispose(panel.stop)
+    # Refresh kept-*.js after bind so cold start doesn't block on FUSE FAT writes;
+    # warm() reads place inside kept.one and skips if a page turn already ran.
+    def warm_kept():
+        try:
+            kept.warm()
+        except OSError:
+            pass
+    threading.Thread(target=warm_kept, daemon=True).start()
     return app
 
 

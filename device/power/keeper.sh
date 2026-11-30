@@ -40,7 +40,7 @@ in_use() {
   pidof kterm doom snake puzzles xterm >/dev/null && return 0
   pgrep -f "xterm -T L:A_N:application_ID:net[.]klinux" >/dev/null && return 0
   case "$(lipc-get-prop com.lab126.appmgrd activeApp 2>/dev/null)" in
-    net.klinux.home) return 1 ;;
+    net.klinux.home) [ -s /tmp/klinux-shell-app ] && return 0; return 1 ;;
     net.klinux.*) return 0 ;;
   esac
   return 1
@@ -61,12 +61,16 @@ up() { cut -d. -f1 /proc/uptime; }
 open_any() { grep -qs '^open' "$ROOT"/tmp/relay-*.want; }
 
 note start
-unused=0; quieted=0; next=$(( $(up) + 60 )); notes=0
+unused=0; quieted=0; next=$(( $(up) + 60 )); notes=0; last_front=""
 while [ "$unused" -lt "$WARM" ] || [ -n "$(sh "$D/power/helpers.sh" pages | sed '/^home$/d')" ]; do
-  if open_any; then sleep 2; else sleep 20; fi
+  if open_any; then sleep 3; else sleep 30; fi
   front=$(lipc-get-prop com.lab126.appmgrd activeApp 2>/dev/null)
-  sh "$D/power/helpers.sh" follow "$front"
-  [ "$(up)" -ge "$next" ] || continue
+  due=0; [ "$(up)" -ge "$next" ] && due=1
+  if [ "$front" != "$last_front" ] || [ "$due" = 1 ]; then
+    sh "$D/power/helpers.sh" follow "$front"
+    last_front=$front
+  fi
+  [ "$due" = 1 ] || continue
   next=$(( $(up) + 60 ))      # once a minute, on uptime
   sh "$D/power/awake.sh" check
   if in_use; then unused=0; quieted=0; else unused=$((unused + 1)); fi

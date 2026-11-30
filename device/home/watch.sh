@@ -23,13 +23,17 @@ ours() {      # something of ours alive behind the script runner
   pidof doom snake puzzles kterm xterm >/dev/null && return 0
   pgrep -f "device/session[.]sh" >/dev/null || pgrep -f "games/run[.]sh" >/dev/null || pgrep -f "launcher/webapp[.]sh" >/dev/null
 }
-period=10; away=0; was=""; stale=0; fails=0; pending=0; wait=0
+period=15; away=0; was=""; stale=0; fails=0; pending=0; wait=0; tick=0
 while [ -f /mnt/us/klinux/home-launcher ]; do
   sleep $period
   [ $wait -gt 0 ] && wait=$((wait - period))
   [ -f /mnt/us/klinux/home-launcher ] || break
-  sh "$D/chevron/chevron.sh" on
-  sh "$D/../bt/mapper.sh" sync
+  # Repair chevron and bt-mapper once a minute (also run on show.sh, boot.sh and radio toggles).
+  if [ $((tick % 4)) -eq 0 ]; then
+    sh "$D/chevron/chevron.sh" on
+    sh "$D/../bt/mapper.sh" sync
+  fi
+  tick=$((tick + 1))
   app=$(front)
   case "$app" in net.klinux.*) fails=0; pending=0; wait=0 ;; esac
   if [ -f "$SETTINGS" ]; then      # Settings has been in front, then Amazon's home: the mark has done its work
@@ -58,9 +62,9 @@ while [ -f /mnt/us/klinux/home-launcher ]; do
     [ $pending = 1 ] && { pending=0; fails=$((fails + 1)); if [ $fails -eq 1 ]; then wait=60; else wait=300; fi; }
     if [ $wait -le 0 ] && [ $fails -lt 5 ]; then away=0; was=""; pending=1; sh "$D/show.sh"; fi
   fi
-  period=10
+  period=15
   [ $away -gt 0 ] && period=4
-  { [ $wait -gt 0 ] || [ $fails -ge 5 ]; } && period=10
+  { [ $wait -gt 0 ] || [ $fails -ge 5 ]; } && period=15
 done
 sh "$D/chevron/chevron.sh" off
 rm -f "$PID"

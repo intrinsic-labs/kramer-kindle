@@ -149,6 +149,7 @@ apps/home/static/moonphase.js
 apps/home/static/repaint.js
 apps/home/static/settings.css
 apps/home/static/settings.js
+apps/home/static/shell.js
 apps/home/static/shelves.js
 apps/home/static/style.css
 apps/home/static/today.js
@@ -380,6 +381,7 @@ apps/reader/tests/touch.test.js
 apps/reader/tests/zone.test.js
 apps/reader/web.py
 apps/relay/__init__.py
+apps/relay/daemon.py
 apps/relay/httpd.py
 apps/relay/keyboard.py
 apps/relay/marks.py
@@ -388,6 +390,7 @@ apps/relay/screen.py
 apps/relay/shelf.py
 apps/relay/tests/__init__.py
 apps/relay/tests/test_build.py
+apps/relay/tests/test_daemon.py
 apps/relay/tests/test_httpd.py
 apps/relay/tests/test_panel.py
 apps/relay/tests/test_screen.py
@@ -620,6 +623,8 @@ device/power/helpers.sh
 device/power/hold.sh
 device/power/idle.sh
 device/power/keeper.sh
+device/power/relayd.sh
+device/power/warm-limit.sh
 device/provision.sh
 device/screensaver/klinux-screensavers.conf
 device/screensaver/side.sh

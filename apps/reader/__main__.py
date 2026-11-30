@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 
 from relay.httpd import App
 from relay.shelf import NOW
@@ -26,7 +27,11 @@ def build(dev: bool = False) -> App:
     for screen in vars(shown).values():
         screen.mount(app)
     actions.mount(app, saved, state, shelf, feed, pull)
-    shelf.refresh(shown.news.key({}), shown.news.later({}), NOW)     # the front page, ready before the first tap
+    # Defer startup HN refresh so binding :8380 and first paint don't contend on the single CPU core.
+    warm_news = threading.Timer(1.5, lambda: shelf.refresh(shown.news.key({}), shown.news.later({}), NOW))
+    warm_news.daemon = True
+    warm_news.start()
+    app.on_dispose(lambda: (warm_news.cancel(), shelf.close()))
     pull.in_background(config.PULL_AFTER)     # not while the first screen is being drawn
     return app
 

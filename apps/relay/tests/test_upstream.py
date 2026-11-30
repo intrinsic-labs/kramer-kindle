@@ -70,6 +70,26 @@ class Writes(unittest.TestCase):
         self.assertEqual(up.request("GET", "/api/today")[0], 200)
         self.assertEqual(len(sent), 2)
 
+    def test_a_kept_connection_spanning_suspend_is_replaced_before_sending(self):
+        import time
+        up, sent = self.upstream(lambda sent: Conn(sent))
+        old = up._conn
+        up._used_mono = time.monotonic() - 1.0
+        up._used_wall = time.time() - 600.0      # wall jumped 10 min while monotonic barely moved (suspend)
+        self.assertEqual(up.request("POST", "/api/review", {"a": 1})[0], 200)
+        self.assertEqual(len(sent), 1)
+        self.assertIsNot(sent[0][0], old)
+
+    def test_a_kept_connection_past_idle_max_is_replaced_before_sending(self):
+        import time
+        up, sent = self.upstream(lambda sent: Conn(sent))
+        old = up._conn
+        up._used_mono = time.monotonic() - 120.0
+        up._used_wall = time.time() - 120.0
+        self.assertEqual(up.request("GET", "/api/today")[0], 200)
+        self.assertEqual(len(sent), 1)
+        self.assertIsNot(sent[0][0], old)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -65,6 +65,19 @@ if(!chromium){process.exit(0);}
   var beforeWrites=requests.filter(function(p){return p.indexOf('/state?')!==0;}).length;
   await page.locator('#plane').click();
   check(requests.filter(function(p){return p.indexOf('/state?')!==0;}).length===beforeWrites,'unknown state refreshes instead of blindly switching a radio');
+  for (var ownCard of [false, true]) {
+   await page.goto('about:blank');
+   await page.setContent('<iframe style="width:500px;height:500px"></iframe>');
+   await page.evaluate(function(){window.ShellHost={};window.cardToggles=0;window.KitCard={toggle:function(){cardToggles++;}};});
+   var frame=page.frames()[1];
+   await frame.addScriptTag({path:path.join(__dirname,'../kit.js')});
+   if(ownCard){await frame.addScriptTag({path:path.join(__dirname,'../card.js')});}
+   await frame.evaluate(function(){window.focus();});
+   await page.keyboard.down('F9');await page.keyboard.down('F9');await page.keyboard.up('F9');
+   check(await page.evaluate(function(){return cardToggles===1;}),'hosted F9 forwards once with own card='+ownCard);
+   await page.keyboard.press('F9');
+   check(await page.evaluate(function(){return cardToggles===2;}),'hosted next F9 forwards again with own card='+ownCard);
+  }
   console.log('Controls card: '+count+' checks passed');
  }finally{await browser.close();}
 })().catch(function(e){console.error(e);process.exit(1);});

@@ -399,6 +399,7 @@ and `bin/deploy` sends whichever it finds there.
 - **Reach:** `bin/kindle-tailnet on`.
 - **Requires:** `/mnt/us/klinux/tailnet-always` and the boot job `klinux-tailnet.conf`.
 - **Selector:** none — background job.
+- **Metadata:** [Tailnet capability](extra-apps.md#manifest-capabilities) is declared in each app manifest and projected into `device/home/apps.generated.sh`.
 - **Code:** `device/net/always.sh`, `device/net/klinux-tailnet.conf`, `device/net/tailscale.sh`, `device/net/ssh.sh`
 - **Backend:** none.
 - **Status:** live

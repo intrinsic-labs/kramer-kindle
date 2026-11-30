@@ -16,5 +16,6 @@
   ],
   "fonts": [
     "Cardo"
-  ]
+  ],
+  "tailnet_on_open": true
 }

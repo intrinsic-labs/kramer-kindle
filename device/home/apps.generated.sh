@@ -37,3 +37,10 @@ app_kit_card() {
     *) return 1 ;;
   esac
 }
+app_tailnet_on_open() {
+  case "$1" in
+    loom) return 0 ;;
+    reader) return 0 ;;
+    *) return 1 ;;
+  esac
+}

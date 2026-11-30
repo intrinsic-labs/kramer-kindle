@@ -3,6 +3,26 @@ var KIT_APP_PORTS = {"8377": "loom", "8380": "reader", "8381": "notes", "8383": 
 /* Shared by the Kindle touch apps. Written for the Kindle's 2011 WebKit: no
    fetch, promises, flexbox, arrow functions or Function.bind. */
 var Kit = (function () {
+  var hosted = false, hostF9Down = false;
+  try {
+    hosted = !!(window.parent && window.parent !== window && window.parent.ShellHost);
+    if (hosted && !window.kindle && window.parent.kindle) { window.kindle = window.parent.kindle; }
+    if (hosted && window.addEventListener) {
+      /* Forward the status-bar 3-dot key (F9) to Home's shared KitCard for every hosted app. */
+      window.addEventListener('keydown', function (e) {
+        if ((e.keyCode || e.which) === 120 && !window.KitCard && window.parent && window.parent.KitCard && window.parent.KitCard.toggle) {
+          e.preventDefault(); e.stopPropagation();
+          if (hostF9Down) { return; }
+          hostF9Down = true;
+          window.parent.KitCard.toggle();
+        }
+      }, true);
+      window.addEventListener('keyup', function (e) {
+        if ((e.keyCode || e.which) === 120) { hostF9Down = false; }
+      }, true);
+      window.addEventListener('blur', function () { hostF9Down = false; }, false);
+    }
+  } catch (e) { hosted = false; }
   var api = '', busy = 0, handlers = {};
   function $(id) { return document.getElementById(id); }
   function esc(text) {
@@ -184,17 +204,28 @@ var Kit = (function () {
   /* Each copy carries the build that kept it (build.js, written by a helper that marks its build:
      relay/httpd.py mark_build). One kept by another build is a view of another shape and is never
      drawn; a page with no build.js (an app that marks none) keeps and uses copies as before. */
-  var seeded = {}, SEED = 'kit.seed:', SEED_AGE = 12 * 3600 * 1000, SEED_MOST = 300000;
+  var seeded = {}, SEED = 'kit.seed:', SEED_AGE = 7 * 24 * 3600 * 1000, SEED_MOST = 300000;
+  function seedKey(path) {
+    var m = (typeof location !== 'undefined' && location.pathname || '').match(/\/([^\/]+)\/static\//);
+    var ns = m ? m[1] : (api ? api.replace(/^.*:/, '') : '');
+    return SEED + (ns ? ns + ':' : '') + path;
+  }
   function build() { return typeof RELAY_BUILD === 'undefined' ? '' : String(RELAY_BUILD); }
   function stored(path) {
-    var kept;
-    try { kept = JSON.parse(window.localStorage.getItem(SEED + path)); } catch (e) { return null; }
-    if (kept && (kept.b || '') !== build()) { try { window.localStorage.removeItem(SEED + path); } catch (e2) { /* unavailable */ } return null; }
+    var kept = null, k = seedKey(path);
+    try { kept = JSON.parse(window.localStorage.getItem(k)); } catch (e) { kept = null; }
+    if (!kept && k !== SEED + path) {
+      try { kept = JSON.parse(window.localStorage.getItem(SEED + path)); } catch (e2) { kept = null; }
+    }
+    if (kept && (kept.b || '') !== build()) {
+      try { window.localStorage.removeItem(k); window.localStorage.removeItem(SEED + path); } catch (e3) { /* unavailable */ }
+      return null;
+    }
     return kept && kept.d && +new Date() - kept.at < SEED_AGE ? kept.d : null;
   }
   function store(path, data) {
     var text;
-    try { text = JSON.stringify({ at: +new Date(), b: build(), d: data }); if (text.length < SEED_MOST) { window.localStorage.setItem(SEED + path, text); } } catch (e) { /* full or unavailable: nothing kept */ }
+    try { text = JSON.stringify({ at: +new Date(), b: build(), d: data }); if (text.length < SEED_MOST) { window.localStorage.setItem(seedKey(path), text); } } catch (e) { /* full or unavailable: nothing kept */ }
   }
   function seed(path) { var d = stored(path); seeded[path] = true; if (d && !mem.hasOwnProperty(path)) { keep(path, d); } }
   function first(path, show) {
@@ -679,8 +710,9 @@ var Kit = (function () {
     }
     if (!up) { unwait(); ready(); return; }
     /* Resume recovers a missing or shut helper. An open helper keeps its key;
-       requests recover a changed key through the usual 403 path. */
-    if (lifeApp && window.kindle) {
+       requests recover a changed key through the usual 403 path.
+       When hosted in ShellHost, ShellHost already ran /shell-open before showing us. */
+    if (lifeApp && window.kindle && !hosted) {
       var x = new XMLHttpRequest();
       x.open('GET', 'http://127.0.0.1:8382/resume?app=' + lifeApp, true);
       x.onreadystatechange = function () {
@@ -694,16 +726,18 @@ var Kit = (function () {
     if (lifeStarted) { return; }
     lifeStarted = true;
     lifeApp = KIT_APP_PORTS[port] || '';
-    try {
-      window.kindle.appmgr.ongo = function () { visibility(true, true); };
-    } catch (e) { /* desktop */ }
-    if (window.addEventListener) {
-      window.addEventListener('focus', function () { visibility(true); }, false);
-      window.addEventListener('blur', function () { visibility(false); }, false);
-    }
-    if (document.addEventListener) {
-      document.addEventListener('visibilitychange', function () { if (typeof document.hidden === 'boolean') { visibility(!document.hidden); } }, false);
-      document.addEventListener('webkitvisibilitychange', function () { if (typeof document.webkitHidden === 'boolean') { visibility(!document.webkitHidden); } }, false);
+    if (!hosted) {
+      try {
+        window.kindle.appmgr.ongo = function () { visibility(true, true); };
+      } catch (e) { /* desktop */ }
+      if (window.addEventListener) {
+        window.addEventListener('focus', function () { visibility(true); }, false);
+        window.addEventListener('blur', function () { visibility(false); }, false);
+      }
+      if (document.addEventListener) {
+        document.addEventListener('visibilitychange', function () { if (typeof document.hidden === 'boolean') { visibility(!document.hidden); } }, false);
+        document.addEventListener('webkitvisibilitychange', function () { if (typeof document.webkitHidden === 'boolean') { visibility(!document.webkitHidden); } }, false);
+      }
     }
   }
   function start(port) {
@@ -716,7 +750,17 @@ var Kit = (function () {
   }
   /* Closing an app goes to the launcher (apps/home). Not appmgr.back(): that asks for Amazon's home screen,
      which is not running in lean mode, and then does nothing at all. */
-  function quit() { try { window.kindle.appmgr.start('app://net.klinux.home'); visibility(false); } catch (e) { note('Close works on the Kindle only.'); } }
+  function quit() {
+    try {
+      if (hosted && window.parent && window.parent.ShellHost) {
+        visibility(false);
+        window.parent.ShellHost.close();
+        return;
+      }
+      window.kindle.appmgr.start('app://net.klinux.home');
+      visibility(false);
+    } catch (e) { note('Close works on the Kindle only.'); }
+  }
 
-  return { refresh: function () { if (shown && reload) { reload(); return true; } return false; }, onShow: onShow, onHide: onHide, visible: function () { return visible; }, $: $, esc: esc, call: call, raw: raw, keyedUrl: keyedUrl, hasKey: keyed, refreshKey: function () { rekey(typeof RELAY_KEY === 'undefined' ? '' : RELAY_KEY, function () {}); }, rekey: rekey, pressed: function () { return pressed; }, load: load, keep: keep, kept: kept, forget: forget, sync: sync, warm: warm, seed: seed, first: first, holdWhen: holdWhen, moved: moved, edited: edited, screen: screen, pager: pager, on: on, press: press, fire: fire, start: start, note: note, quit: quit };
+  return { refresh: function () { if (shown && reload) { reload(); return true; } return false; }, onShow: onShow, onHide: onHide, _shellShow: function () { if (api && api !== 'http://127.0.0.1:0') { rekey(typeof RELAY_KEY === 'undefined' ? '' : RELAY_KEY, function () {}); } visibility(true, true); }, _shellHide: function () { visibility(false); }, visible: function () { return visible; }, $: $, esc: esc, call: call, raw: raw, keyedUrl: keyedUrl, hasKey: keyed, refreshKey: function () { rekey(typeof RELAY_KEY === 'undefined' ? '' : RELAY_KEY, function () {}); }, rekey: rekey, pressed: function () { return pressed; }, load: load, keep: keep, kept: kept, forget: forget, sync: sync, warm: warm, seed: seed, first: first, holdWhen: holdWhen, moved: moved, edited: edited, screen: screen, pager: pager, on: on, press: press, fire: fire, start: start, note: note, quit: quit };
 })();

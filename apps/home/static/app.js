@@ -32,25 +32,41 @@
       try { window.kindle.appmgr.start(RUNNER + path); } catch (e) { say('Opening works on the Kindle only.'); }
     }
     var touch = typeof app === 'string';
-    opening = setTimeout(function () { if (ended) { ended(); } }, touch ? 8000 : 20000);
-    var x, over = false, watch;
-    function end(ok, message) {
-      if (over) { return; }
-      over = true; clearTimeout(watch);
-      if (touch) { if (!ok) { runner(); } }
-      else if (ok) { runner(); }
-      else { if (ended) { ended(); } say(message || 'Cannot switch apps. Try again'); }
+    function openStandalone() {
+      opening = setTimeout(function () { if (ended) { ended(); } }, touch ? 8000 : 20000);
+      var x, over = false, watch;
+      function end(ok, message) {
+        if (over) { return; }
+        over = true; clearTimeout(watch);
+        if (touch) { if (!ok) { runner(); } }
+        else if (ok) { runner(); }
+        else { if (ended) { ended(); } say(message || 'Cannot switch apps. Try again'); }
+      }
+      try {
+        x = new XMLHttpRequest();
+        x.open('GET', 'http://127.0.0.1:8382' + (touch ? '/open?app=' + app : '/switch'), true);
+        x.onreadystatechange = function () { if (x.readyState === 4) { end(x.status === 200, x.status === 409 ? x.responseText : ''); } };
+        watch = setTimeout(function () {
+          end(false);
+          try { x.abort(); } catch (e) { /* already ended */ }
+        }, touch ? 2500 : 15000);
+        x.send(null);
+      } catch (e) { end(false); }
     }
-    try {
-      x = new XMLHttpRequest();
-      x.open('GET', 'http://127.0.0.1:8382' + (touch ? '/open?app=' + app : '/switch'), true);
-      x.onreadystatechange = function () { if (x.readyState === 4) { end(x.status === 200, x.status === 409 ? x.responseText : ''); } };
-      watch = setTimeout(function () {
-        end(false);
-        try { x.abort(); } catch (e) { /* already ended */ }
-      }, touch ? 2500 : 15000);
-      x.send(null);
-    } catch (e) { end(false); }
+    if (touch && app !== 'loom' && window.ShellHost) {
+      opening = setTimeout(function () { if (ended) { ended(); } }, 5000);
+      ShellHost.open(app, function () {
+        clearTimeout(opening); opening = null;
+        openStandalone();
+      }, function () {
+        clearTimeout(opening); opening = null; ended = null; say('');
+        if (done) { done(); }
+      }, function () {
+        Controls.refresh();
+      });
+      return;
+    }
+    openStandalone();
   }
   Kit.on('open', function (el) {
     var at = el.getAttribute('data-at').split(':'), t = shown[Number(at[0])].tiles[Number(at[1])], was = el.className;
@@ -70,9 +86,17 @@
   Kit.start(0);
   window.addEventListener('blur', left, false);
   window.addEventListener('focus', back, false);
-  document.addEventListener('webkitvisibilitychange', function () { if (document.webkitHidden) { left(); } else { back(); } }, false);
+  document.addEventListener('webkitvisibilitychange', function () {
+    if (document.webkitHidden) {
+      left();
+      if (window.ShellHost && ShellHost.active()) { ShellHost.onHostHide(); }
+    } else {
+      back();
+      if (window.ShellHost && ShellHost.active()) { ShellHost.onHostShow(); }
+    }
+  }, false);
   Folder.start();
-  Fresh.start(Controls.refresh, function () { return opening !== null; });
+  Fresh.start(Controls.refresh, function () { return opening !== null || (window.ShellHost && ShellHost.active() !== null); });
   Looks.start();
   Turn.start(function () { draw(); Controls.draw(); Folder.draw(); Settings.draw(); }, function (path) { Controls.ask(path); });
   Today.start(function () { if (!Turn.holding()) { draw(); } });      /* kept on its side: drawn once turned (turn.js) */

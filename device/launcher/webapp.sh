@@ -86,26 +86,74 @@ if [ "$4" = resume ]; then
       else
         echo "open resume.$$" >"$ROOT/tmp/relay-$PORT.want.part"
         mv -f "$ROOT/tmp/relay-$PORT.want.part" "$ROOT/tmp/relay-$PORT.want"
-        kill -USR1 "$held" 2>/dev/null
+        if [ -f "$KL/device/power/relayd.sh" ] && [ "$held" = "$(cat "$ROOT/tmp/klinux-relayd.pid" 2>/dev/null)" ]; then
+          sh "$KL/device/power/relayd.sh" call "/api/signal?port=$PORT" >/dev/null 2>&1
+        else
+          kill -USR1 "$held" 2>/dev/null
+        fi
       fi
     fi
     exit 0
+  fi
+fi
+# Fast path for warm reopen from Home: when this app's page and helper are
+# already warm and current, skip mount/sqlite/page_switch/netstat and bring it
+# straight to the front.
+if [ "$4" != resume ] && [ -z "$START" ] && [ "$NAME" != loom ] && [ -f "/tmp/klinux-reg-$APP_ID" ] && [ -f "/tmp/klinux-page-$NAME" ]; then
+  . "$KL/device/launcher/page.sh"
+  fast_cur=$(page_identity "$NAME")
+  if [ -n "$fast_cur" ] && [ "$fast_cur" = "$(cat "/tmp/klinux-page-$NAME" 2>/dev/null)" ] &&
+     { [ ! -e "$DEPLOYED" ] || [ "$(stat -c %Y "/tmp/klinux-page-$NAME")" -gt "$(stat -c %Y "$DEPLOYED")" ]; }; then
+    fast_ok=1
+    if [ -n "$PORT" ]; then
+      fast_pid=$(cat "$ROOT/tmp/relay-$PORT.pid" 2>/dev/null)
+      if [ -n "$fast_pid" ] && kill -0 "$fast_pid" 2>/dev/null &&
+         { [ ! -e "$DEPLOYED" ] || [ "$ROOT/tmp/relay-$PORT.pid" -nt "$DEPLOYED" ]; } &&
+         [ -f "$APP_DIR/key.js" ] && grep -q '^open' "$ROOT/tmp/relay-$PORT.want" 2>/dev/null; then
+        :
+      else
+        fast_ok=0
+      fi
+    fi
+    if [ "$fast_ok" = 1 ] && [ "$(lipc-get-prop com.lab126.appmgrd activeApp 2>/dev/null)" = net.klinux.home ]; then
+      say "fast warm reopen $NAME pid=${fast_cur%%:*}"
+      lipc-set-prop com.lab126.appmgrd start "app://$APP_ID"
+      n=0
+      while [ $n -lt 100 ]; do
+        [ "$(lipc-get-prop com.lab126.appmgrd activeApp 2>/dev/null)" = "$APP_ID" ] && { say "page in front"; exit 0; }
+        usleep 50000; n=$((n + 1))
+      done
+    fi
   fi
 fi
 # The keeper counts this launch as in use (the lock above) and stops it all once the app is closed.
 sh "$KL/device/mount.sh" >/dev/null 2>&1 || exit 1
 sh "$KL/device/power/keeper.sh" >/dev/null 2>&1 </dev/null &
 
-sqlite3 /var/local/appreg.db <<SQL
+REG_MARK="/tmp/klinux-reg-$APP_ID"
+if [ ! -f "$REG_MARK" ]; then
+  CMD="/usr/bin/mesquite -l $APP_ID -c file://$APP_DIR/"
+  have=$(sqlite3 /var/local/appreg.db "SELECT (SELECT count(*) > 0 FROM associations WHERE handlerId='$APP_ID' AND contentId='GL:$APP_ID') || '|' ||
+    (SELECT group_concat(name || '=' || value, '|') FROM (SELECT name, value FROM properties
+      WHERE handlerId='$APP_ID' AND name IN ('command', 'lipcId', 'supportedOrientation') ORDER BY name));" </dev/null 2>/dev/null)
+  if [ "$have" = "1|command=$CMD|lipcId=$APP_ID|supportedOrientation=U" ]; then
+    touch "$REG_MARK" 2>/dev/null
+  elif sqlite3 /var/local/appreg.db <<SQL
 INSERT OR IGNORE INTO interfaces (interface) VALUES ('application');
 INSERT OR IGNORE INTO handlerIds (handlerId) VALUES ('$APP_ID');
 INSERT OR IGNORE INTO associations (handlerId, interface, contentId, defaultAssoc)
     VALUES ('$APP_ID', 'application', 'GL:$APP_ID', 0);
 INSERT OR REPLACE INTO properties (handlerId, name, value) VALUES ('$APP_ID', 'lipcId', '$APP_ID');
 INSERT OR REPLACE INTO properties (handlerId, name, value)
-    VALUES ('$APP_ID', 'command', '/usr/bin/mesquite -l $APP_ID -c file://$APP_DIR/');
+    VALUES ('$APP_ID', 'command', '$CMD');
 INSERT OR REPLACE INTO properties (handlerId, name, value) VALUES ('$APP_ID', 'supportedOrientation', 'U');
 SQL
+  then
+    touch "$REG_MARK" 2>/dev/null
+  else
+    exit 1
+  fi
+fi
 say registered
 
 . "$KL/device/launcher/page.sh"
@@ -144,12 +192,21 @@ if [ -n "$PORT" ]; then
   else
     echo "open $$.$(cut -d' ' -f1 /proc/uptime)" >"$WANT.part" && mv -f "$WANT.part" "$WANT"
     [ "$NAME" = loom ] || rm -f "$APP_DIR/key.js"
+    DAEMON_PID=""
+    [ -f "$KL/device/power/relayd.sh" ] && DAEMON_PID=$(cat "$ROOT/tmp/klinux-relayd.pid" 2>/dev/null)
     if [ "$NAME" != loom ] && [ -n "$HELD" ] &&
-       { app_retain_helper "$NAME" || { [ -z "$START" ] && [ "$PIDF" -nt "$DEPLOYED" ]; }; } &&
-       kill -USR1 "$HELD" 2>/dev/null; then
-      KEPT=$HELD
-      app_retain_helper "$NAME" || touch "$PIDF"
-      say "helper kept ($KEPT)"
+       { app_retain_helper "$NAME" || { [ -z "$START" ] && [ "$PIDF" -nt "$DEPLOYED" ]; }; }; then
+      if [ -n "$DAEMON_PID" ] && [ "$HELD" = "$DAEMON_PID" ]; then
+        if sh "$KL/device/power/relayd.sh" call "/api/signal?port=$PORT" >/dev/null 2>&1; then
+          KEPT=$HELD
+          app_retain_helper "$NAME" || touch "$PIDF"
+          say "helper kept ($KEPT)"
+        fi
+      elif kill -USR1 "$HELD" 2>/dev/null; then
+        KEPT=$HELD
+        app_retain_helper "$NAME" || touch "$PIDF"
+        say "helper kept ($KEPT)"
+      fi
     fi
   fi
 fi
@@ -180,7 +237,7 @@ show() {
       say "start re-asked"
       lipc-set-prop com.lab126.appmgrd start "app://$APP_ID"
     fi
-    usleep 200000
+    usleep 50000
   done
   say "page not in front after 15 s"
   return 1
@@ -205,7 +262,11 @@ if [ -n "$PORT" ]; then
       identity=$(started "$HELD")
       [ "$(sh "$KL/device/power/helpers.sh" holder "$PORT")" = "$HELD" ] &&
         alive "$HELD $identity" || { page_fail "$NAME is restarting. Try again"; exit 1; }
-      kill "$HELD" 2>/dev/null || exit 1
+      if [ -n "$DAEMON_PID" ] && [ "$HELD" = "$DAEMON_PID" ]; then
+        sh "$KL/device/power/relayd.sh" call "/api/stop?port=$PORT" >/dev/null 2>&1 || exit 1
+      else
+        kill "$HELD" 2>/dev/null || exit 1
+      fi
       n=0
       while [ -n "$(sh "$KL/device/power/helpers.sh" holder "$PORT")" ]; do
         n=$((n + 1)); [ "$n" -lt 50 ] || { page_fail "$NAME is still closing. Try again"; exit 1; }
@@ -217,20 +278,31 @@ if [ -n "$PORT" ]; then
     fi
   fi
   if [ -z "$KEPT" ]; then
-    sh "$KL/device/power/helpers.sh" stop "$PORT" || { page_fail "$NAME is still working. Try again soon"; exit 1; }
+    if [ -n "$HELD" ] || alive "$(cat "$STARTING" 2>/dev/null)"; then
+      sh "$KL/device/power/helpers.sh" stop "$PORT" || { page_fail "$NAME is still working. Try again soon"; exit 1; }
+    else
+      rm -f "$PIDF" "$WANT" "$ROOT/tmp/relay-$PORT.safe" "$ROOT/tmp/relay-$PORT.guard"
+    fi
     say "port free"
     # stop took the .want file with the old helper: said again, or the keeper would
     # never shut this one when the app leaves the screen
     echo "open $$.$(cut -d' ' -f1 /proc/uptime)" >"$WANT.part" && mv -f "$WANT.part" "$WANT"
     if [ "$NAME" = loom ]; then
       setsid sh "$KL/device/enter.sh" /usr/local/bin/loom --touch >/tmp/loom-touch.log 2>&1 </dev/null &
+      child=$!
+      echo "$child $(started "$child")" >"$STARTING"
+      say "helper started"
+    elif [ -f "$KL/device/power/relayd.sh" ] && sh "$KL/device/power/relayd.sh" call "/api/start?app=$NAME&port=$PORT&start=$START&log=/tmp/klinux-$NAME.log"; then
+      say "helper started (daemon)"
     else
-    setsid sh "$KL/device/enter.sh" /bin/sh -c "cd /mnt/us/klinux/apps && RELAY_START=$START PYTHONPYCACHEPREFIX=$PYC exec python3 -m $NAME" \
-      >"/tmp/klinux-$NAME.log" 2>&1 </dev/null &
+      APPS_DIR=/mnt/us/klinux/apps
+      [ -d "$ROOT/mnt/base-us/klinux/apps" ] && APPS_DIR=/mnt/base-us/klinux/apps
+      setsid sh "$KL/device/enter.sh" /bin/sh -c "cd $APPS_DIR && RELAY_START=$START PYTHONPYCACHEPREFIX=$PYC exec python3 -m $NAME" \
+        >"/tmp/klinux-$NAME.log" 2>&1 </dev/null &
+      child=$!
+      echo "$child $(started "$child")" >"$STARTING"
+      say "helper started"
     fi
-    child=$!
-    echo "$child $(started "$child")" >"$STARTING"
-    say "helper started"
   fi
   sh "$KL/device/power/helpers.sh" trim "$PORT" >/dev/null 2>&1 </dev/null &      # at most two kept warm
 fi

@@ -28,6 +28,7 @@ INSERT OR REPLACE INTO properties (handlerId, name, value) VALUES ('$APP_ID', 's
 SQL
 rm -f "$BOOKS" "$SETTINGS"
 sh "$D/controls.sh"      # the control strip's helper, if it is not already listening
+[ -f "$D/../power/relayd.sh" ] && sh "$D/../power/relayd.sh" start >/dev/null 2>&1 </dev/null &
 lipc-set-prop com.lab126.appmgrd start "app://$APP_ID"
 sh "$D/chevron/chevron.sh" on >/dev/null 2>&1 </dev/null &
 [ -f /mnt/us/klinux/home-launcher ] && [ -f /mnt/us/klinux/home-lean ] && sh "$D/lean.sh" >/dev/null 2>&1 </dev/null &

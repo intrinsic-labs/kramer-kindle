@@ -45,7 +45,7 @@ def outputs(apps, root):
     for app in web:
         shell += '    %s) entry=%s; port=%s ;;\n' % (app['id'], shlex.quote(app['entry']), shlex.quote(str(app['port']) if app['port'] else ''))
     shell += '    *) return 1 ;;\n  esac\n}\n'
-    for field in ('retain_helper', 'activity_lease', 'kit_card'):
+    for field in ('retain_helper', 'activity_lease', 'kit_card', 'tailnet_on_open'):
         shell += 'app_' + field + '() {\n  case "$1" in\n'
         for app in web:
             if app.get(field):

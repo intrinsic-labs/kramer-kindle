@@ -41,7 +41,7 @@ def validate(apps, occupied_ports=(8382,)):
             require('port' in app, 'missing port (use null for a static page): ' + ident)
         else:
             require('port' not in app, 'only web apps have ports: ' + ident)
-        for field in ('retain_helper', 'activity_lease', 'kit_card'):
+        for field in ('retain_helper', 'activity_lease', 'kit_card', 'tailnet_on_open'):
             require(type(app.get(field, False)) is bool, 'invalid ' + field)
             require(not app.get(field) or app['kind'] == 'web', field + ' needs web app')
         for field, allowed in (('fonts', {'Cardo', 'DepartureMono', 'Emoji'}),

@@ -111,7 +111,7 @@ COPYFILE_DISABLE=1 tar -czf - -C "$STAGE" --exclude __pycache__ --exclude tests 
   bin/k 'T=/mnt/us/klinux/.deploy.tgz; cat >$T && gzip -t $T && gzip -dc $T | tar -xf - -C /mnt/us/klinux && rm -f $T /mnt/us/klinux/apps/*/static/build.js && sh /mnt/us/klinux/device/mount.sh >/dev/null && for f in '"$COMMANDS"'; do cp "$f" /var/tmp/alpine/usr/local/bin/ || exit 1; done &&
          mkdir -p /var/tmp/alpine/var/lib/klinux && touch /var/tmp/alpine/var/lib/klinux/deployed &&
          for f in '"$ENTRIES"'; do cp "$f" /mnt/us/documents/ || exit 1; done && echo deployed &&
-         { sh /mnt/us/klinux/device/enter.sh /usr/bin/env PYTHONPYCACHEPREFIX=/var/cache/klinux-pyc python3 -m compileall -q /mnt/us/klinux/apps >/dev/null 2>&1 && echo compiled || echo "not compiled: the first launch of each app compiles it"; }'
+         { sh /mnt/us/klinux/device/enter.sh /usr/bin/env PYTHONPYCACHEPREFIX=/var/cache/klinux-pyc python3 -m compileall -q /mnt/us/klinux/apps $( [ -d /var/tmp/alpine/mnt/base-us/klinux/apps ] && echo /mnt/base-us/klinux/apps ) >/dev/null 2>&1 && echo compiled || echo "not compiled: the first launch of each app compiles it"; }'
 # A binary is installed only once all of it is there: a dropped connection ends
 # the remote cat as if the file were complete, and a short binary must not
 # replace a good one.
@@ -129,5 +129,5 @@ bin/put-puzzle-help
 # The launcher in front is asked to the front again, which makes it check its
 # files and reload if they changed (apps/home/static/fresh.js); a launcher
 # behind an app does the same when the app closes and it comes back.
-bin/k 'K=/mnt/us/klinux; [ -f $K/home-launcher ] && [ "$(lipc-get-prop com.lab126.appmgrd activeApp 2>/dev/null)" = net.klinux.home ] &&
+bin/k 'K=/mnt/us/klinux; sh $K/device/power/relayd.sh start >/dev/null 2>&1 </dev/null; [ -f $K/home-launcher ] && [ "$(lipc-get-prop com.lab126.appmgrd activeApp 2>/dev/null)" = net.klinux.home ] &&
        sh $K/device/home/show.sh >/dev/null 2>&1 </dev/null && echo "launcher asked to the front: it reloads if its files changed"; true' </dev/null

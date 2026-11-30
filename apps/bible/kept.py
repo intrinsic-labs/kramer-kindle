@@ -39,6 +39,15 @@ class Kept:
         self.one = threading.Lock()
         self.chapter: Optional[str] = None      # the chapter kept-text.js was last written for
 
+    def warm(self) -> None:
+        """Refresh kept files on startup only if no page turn has already written them."""
+        with self.one:
+            if self.chapter is not None:
+                return
+            at = self.state()["at"]
+            _put(os.path.join(self.folder, PLACE_FILE), _script("BIBLE_AT", json.dumps({"at": at})))
+            self._text(at)
+
     def moved(self, at: str) -> None:
         """A page turn: the place always, the text only when the chapter changed."""
         with self.one:

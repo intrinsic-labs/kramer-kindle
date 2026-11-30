@@ -2,7 +2,9 @@
 var KitCard = (function () {
   var API = 'http://127.0.0.1:8382', STEP = 2, FINE = 8, WAIT = 5000, state = null, waiting = false, asked = 0, changed = null, open = false, LATE = 2500, late = null;
 
-  var options = {}, started = false, focus = null, keyDown = false;
+  var options = {}, started = false, focus = null, f9Down = false;
+  var hosted = false;
+  try { hosted = !!(window.parent && window.parent !== window && window.parent.ShellHost && window.parent.KitCard); } catch (e) { hosted = false; }
 
   function ask(path) {
     var x = new XMLHttpRequest(), over = false, watch = null;
@@ -91,6 +93,9 @@ var KitCard = (function () {
     draw();
     if (options.home) { refresh(); }
   }
+  function toggle() {
+    show(!open);
+  }
   function stop(e) { e.preventDefault(); e.stopPropagation(); }
   function key(e) {
     /* keypress carries characters in old WebKit: lowercase x is also 120. */
@@ -98,11 +103,16 @@ var KitCard = (function () {
     var n = e.keyCode || e.which;
     if (n !== 120 && !open) { return; }      /* F9 belongs only to the kit. */
     stop(e);
-    if (n === 120 && e.type === 'keyup') { keyDown = false; }
+    if (e.type === 'keyup' && n === 120) { f9Down = false; }
     if (e.type !== 'keydown') { return; }
-    if (n === 120 && !keyDown) {
-      keyDown = true;
-      show(!open);
+    if (n === 120) {
+      if (f9Down) { return; }
+      f9Down = true;
+      if (hosted) {
+        try { window.parent.KitCard.toggle(); } catch (err) { /* ignore */ }
+        return;
+      }
+      toggle();
     }
     else if (n === 27) { show(false); }
   }
@@ -121,7 +131,7 @@ var KitCard = (function () {
   if (window.addEventListener) {
     var events = ['keydown', 'keypress', 'keyup'], i;
     for (i = 0; i < events.length; i++) { window.addEventListener(events[i], key, true); }
-    window.addEventListener('blur', function () { keyDown = false; }, false);
+    window.addEventListener('blur', function () { f9Down = false; }, false);
     events = ['mousedown', 'mouseup', 'mousemove', 'click', 'dblclick', 'mousewheel'];
     for (i = 0; i < events.length; i++) { window.addEventListener(events[i], mouse, true); }
   }
@@ -132,7 +142,7 @@ var KitCard = (function () {
     if (key === 'bt' && asked !== n && waiting) { late = { key: 'bt', to: to }; }
   }
   function refresh() { ask('/state'); }
-  return { start: start, refresh: refresh, ask: ask, draw: draw, state: function () { return state; }, light: light, set: set, backdrop: backdrop, show: show, isOpen: function () { return open; } };
+  return { start: start, refresh: refresh, ask: ask, draw: draw, state: function () { return state; }, light: light, set: set, backdrop: backdrop, show: show, toggle: toggle, isOpen: function () { return open; } };
 })();
 
 /* Home declares manual startup on body and supplies its launcher hooks later. */

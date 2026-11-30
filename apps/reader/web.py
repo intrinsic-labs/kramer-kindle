@@ -6,8 +6,6 @@ import json
 import re
 import socket
 import time
-import urllib.error
-import urllib.request
 import zlib
 from typing import NamedTuple
 
@@ -26,14 +24,27 @@ class Fetched(NamedTuple):
     cut: bool         # the page was longer than the cap
 
 
-class _Redirects(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not re.match(r"https?://", newurl, re.I):
-            raise ReadError("This link sends the reader somewhere it can't open (%s)." % newurl[:60])
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+class _LazyOpener:
+    """Defer importing urllib.request/ssl/email until the first actual web fetch."""
+
+    def __init__(self):
+        self._real = None
+
+    def open(self, req, timeout=15):
+        if self._real is None:
+            import urllib.request
+
+            class _Redirects(urllib.request.HTTPRedirectHandler):
+                def redirect_request(self, req, fp, code, msg, headers, newurl):
+                    if not re.match(r"https?://", newurl, re.I):
+                        raise ReadError("This link sends the reader somewhere it can't open (%s)." % newurl[:60])
+                    return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+            self._real = urllib.request.build_opener(_Redirects)
+        return self._real.open(req, timeout=timeout)
 
 
-_OPENER = urllib.request.build_opener(_Redirects)
+_OPENER = _LazyOpener()
 
 
 def _unzip(raw: bytes, cap: int) -> bytes:
@@ -44,6 +55,8 @@ def _unzip(raw: bytes, cap: int) -> bytes:
 
 
 def fetch(url: str, cap: int = PAGE_CAP, accept: str = HTML, timeout: int = 15, deadline: int = 40) -> Fetched:
+    import urllib.error
+    import urllib.request
     if not re.match(r"https?://[^\s/]+", url or "", re.I):
         raise ReadError("That is not a web address I can open: %s" % (url or "(none)")[:80])
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept,

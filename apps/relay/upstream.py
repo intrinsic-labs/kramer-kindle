@@ -12,9 +12,12 @@ import json
 import select
 import socket
 import threading
+import time
 from typing import Optional
 
 PROXY = ("localhost", 1055)
+IDLE_MAX = 55       # drop idle keep-alive sockets before server/NAT expiry
+SLEEP_DRIFT = 5     # wall-vs-monotonic jump indicates Kindle suspend-to-RAM
 
 
 def _http():
@@ -41,10 +44,25 @@ def _closed(conn) -> bool:
 
 
 class Upstream:
-    def __init__(self, host: str, timeout: int = 60, proxy=PROXY, port: int = 443, tls: bool = True):
+    def __init__(self, host: str, timeout: int = 60, proxy=PROXY, port: int = 443, tls: bool = True, idle_max: float = IDLE_MAX):
         self.host, self.timeout, self.proxy, self.port, self.tls = host, timeout, proxy, port, tls
+        self.idle_max = idle_max
         self._conn = None       # an http.client connection, kept open between requests
+        self._used_mono = None
+        self._used_wall = None
         self._lock = threading.Lock()
+
+    def _stale_conn(self) -> bool:
+        """True if the kept connection was closed, sat idle too long, or spanned a device sleep."""
+        if self._conn is None:
+            return False
+        if _closed(self._conn):
+            return True
+        if self._used_mono is None or self._used_wall is None:
+            return False
+        mono_dt = time.monotonic() - self._used_mono
+        wall_dt = time.time() - self._used_wall
+        return mono_dt > self.idle_max or abs(wall_dt - mono_dt) > SLEEP_DRIFT
 
     def _connect(self):
         client = _http()
@@ -58,18 +76,24 @@ class Upstream:
 
     def _once(self, method: str, path: str, data: Optional[bytes], headers: dict):
         """An error raised once the request has gone out carries `sent`: the Mac may have acted on it."""
-        if self._conn is not None and _closed(self._conn):
-            self._conn.close()      # found before sending, so a write never goes out on a dead connection
-            self._conn = None
         if self._conn is None:
             self._conn = self._connect()
-        self._conn.request(method, path, data, dict(headers, **{"Accept-Encoding": "gzip"}))
+        try:
+            self._conn.request(method, path, data, dict(headers, **{"Accept-Encoding": "gzip"}))
+        except (OSError, _http().HTTPException) as err:
+            if self._conn_fresh:
+                err.sent = True
+            raise
+        finally:
+            self._conn_fresh = False
         try:
             reply = self._conn.getresponse()
             raw = reply.read()
         except (OSError, _http().HTTPException) as err:
             err.sent = True
             raise
+        self._used_mono = time.monotonic()
+        self._used_wall = time.time()
         if reply.getheader("Content-Encoding") == "gzip":   # a fifth of the bytes over a link that stalls on big answers
             import gzip
             raw = gzip.decompress(raw)
@@ -87,7 +111,12 @@ class Upstream:
             headers["Content-Type"] = "application/json"
         with self._lock:
             for attempt in (1, 2):
+                if self._conn is not None and self._stale_conn():
+                    self._conn.close()
+                    self._conn = None
+                    self._used_mono = self._used_wall = None
                 kept = self._conn is not None
+                self._conn_fresh = not kept
                 try:
                     return self._once(method, path, data, headers)
                 except (OSError, _http().HTTPException) as err:

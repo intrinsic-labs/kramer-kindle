@@ -20,7 +20,8 @@ class Launch(unittest.TestCase):
         self.bin.mkdir()
         for folder in ['tmp', 'image/tmp', 'image/var/lib/klinux', 'state', 'proc']:
             (self.root / folder).mkdir(parents=True)
-        self.env = dict(os.environ, PATH=str(self.bin) + ':' + os.environ['PATH'], FIX=str(self.root))
+        self.env = dict(os.environ, PATH=str(self.bin) + ':' + os.environ['PATH'], FIX=str(self.root),
+                        KLINUX_PROC_ROOT=str(self.root / 'proc'))
         for name in ['launcher/webapp.sh', 'launcher/page.sh', 'power/helpers.sh',
                      'lock.sh', 'env.sh', 'games/run.sh', 'session.sh', 'launcher/Loom.sh', 'launcher/Terminal.sh', 'home/control.sh', 'home/apps.generated.sh']:
             text = (REPO / 'device' / name).read_text()

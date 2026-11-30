@@ -1,8 +1,11 @@
 /* Reader lists and frame; the shared language owns all chrome. */
 #busy { top:96px; right:40px; }
 #box { top:96px; bottom:100px; border:0; -webkit-user-select:none; }
-#pages { position:absolute; left:0; right:0; bottom:36px; text-align:center; }
-#pageLabel { display:inline-block; min-width:180px; }
+#pages { position:absolute; left:0; right:0; bottom:24px; text-align:center; line-height:64px; }
+#pageLabel { display:inline-block; min-width:140px; vertical-align:middle; }
+.pg-btn { display:inline-block; width:120px; height:64px; line-height:60px; font-size:46px; vertical-align:middle; text-align:center; color:#000; }
+.pg-btn.off { visibility:hidden; }
+body.k-immersive .pg-btn { display:none; }
 
 .on { background: #000; color: #fff; }
 .row { border-bottom: 0; padding: 28px 40px; min-height: 94px; }

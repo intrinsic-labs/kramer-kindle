@@ -116,6 +116,8 @@ def serve(session, port: int = PORT) -> None:
     print("touch loom on http://127.0.0.1:%d" % port, flush=True)
     service.begin()                # the model loads once the page can already be answered
     try:
-        server.serve_forever()
+        server.timeout = None
+        while True:
+            server.handle_request()
     except KeyboardInterrupt:
         leave()

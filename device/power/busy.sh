@@ -33,7 +33,12 @@ while kill -0 "$(cat /tmp/klinux-keeper.pid 2>/dev/null)" 2>/dev/null; do
   elif [ "$held" = 1 ]; then
     awake give; held=0
   fi
-  if [ "$held" = 1 ]; then sleep 5 & else sleep 15 & fi
+  if [ "$held" = 1 ]; then
+    sleep 5 &
+  else
+    pgrep -f "loom --touch" >/dev/null || pgrep -f "mesquite -l net[.]klinux[.]loom" >/dev/null || break
+    sleep 15 &
+  fi
   wait $!
 done
 awake give

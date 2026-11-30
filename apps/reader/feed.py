@@ -2,16 +2,21 @@
 article. One object, so tests and the app can swap the sources."""
 from __future__ import annotations
 
-from . import articles, hnviews
+from . import hnviews
 from .errors import ReadError
 from .extract.meta import host
 from .hn import HackerNews
 from .ids import article_id
 
 
+def _default_read(url: str) -> dict:
+    from . import articles
+    return articles.read(url)
+
+
 class Feed:
-    def __init__(self, hn: HackerNews = None, read=articles.read):
-        self.hn, self.read = hn or HackerNews(), read
+    def __init__(self, hn: HackerNews = None, read=None):
+        self.hn, self.read = hn or HackerNews(), read or _default_read
 
     def news(self) -> dict:
         return hnviews.news(self.hn.front_page())

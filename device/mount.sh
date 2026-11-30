@@ -24,6 +24,10 @@ for d in dev dev/pts proc sys; do
 done
 mkdir -p "$ROOT/mnt/us"
 is_mounted "$ROOT/mnt/us" || mount -o bind /mnt/us "$ROOT/mnt/us"
+if [ -d /mnt/base-us ]; then
+  mkdir -p "$ROOT/mnt/base-us"
+  is_mounted "$ROOT/mnt/base-us" || mount -o bind /mnt/base-us "$ROOT/mnt/base-us"
+fi
 # The Kindle's X server socket, so chroot programs can draw on the e-ink screen.
 mkdir -p "$ROOT/tmp/.X11-unix"
 is_mounted "$ROOT/tmp/.X11-unix" || mount -o bind /tmp/.X11-unix "$ROOT/tmp/.X11-unix"

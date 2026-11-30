@@ -19,14 +19,152 @@ import hashlib
 import json
 import os
 import signal
+import socket
 import sys
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable, Dict
 from urllib.parse import parse_qs, urlsplit
 
 from .upstream import UpstreamError
+
+_PHRASES = {200: "OK", 400: "Bad Request", 403: "Forbidden", 404: "Not Found", 500: "Internal Server Error", 502: "Bad Gateway"}
+
+
+class _Headers(dict):
+    """Case-insensitive header mapping (matches http.server's headers.get)."""
+
+    def get(self, key, default=None):
+        return super().get(key.lower(), default)
+
+
+class _SocketServer:
+    """Minimal threaded loopback HTTP server without importing http.server/email/ssl."""
+
+    def __init__(self, addr, handler_cls):
+        self.handler_cls = handler_cls
+        self._stopped = False
+        self._done = threading.Event()
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            sock.bind(addr)
+            sock.listen(16)
+        except OSError:
+            sock.close()
+            raise
+        self._sock = sock
+        self._addr = sock.getsockname()
+
+    def close(self) -> None:
+        self._stopped = True
+        try:
+            self._sock.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        # Wake a thread blocked in accept() on Linux so the fd is released promptly.
+        try:
+            waker = socket.create_connection(self._addr, timeout=0.5)
+            waker.close()
+        except OSError:
+            pass
+        try:
+            self._sock.close()
+        except OSError:
+            pass
+        self._done.wait(2.0)
+
+    def _serve_conn(self, conn) -> None:
+        conn.settimeout(30)
+        rfile = conn.makefile("rb")
+        wfile = conn.makefile("wb")
+        try:
+            while True:
+                line = rfile.readline(65537)
+                if not line:
+                    break
+                parts = line.decode("iso-8859-1").strip().split()
+                if len(parts) < 2:
+                    break
+                method, target = parts[0], parts[1]
+                version = parts[2] if len(parts) > 2 else "HTTP/1.0"
+                headers = _Headers()
+                cl_count = 0
+                bad_framing = 0
+                while True:
+                    hline = rfile.readline(65537)
+                    if not hline or hline in (b"\r\n", b"\n"):
+                        break
+                    name, sep, val = hline.decode("iso-8859-1").partition(":")
+                    if sep:
+                        k, v = name.strip().lower(), val.strip()
+                        if k == "transfer-encoding":
+                            bad_framing = 501
+                        elif k == "content-length":
+                            cl_count += 1
+                            if cl_count > 1:
+                                bad_framing = 400
+                        headers[k] = v
+                h = self.handler_cls.__new__(self.handler_cls)
+                h.path, h.headers, h.rfile, h.wfile = target, headers, rfile, wfile
+                h.close_connection = (version != "HTTP/1.1") or (headers.get("connection", "").lower() == "close")
+                h._status, h._out_headers = 200, []
+                if bad_framing:
+                    h.close_connection = True
+                    h._send(bad_framing, {"error": "invalid framing"})
+                else:
+                    cl_raw = headers.get("content-length")
+                    cl = 0
+                    if cl_raw is not None:
+                        try:
+                            cl = int(cl_raw)
+                            if cl < 0 or cl > 8 * 1024 * 1024:
+                                raise ValueError
+                        except ValueError:
+                            h.close_connection = True
+                            h._send(400, {"error": "bad Content-Length"})
+                            wfile.flush()
+                            break
+                    if method == "GET":
+                        if cl > 0:
+                            rfile.read(cl)
+                        h.do_GET()
+                    elif method == "POST":
+                        h.do_POST()
+                    else:
+                        if cl > 0:
+                            rfile.read(cl)
+                        h._send(404, {"error": "method not allowed"})
+                wfile.flush()
+                if h.close_connection:
+                    break
+        except (OSError, ValueError):
+            pass
+        finally:
+            for f in (wfile, rfile, conn):
+                try:
+                    f.close()
+                except OSError:
+                    pass
+
+    def serve_forever(self) -> None:
+        try:
+            while not self._stopped:
+                try:
+                    conn, _ = self._sock.accept()
+                except OSError:
+                    if self._stopped:
+                        return
+                    raise
+                if self._stopped:
+                    try:
+                        conn.close()
+                    except OSError:
+                        pass
+                    return
+                threading.Thread(target=self._serve_conn, args=(conn,), daemon=True).start()
+        finally:
+            self._done.set()
 
 class Blob:
     """A route's answer that is not JSON: a picture's bytes and their type."""
@@ -74,6 +212,7 @@ class App:
         self._reopened: list = []
         self._closed: list = []
         self._closing: list = []
+        self._disposed: list = []
         self.shut, self._launch = False, None      # the app is off the screen; the open last acted on
         self._writes, self._quiet = 0, threading.Condition()     # writes being handled now
         self.write_marker = ""
@@ -98,9 +237,15 @@ class App:
         """Takes this build's stamp (build_of) and writes it where the page reads it first (build.js),
         so the page's stored copies are checked against it before the helper has answered anything.
         It stays when the app closes (key.js goes); bin/deploy removes it, so a page opened after a
-        deploy, before its new helper has started, has no stamp and draws nothing it kept."""
-        self.build = build_of(os.path.dirname(os.path.abspath(self.static_dir)))
+        deploy, before its new helper has started, has no stamp and draws nothing it kept.
+        Reuses an existing build.js when it is strictly newer than every source file (stat only)."""
+        app_dir = os.path.dirname(os.path.abspath(self.static_dir))
         path = os.path.join(self.static_dir, "build.js")
+        cached = self._cached_build(app_dir, path)
+        if cached:
+            self.build = cached
+            return self.build
+        self.build = build_of(app_dir)
         try:
             with open(path + ".part", "w", encoding="utf-8") as f:
                 f.write("var RELAY_BUILD = %s;\n" % json.dumps(self.build))
@@ -108,6 +253,28 @@ class App:
         except OSError:      # a page that cannot read it draws nothing kept: slower, never wrong
             pass
         return self.build
+
+    @staticmethod
+    def _cached_build(app_dir: str, path: str) -> str:
+        try:
+            btime = os.path.getmtime(path)
+            with open(path, encoding="utf-8") as f:
+                text = f.read().strip()
+            prefix = 'var RELAY_BUILD = "'
+            if not (text.startswith(prefix) and text.endswith('";')):
+                return ""
+            stamp = text[len(prefix):-2]
+            if len(stamp) != 12:
+                return ""
+            for root, dirs, files in os.walk(app_dir):
+                dirs[:] = [d for d in dirs if d not in ("tests", "__pycache__")]
+                for name in files:
+                    if name.endswith((".py", ".js", ".css", ".html")) and name not in ("key.js", "build.js"):
+                        if os.path.getmtime(os.path.join(root, name)) >= btime:
+                            return ""
+            return stamp
+        except OSError:
+            return ""
 
     def reopened(self, fn: Callable[[], None]):
         """fn() runs each time the app is opened again on this helper, before the page gets a key."""
@@ -123,6 +290,18 @@ class App:
         """fn() runs each time the app leaves the screen, after every request has started being refused."""
         self._closed.append(fn)
         return fn
+
+    def on_dispose(self, fn: Callable[[], None]):
+        """fn() runs only when a daemon-hosted app is permanently unloaded (stops background workers)."""
+        self._disposed.append(fn)
+        return fn
+
+    def dispose(self) -> None:
+        for hook in self._disposed:
+            try:
+                hook()
+            except Exception:
+                pass
 
     def _settle(self, settle: float) -> bool:
         with self._quiet:
@@ -200,7 +379,7 @@ class App:
         # The port first: a second copy started by mistake stops here, before it can
         # overwrite the key the page holds or the pid the first is found by.
         self.write_marker = "/tmp/relay-%d.writing" % port
-        server = ThreadingHTTPServer(("127.0.0.1", port), _handler(self))
+        server = _SocketServer(("127.0.0.1", port), _handler(self))
         want = "/tmp/relay-%d.want" % port
         self._launch = _read(want).partition(" ")[2] or None     # the launch that started this copy
         wake_r, wake_w = os.pipe()
@@ -233,7 +412,20 @@ def _poke(fd: int) -> None:
 
 
 def _handler(app: App):
-    class Handler(BaseHTTPRequestHandler):
+    class Handler:
+        def send_response(self, code: int) -> None:
+            self._status = code
+            self._out_headers = []
+
+        def send_header(self, name: str, value: str) -> None:
+            self._out_headers.append("%s: %s\r\n" % (name, value))
+
+        def end_headers(self) -> None:
+            phrase = _PHRASES.get(self._status, "")
+            head = "HTTP/1.1 %d %s\r\n%s\r\n" % (self._status, phrase, "".join(self._out_headers))
+            self.wfile.write(head.encode("iso-8859-1"))
+            self.wfile.flush()
+
         def _send(self, code: int, data) -> None:
             blob = isinstance(data, Blob)
             body = data.body if blob else json.dumps(data).encode()

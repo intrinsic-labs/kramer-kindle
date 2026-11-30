@@ -20,11 +20,10 @@ class KeepShelf(Shelf):
                 return entry, False
         return super().get(key, now, later, fresh, ahead)
 
-    def _store(self, key, entry, tick):
-        kept = super()._store(key, entry, tick)
-        with self._changed:
-            extra = len(self._held) - HELD_MOST
-            for old in (sorted(self._held, key=lambda k: self._held[k]["at"])[:extra] if extra > 0 else []):
-                if old != key and old not in self._busy:
-                    del self._held[old]
+    def _keep_mem(self, key, entry, tick):
+        kept = super()._keep_mem(key, entry, tick)
+        extra = len(self._held) - HELD_MOST
+        for old in (sorted(self._held, key=lambda k: self._held[k]["at"])[:extra] if extra > 0 else []):
+            if old != key and old not in self._busy:
+                del self._held[old]
         return kept

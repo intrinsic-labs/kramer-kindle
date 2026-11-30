@@ -34,6 +34,7 @@ cat > "$DEMO_ROOT/extra/apps/verify_demo/manifest.json" <<'JSON'
   "entry": "VerifyDemo.sh",
   "kind": "web",
   "port": null,
+  "tailnet_on_open": false,
   "shelf": {"name": "Demo", "order": 90, "folder": false},
   "order": 0
 }
@@ -107,6 +108,11 @@ log, release the awake hold and device lock as described in
 until any device cleanup is complete.
 
 ## Manifest capabilities
+
+- `tailnet_on_open: true`: start Tailscale behind a helper-backed app when opened
+  in Home’s shell, and keep the tailnet available in smart mode while this app is
+  in front (including a hosted app). Defaults to false; Reader and Loom opt in.
+  Extra apps declare this in their own manifest; the platform has no app-name list.
 
 - `retain_helper: true`: do not stop this helper on hidden-page cleanup, warm-helper
   trimming or deploy. On next open, close the old page, fence writes and wait for a new

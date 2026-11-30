@@ -30,14 +30,31 @@ page_end() {
 page_switch() {
   rm -f /tmp/klinux-launch-error
   # Include helpers: retained helper can still own a write even if its page has disappeared.
+  # Snapshot listening loopback ports once instead of spawning netstat per .name file.
+  listening=" $(netstat -ltnp 2>/dev/null | awk '$4 ~ /^127\.0\.0\.1:/ { sub(/^127\.0\.0\.1:/, "", $4); printf "%s ", $4 }')"
   candidates=$( { sh "$KL/device/power/helpers.sh" pages
     for f in "$ROOT"/tmp/relay-*.name; do
       [ -f "$f" ] || continue
       port=${f##*/relay-}; port=${port%.name}
-      [ -n "$(sh "$KL/device/power/helpers.sh" holder "$port")" ] && cat "$f"
+      [ "${listening#*" $port "}" != "$listening" ] && cat "$f"
     done; } | sort -u)
-  for other in $candidates; do
+  warm_keep=0
+  if [ "$NAME" != external ] && [ "$NAME" != loom ] && [ -f "$KL/device/power/warm-limit.sh" ]; then
+    wl=$(sh "$KL/device/power/warm-limit.sh" 2>/dev/null)
+    [ "${wl:-1}" -gt 1 ] 2>/dev/null && warm_keep=$((wl - 1))
+  fi
+  kept_warm=0
+  # Order candidates newest-first by /tmp/klinux-page-<name> mtime so the most recent app stays warm.
+  ordered=$(for other in $candidates; do
+    ts=$(stat -c %Y "/tmp/klinux-page-$other" 2>/dev/null || echo 0)
+    echo "$ts $other"
+  done | sort -rn | awk '{print $2}')
+  for other in $ordered; do
     [ "$other" = home ] || [ "$other" = "$NAME" ] && continue
+    if [ "$warm_keep" -gt 0 ] && [ "$kept_warm" -lt "$warm_keep" ] && [ "$other" != loom ] && [ -n "$(page_pid "$other")" ]; then
+      kept_warm=$((kept_warm + 1))
+      continue
+    fi
     # A retained, already-shut helper needs no page closure or signal.
     if app_retain_helper "$other" && [ -z "$(page_pid "$other")" ]; then
       opened=0
@@ -60,7 +77,11 @@ page_prepare() {
     PAGE_REUSED=1
     say "page reused $NAME pid=${current%%:*}"
   else
-    page_end "$NAME" || { page_fail "$NAME is still closing. Try again"; return 1; }
+    if [ -n "$current" ] || [ -n "$(page_pid "$NAME")" ]; then
+      page_end "$NAME" || { page_fail "$NAME is still closing. Try again"; return 1; }
+    else
+      rm -f "/tmp/klinux-page-$NAME"
+    fi
     rm -rf "/var/local/mesquite/$APP_ID" 2>/dev/null
     say "page cold $NAME"
   fi

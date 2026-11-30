@@ -5,8 +5,7 @@ var Reader = (function () {
   var $ = Kit.$, view = $('view'), cur = null, near = {}, timer = null, chrome = null;
 
   function label() {
-    KitBar.set(chrome || { title:cur ? Books.title(cur.b, cur.c) : 'Bible', onTitle:Jump.open, onMenu:Menu.toggle,
-      action:{ icon:'text-size', onTap:function () { if (!Menu.justShut()) { Look.bigger(); } } } });
+    KitBar.set(chrome || { title:cur ? Books.title(cur.b, cur.c) : 'Bible', onTitle:Jump.open, onMenu:Menu.toggle });
     $('pageLabel').textContent = cur ? (cur.n + 1) + ' / ' + cur.pages : '';
   }
 

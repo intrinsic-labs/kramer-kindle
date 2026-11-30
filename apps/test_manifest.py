@@ -96,3 +96,49 @@ class ManifestContract(unittest.TestCase):
         work[0]['shelf']['folder'] = True
         with self.assertRaisesRegex(ValueError, 'inconsistent shelf'):
             validate(apps)
+
+    def test_tailnet_capability_is_validated_and_defaults_off(self):
+        app = dict(next(a for a in self.apps if a['id'] == 'reader'))
+        for value in ('true', 1, None):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'tailnet_on_open'):
+                validate([dict(app, tailnet_on_open=value)])
+        with self.assertRaisesRegex(ValueError, 'needs web app'):
+            validate([dict(id='demo', name='Demo', entry='Demo.sh', kind='script', tailnet_on_open=True)])
+        for enabled in (True, False):
+            extension = dict(id='hosted_demo', name='Hosted demo', entry='HostedDemo.sh',
+                             kind='web', port=None)
+            if enabled:
+                extension['tailnet_on_open'] = True
+            shell = outputs(self.apps + [extension], ROOT)['device/home/apps.generated.sh']
+            for ident, expected in [('hosted_demo', enabled), ('reader', True), ('loom', True),
+                                    ('notes', False), ('unknown', False)]:
+                result = subprocess.run(['sh', '-c', shell + '\napp_tailnet_on_open "$1"', 'test', ident])
+                self.assertEqual(result.returncode, 0 if expected else 1, ident)
+
+    def test_smart_tailnet_uses_installed_app_capabilities(self):
+        extension = dict(id='hosted_demo', name='Hosted demo', entry='HostedDemo.sh',
+                         kind='web', port=None, tailnet_on_open=True)
+        registry = outputs(self.apps + [extension], ROOT)['device/home/apps.generated.sh']
+        source = (ROOT / 'device/net/always.sh').read_text()
+        policy = 'net_needed() {' + source.split('\nnet_needed() {', 1)[1].split('\n}\n', 1)[0] + '\n}'
+        policy = policy.replace('lipc-get-prop', 'fake_lipc')
+        stubs = '''
+netstat() { printf '%s' "$ssh"; }
+fake_lipc() { printf '%s' "$active"; }
+cat() { printf '%s' "$hosted"; }
+active=$1; hosted=$2; ssh=$3
+'''
+        for active, hosted, ssh, expected in [
+                ('net.klinux.reader', '', '', True), ('net.klinux.loom', '', '', True),
+                ('net.klinux.hosted_demo', '', '', True), ('net.klinux.notes', '', '', False),
+                ('net.klinux.unknown', '', '', False),
+                ('net.klinux.home', 'hosted_demo', '', True),
+                ('net.klinux.home', 'notes', '', False),
+                ('net.klinux.home', '', '', False),
+                ('tech.hackerdude.shell_integration.launcher', 'hosted_demo', '', True),
+                ('other', '', 'tcp 0 0 local:2222 remote ESTABLISHED', True),
+                ('other', 'hosted_demo', '', False)]:
+            with self.subTest(active=active, hosted=hosted, ssh=bool(ssh)):
+                result = subprocess.run(['sh', '-c', registry + stubs + policy + '\nnet_needed',
+                                         'test', active, hosted, ssh])
+                self.assertEqual(result.returncode, 0 if expected else 1)
