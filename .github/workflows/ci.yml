@@ -17,9 +17,8 @@ jobs:
   checks:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     # CI_RUNNER_LINUX (a repository variable) routes the job to the Mac's local runners;
-    # unset, it runs on GitHub's hosted runners. Pinned to 24.04: setup-python has no 3.9 build for
-    # ubuntu-latest (26.04).
-    runs-on: ${{ vars.CI_RUNNER_LINUX || 'ubuntu-24.04' }}
+    # unset, it runs on GitHub's hosted Ubuntu runner.
+    runs-on: ${{ vars.CI_RUNNER_LINUX || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -30,7 +29,18 @@ jobs:
           node-version: '22'
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.9'
+          python-version: '3.11'
+      - name: Install browser test prerequisites
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/kindle-browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kindle-browser-node" --no-save --package-lock=false playwright@1.61.1
+          export NODE_PATH="$RUNNER_TEMP/kindle-browser-node/node_modules"
+          "$RUNNER_TEMP/kindle-browser-node/node_modules/.bin/playwright" install --with-deps chromium-headless-shell
+          chrome=$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f \( -name chrome-headless-shell -o -name headless_shell \) -print -quit)
+          test -n "$chrome" && test -x "$chrome"
+          echo "NODE_PATH=$NODE_PATH" >> "$GITHUB_ENV"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
       - name: Node tests
         if: ${{ !cancelled() }}
         run: |
