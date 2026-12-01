@@ -106,9 +106,9 @@ the Mac alone. `dist/` is ignored by git.
 
 ## Last-app verification
 
-Run every node-only test (excluding the two browser suites) and all helper/docs tests:
+Run every Node suite (including browser suites) and all helper/docs tests.
 
-CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs this set on every pull request, on Linux with Python 3.9 and Node 22.
+CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs this set on every pull request, on Linux with the Python and Node versions declared in the workflow.
 
 ## Shared asset copies and export checks
 
@@ -125,3 +125,11 @@ Run `python3 -B tools/scan-public` for the public boundary, and
 bundle. See [extra-apps.md](extra-apps.md) for optional app roots and local config.
 Run browser tests sequentially, one file at a time, with `CHROME` naming your
 headless Chromium executable. Never run concurrent browser suites.
+
+CI installs pinned Playwright and its Chromium headless shell using the official CLI,
+then sets `CHROME` for the sequential Node loop. Locally, the browser helper also
+finds a global Playwright install and the standard macOS or Linux browser cache
+(`PLAYWRIGHT_BROWSERS_PATH` overrides the cache). Missing prerequisites fail when
+`CI` is set; otherwise the suite prints a skip, which is not browser evidence.
+Synthetic page routes serve the shared Controls assets from the kit sources, so
+browser suites do not depend on ignored deploy copies.
