@@ -434,7 +434,7 @@ Not a feature of its own; every web-app entry above relies on it.
 - `apps/relay/shelf.py`, `apps/relay/screen.py`: last copy of each screen, drawn at once and refreshed behind; a copy kept by another build (`App.mark_build`, `relay/httpd.py`: a hash of the app's code, also written to `static/build.js` for the page; `bin/deploy` removes it) is never answered.
 - `apps/relay/upstream.py`: kept-open HTTPS to a tailnet site through `localhost:1055`.
 - `apps/relay/turn.py`, `apps/relay/keyboard.py`: turning the window, and telling the page a Bluetooth keyboard is connected.
-- `apps/kit/tests/`, `apps/test_page_lifecycle.py`, `apps/test_helper_lifecycle.py`: lifecycle, helper recovery, current-route freshness and serialized launch checks.
+- `apps/kit/tests/`, `apps/test_page_lifecycle.py`, `apps/test_helper_lifecycle.py`: shared menu keyboard/resize regression coverage, lifecycle, helper recovery, current-route freshness and serialized launch checks.
 - `device/launcher/webapp.sh`, `device/launcher/page.sh`, `device/power/helpers.sh`, `device/power/keeper.sh`, `device/lock.sh`: launch, keep warm, shut and stop ([device.md](device.md#power-and-the-keeper)).
 
 ## Mac-side tools

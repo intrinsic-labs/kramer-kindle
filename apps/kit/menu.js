@@ -47,6 +47,7 @@ var KitBar = (function () {
 
 var KitMenu = (function () {
   var rows = [], options = {}, pages = [], page = 0, menu, shade, content, number, opened = false, selected = -1, gesture;
+  var builtWidth = 0, builtHeight = 0;
   function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function height(r, land) { return r.gap ? (land ? 24 : 40) : (r.section !== undefined ? 72 : 88); }
   /* Reserve Close on page one. Keep section headings with their first row. */
@@ -89,6 +90,7 @@ var KitMenu = (function () {
       (value ? '<span class="k-value ' + (r.chevron ? 'k-chev' : 'k-ui') + '">' + value + '</span>' : '') + '</div>';
   }
   function build() {
+    builtWidth = window.innerWidth; builtHeight = window.innerHeight;
     var land = window.innerWidth > window.innerHeight, space = window.innerHeight - 96 - 20 - (land ? 36 : 2);
     var closeRow = options.close === false ? null : { icon:'close-app', label:'Close ' + (options.app || ''), onTap:options.close };
     pages = split(rows, space, land, closeRow);
@@ -196,7 +198,13 @@ var KitMenu = (function () {
       if (new Date().getTime() - gesture.at < 600 && Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 2) { swiped = true; turn(dx < 0 ? 1 : -1); }
       gesture = null;
     }, false);
-    window.addEventListener('resize', function () { if (opened) { build(); paint(); if (options.onLayout) { options.onLayout(); } } }, false);
+    window.addEventListener('resize', function () {
+      /* open/set may already have built for this viewport before resize arrives.
+         Repainting it again would discard a row selected by the keyboard. */
+      if (opened && (builtWidth !== window.innerWidth || builtHeight !== window.innerHeight)) {
+        build(); paint(); if (options.onLayout) { options.onLayout(); }
+      }
+    }, false);
   }
   function open() {
     ensure(); if (opened) { close(); } opened = true; page = 0; build(); menu.className = 'k-menu'; shade.className = 'k-shade';
