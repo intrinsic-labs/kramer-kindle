@@ -17,8 +17,9 @@ jobs:
   checks:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     # CI_RUNNER_LINUX (a repository variable) routes the job to the Mac's local runners;
-    # unset, it runs on GitHub's hosted Ubuntu runner.
-    runs-on: ${{ vars.CI_RUNNER_LINUX || 'ubuntu-latest' }}
+    # unset, it runs on GitHub's hosted runners. Pinned to 24.04: setup-python has no 3.9 build for
+    # ubuntu-latest (26.04).
+    runs-on: ${{ vars.CI_RUNNER_LINUX || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -29,7 +30,7 @@ jobs:
           node-version: '22'
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.9'
       - name: Install browser test prerequisites
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/kindle-browsers
