@@ -75,6 +75,15 @@ var ShellHost = (function () {
     window.addEventListener('resize', resizeAll, false);
   }
 
+  /* Keyboard events stay in the focused browsing context; they do not bubble
+     from Home into an iframe. Focus the window, never an input (no soft keyboard). */
+  function focusApp(app) {
+    var slot = slots[app];
+    if (current !== app || !slot || !slot.frame) { return; }
+    if (window.KitCard && KitCard.isOpen && KitCard.isOpen()) { return; }
+    try { slot.frame.contentWindow.focus(); } catch (e) { /* ignore */ }
+  }
+
   function mount(app) {
     var c = container(), slot = slots[app], f, k;
     for (k in slots) {
@@ -90,6 +99,7 @@ var ShellHost = (function () {
       touchLru(app);
       evictIfNeeded(app, maxWarm);
       notify(app, '_shellShow');
+      focusApp(app);
       return;
     }
     evictIfNeeded(app, maxWarm - 1);
@@ -98,12 +108,16 @@ var ShellHost = (function () {
     f.setAttribute('frameborder', '0');
     f.style.display = 'block';
     resizeFrame(f);
+    f.onload = function () {
+      if (slots[app] && slots[app].frame === f) { focusApp(app); }
+    };
     f.src = '../../' + app + '/static/index.html';
     c.appendChild(f);
     slots[app] = { app: app, frame: f };
     c.className = '';
     current = app;
     touchLru(app);
+    focusApp(app);
   }
 
   function open(app, onFallback, onMount, onClose) {
@@ -136,6 +150,7 @@ var ShellHost = (function () {
     notify(app, '_shellHide');
     if (slots[app] && slots[app].frame) { slots[app].frame.style.display = 'none'; }
     if (c) { c.className = 'hidden'; }
+    window.focus();
     ping('/shell-close?app=' + encodeURIComponent(app), null, 2000);
     if (cb) { cb(); }
   }
@@ -150,7 +165,7 @@ var ShellHost = (function () {
     var app = current;
     if (!app) { return; }
     ping('/shell-open?app=' + encodeURIComponent(app), function (ok) {
-      if (ok && current === app) { notify(app, '_shellShow'); }
+      if (ok && current === app) { notify(app, '_shellShow'); focusApp(app); }
     }, 2500);
   }
 
