@@ -15,7 +15,11 @@ app in front. It never brings Home forward or pauses an app. Device-verified
   no polling, about 5 MB.
 - **`daemon.sh`** reads those lines and runs `open.sh` for each, outside Alpine
   where lipc is. `sleep.sh` sends an initial `show` only when powerd's `state` is
-  `active` (`hide` otherwise), then watches `goingToScreenSaver` / `outOfScreenSaver`
+  `active` (`hide` otherwise). If initially inactive or unavailable, it rechecks
+  every five seconds, at most twelve times, showing once active. The first active
+  state or sleep/wake event ends state rechecks; there is no ongoing idle poll.
+  A single reader handles rechecks and events in order, with sleep/wake events
+  taking over visibility. It watches `goingToScreenSaver` / `outOfScreenSaver`
   with `lipc-wait-event -m` and sends `hide` / `show`. The dots start unmapped;
   hiding unmaps the whole white window, and waking maps it again. Commands are
   read directly from the pipe, including bursts and partial lines. EOF ends the
@@ -24,7 +28,12 @@ app in front. It never brings Home forward or pauses an app. Device-verified
   followed by parameters (for example `goingToScreenSaver 2 `).
 - Home, Bible, Notes, Reader, Loom, Chess, 2048, Minesweeper and Sokoban:
   `open.sh` sends F9 through `device/enter.sh` and Alpine's xdotool to the front
-  X window. `action.sh` uses the manifest `kit_card` capability; unknown IDs
+  X window after focusing the window whose name ends in `T_ID:<activeApp>`
+  (literal app ID, exact suffix). Focus waits at most three seconds and is
+  verified before F9; a found window that cannot be focused skips the key. If no
+  window matches, it retains the previous untargeted F9 behavior. The active app
+  is still rechecked before entering Alpine to discard stale taps. `action.sh`
+  uses the manifest `kit_card` capability; unknown IDs
   use the stock fallback. The page's shared `apps/kit/card.js` toggles the card.
 - Anything else, including Books: `open-card.sh` opens pillow's stock
   `light_dialog`. It offers brightness only, with outside-tap dismissal.
@@ -53,8 +62,20 @@ the pill without restarting may escape that check. To force a fresh hide,
 stop and start just this helper (`sh device/home/chevron/chevron.sh off`, then
 `on`) on the device. `status` checks its PID. Output: `/tmp/chevron/daemon.out`.
 
+Boot diagnostics survive reboot in `/mnt/us/klinux/log/chevron.log`, created on
+first use. `log.sh` serializes writes and rotates at about 64 KB to one `.1` file
+(about 128 KB total). Lines include `/proc/uptime`, daemon start/exit, dots exit,
+initial/rechecked powerd state and visibility commands, and tap app/action,
+stale rejection and target/focus outcome. Only dispatch metadata is recorded,
+never typed text or credentials. Uptime resets identify a new boot; an abrupt
+power loss cannot record an exit. Inspect the tail of both files after a failure.
+
 Device-verified: hide/show commands unmap/remap the dots while awake, and the
 restarted daemon still opens and closes the controls card.
+
+Boot recovery and focus targeting have fake-device coverage only; repeated cold
+boots, first-tap controls, actual window naming/focus and sleep/wake need device
+verification.
 
 Device checks still open: landscape placement (the pill's place when turned),
 Books (KPPMainApp may show the pill again until

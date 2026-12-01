@@ -57,6 +57,14 @@ class DotsCommands(unittest.TestCase):
         self.assertEqual([self.line() for _ in range(2)], [b'mapped\n', b'unmapped\n'])
         self.assertFalse(select.select([self.child.stdout], [], [], 0.1)[0])
 
+    def test_boot_hidden_then_recovery_show_maps_and_accepts_sleep(self):
+        self.send(b'hide\n')
+        self.assertFalse(select.select([self.child.stdout], [], [], 0.1)[0])
+        self.send(b'show\n')
+        self.assertEqual(self.line(), b'mapped\n')
+        self.send(b'hide\n')
+        self.assertEqual(self.line(), b'unmapped\n')
+
     def test_eof_exits_even_with_an_unfinished_command(self):
         self.send(b'sho')
         self.child.stdin.close()

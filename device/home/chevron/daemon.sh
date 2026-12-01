@@ -7,8 +7,17 @@
 # chevron.sh starts this with setsid and stops it by its process group.
 D="$(dirname "$0")"
 . "$D/sleep.sh"
+sh "$D/log.sh" 'daemon start'
+trap 'sh "$D/log.sh" "daemon exit status=$?"' EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
 sleep_commands |
-sh /mnt/us/klinux/device/enter.sh sh -c 'DISPLAY=:0 exec python3 -u /mnt/us/klinux/device/home/chevron/dots.py' |
+{
+  trap 'sh "$D/log.sh" "dots.py exit signal=TERM"; exit 143' TERM
+  sh /mnt/us/klinux/device/enter.sh sh -c 'DISPLAY=:0 exec python3 -u /mnt/us/klinux/device/home/chevron/dots.py'
+  status=$?
+  sh "$D/log.sh" "dots.py exit status=$status"
+} |
 while read -r line; do
   [ "$line" = tap ] && sh "$D/open.sh" </dev/null >/dev/null 2>&1 &
 done
