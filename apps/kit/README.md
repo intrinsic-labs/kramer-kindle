@@ -31,6 +31,7 @@ Landscape uses the same sizes in a 690px right drawer, with its rule on the left
 and the page reflowed into the left half. Give content `.k-page` and its number
 `.k-page-number`; `onLayout` recuts content after the drawer changes the measure.
 Portrait rules are padded past an underlying text line when needed.
+Resize notifications for dimensions already laid out leave keyboard selection intact.
 
 `KitIcons.src(name)` follows the registry in the approved design. Menu icons follow
 `KitPrefs.get('icons')` (off by default). `KitPrefs.set('icons', true)` updates the cache

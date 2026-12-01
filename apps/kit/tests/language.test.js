@@ -39,8 +39,8 @@ function check(value, message) { assert.ok(value, message); count++; }
     await page.evaluate(function () {
       var rows = [], i;
       for (i = 0; i < 30; i++) { rows.push({ label:'Row ' + i, value:i }); }
-      window.longRows = rows;
-      KitMenu.set(rows, { app:'Notes' }); KitMenu.open();
+      window.longRows = rows; window.menuLayouts = 0;
+      KitMenu.set(rows, { app:'Notes', onLayout:function () { menuLayouts++; } }); KitMenu.open();
     });
     check(await page.locator('.k-menu-number').textContent().then(function (s) { return /^1 \/ [2-9]/.test(s); }), 'portrait overflow split');
     check(await page.locator('.k-row').last().textContent() === 'Close Notes', 'overflow close stays page one');
@@ -50,7 +50,9 @@ function check(value, message) { assert.ok(value, message); count++; }
     check(!await page.locator('.k-rows').textContent().then(function (s) { return /Close Notes/.test(s); }), 'close only first page');
     await page.mouse.move(500,200); await page.mouse.down(); await page.mouse.move(300,210); await page.mouse.up();
     check(await page.locator('.k-menu-number').textContent().then(function (s) { return /^3 /.test(s); }), 'menu swipe');
+    var layoutsBeforeResize = await page.evaluate(function () { return menuLayouts; });
     await page.setViewportSize({ width:1448, height:972 });
+    await page.waitForFunction(function (before) { return menuLayouts > before; }, layoutsBeforeResize, {timeout:5000});
     check(await page.locator('.k-menu').evaluate(function (e) { var r=e.getBoundingClientRect(); return r.width === 690 && r.bottom === innerHeight; }), 'landscape drawer');
     await page.evaluate(function () {
       var p = KitMenu.split(longRows, 690, true, {label:'Close Notes'}), all = [], i;
@@ -148,7 +150,15 @@ function check(value, message) { assert.ok(value, message); count++; }
     });
     await page.keyboard.press('m');
     check(await page.evaluate(function(){return KitMenu.isOpen();}), 'MENU opens through shared handler');
-    await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await page.evaluate(function () {
+      /* A queued viewport resize can arrive after open() already used its size. */
+      var e = document.createEvent('Event'); e.initEvent('resize', false, false); window.dispatchEvent(e);
+    });
+    check(await page.evaluate(function () {
+      var row = document.querySelector('.k-selected'); return row && row.textContent === 'Pick me';
+    }), 'redundant resize retains keyboard selection');
+    await page.keyboard.press('Enter');
     check(await page.evaluate(function(){return menuPicks===1&&!KitMenu.isOpen();}), 'shared down and enter pick');
     await page.keyboard.press('ContextMenu'); await page.keyboard.press('ArrowRight');
     check(await page.locator('.k-menu-number').textContent().then(function(t){return /^2 /.test(t);}), '93 opens and right turns menu');
