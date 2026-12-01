@@ -6,7 +6,7 @@ if (!chromium) { process.exit(0); }
 function check(v, message) { assert.ok(v, message); count++; }
 (async function () {
   var server = http.createServer(function (req, res) {
-    var file = req.url.split('?')[0], kit = { '/lang.css':'lang.css', '/kit-menu.js':'menu.js', '/kit-prefs.js':'prefs.js' };
+    var file = req.url.split('?')[0], kit = { '/lang.css':'lang.css', '/kit-menu.js':'menu.js', '/kit-prefs.js':'prefs.js', '/kit-card.js':'card.js', '/kit-card.css':'card.css' };
     var target = kit[file] ? path.join(root, 'apps/kit', kit[file]) : path.join(root, 'apps/home/static', file === '/' ? 'index.html' : file);
     fs.readFile(target, function (err, data) {
       res.statusCode = err ? 404 : 200;

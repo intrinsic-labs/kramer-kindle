@@ -157,6 +157,7 @@ apps/home/static/turn.js
 apps/home/tests/cover.test.js
 apps/home/tests/language.test.js
 apps/home/tests/launch.test.js
+apps/home/tests/shell-focus.test.js
 apps/kit/README.md
 apps/kit/card.css
 apps/kit/card.js
@@ -217,6 +218,7 @@ apps/kit/prefs.js
 apps/kit/tabs.js
 apps/kit/tests/bar.test.js
 apps/kit/tests/browser.js
+apps/kit/tests/browser.test.js
 apps/kit/tests/buttons.test.js
 apps/kit/tests/call-timeout.test.js
 apps/kit/tests/card-case.js

@@ -31,6 +31,17 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.9'
+      - name: Install browser test prerequisites
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/kindle-browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kindle-browser-node" --no-save --package-lock=false playwright@1.61.1
+          export NODE_PATH="$RUNNER_TEMP/kindle-browser-node/node_modules"
+          "$RUNNER_TEMP/kindle-browser-node/node_modules/.bin/playwright" install --with-deps chromium-headless-shell
+          chrome=$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f \( -name chrome-headless-shell -o -name headless_shell \) -print -quit)
+          test -n "$chrome" && test -x "$chrome"
+          echo "NODE_PATH=$NODE_PATH" >> "$GITHUB_ENV"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
       - name: Node tests
         if: ${{ !cancelled() }}
         run: |
