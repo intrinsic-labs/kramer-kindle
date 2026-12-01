@@ -71,10 +71,10 @@ and safe switching are owned by [device.md](device.md#last-app-lifecycle). The p
 - **Reach:** Tap the top-centre dots (launcher on or lean), or F9 in a kit page. ×, scrim, Esc or F9 dismiss; no navigation underneath.
 - **Requires:** Launcher enabled; Alpine's python3 and xdotool, X, and the controls helper.
 - **Selector:** working — `#controls`, `#scrim`, `#shut`; browser-tested.
-- **Code:** `apps/kit/card.js`, `apps/kit/card.css`, `device/home/chevron/dots.py`, `device/home/chevron/daemon.sh`, `device/home/chevron/sleep.sh`, `device/home/chevron/chevron.sh`, `device/home/chevron/action.sh`, `device/home/chevron/open.sh`, `device/home/chevron/open-card.sh`, `device/home/show.sh`, `device/home/watch.sh`
+- **Code:** `apps/kit/card.js`, `apps/kit/card.css`, `device/home/chevron/dots.py`, `device/home/chevron/daemon.sh`, `device/home/chevron/sleep.sh`, `device/home/chevron/chevron.sh`, `device/home/chevron/action.sh`, `device/home/chevron/open.sh`, `device/home/chevron/focus.sh`, `device/home/chevron/log.sh`, `device/home/chevron/open-card.sh`, `device/home/show.sh`, `device/home/watch.sh`
 - **Backend:** Kit apps use the [controls helper](#controls-panel) at 8382; others use pillow's `light_dialog`.
 - **Status:** live — device-verified on Home and Notes, portrait (27 Nov 2026); hide/show unmap/remap checked while awake; landscape and Books unchecked.
-- **State:** `/tmp/chevron/daemon.pid`, chrome process fingerprint and short command lock; lifecycle and recovery in the [daemon guide](../device/home/chevron/README.md).
+- **State:** `/tmp/chevron/daemon.pid`, chrome process fingerprint and short command lock; persistent boot diagnostics, focus targeting and bounded startup visibility recovery are described with lifecycle and recovery in the [daemon guide](../device/home/chevron/README.md).
 - **Mac:** `bin/kindle-home on|lean|off` controls its lifecycle with the launcher.
 - **Tests:** `apps/test_chevron.py`, `apps/test_chevron_dots.py`, `apps/kit/tests/card.test.js`, each app's language browser suite.
 - **Notes:** Outside Home, Settings and Rotate are omitted; the current app is retained, not paused. Only apps declaring `kit_card` receive it.

@@ -579,6 +579,8 @@ device/home/chevron/action.sh
 device/home/chevron/chevron.sh
 device/home/chevron/daemon.sh
 device/home/chevron/dots.py
+device/home/chevron/focus.sh
+device/home/chevron/log.sh
 device/home/chevron/open-card.sh
 device/home/chevron/open.sh
 device/home/chevron/sleep.sh
