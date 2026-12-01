@@ -251,15 +251,16 @@ class ChevronBootRecovery(unittest.TestCase):
                 (['active'], 1, 1)]:
             with self.subTest(states=states), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                # Timer ticks run quickly; listener stays open until the ticks finish.
+                # Timer ticks run quickly; listener stays open until the ticks finish. The count
+                # is replaced atomically so the listener never reads it half-written.
                 commands = {
                     'sleep': '/bin/sleep 0.005',
-                    'lipc-wait-event': '''while [ "$(cat "$FIX/count")" -lt "$EXPECTED_READS" ]; do
+                    'lipc-wait-event': '''while [ "$(cat "$FIX/count" 2>/dev/null || echo 0)" -lt "$EXPECTED_READS" ]; do
   /bin/sleep 0.01
 done''',
                     'log.sh': 'echo "$*" >>"$FIX/log"',
                     'lipc-get-prop': '''n=$(cat "$FIX/count" 2>/dev/null || echo 0)
-n=$((n + 1)); echo "$n" >"$FIX/count"
+n=$((n + 1)); echo "$n" >"$FIX/count.part"; mv -f "$FIX/count.part" "$FIX/count"
 sed -n "${n}p" "$FIX/states"
 ''',
                 }
