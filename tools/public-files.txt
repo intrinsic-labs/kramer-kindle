@@ -157,6 +157,7 @@ apps/home/static/turn.js
 apps/home/tests/cover.test.js
 apps/home/tests/language.test.js
 apps/home/tests/launch.test.js
+apps/home/tests/shell-focus.test.js
 apps/kit/README.md
 apps/kit/card.css
 apps/kit/card.js
