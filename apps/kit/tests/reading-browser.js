@@ -13,8 +13,9 @@ async function install(page, app, answer, writes) {
     if (!name) { name = 'index.html'; }
     if (name === 'key.js') { return route.fulfill({body:'var RELAY_KEY="fixture";'}); }
     if (/^kept-/.test(name)) { return route.fulfill({body:''}); }
-    var file = path.join(root, 'apps', app, 'static', name), match = /^kit-(menu|icons|prefs|pages)\.js$/.exec(name);
+    var file = path.join(root, 'apps', app, 'static', name), match = /^kit-(menu|icons|prefs|pages|card)\.js$/.exec(name);
     if (match) { file = path.join(root, 'apps/kit', match[1] + '.js'); }
+    if (name === 'kit-card.css') { file = path.join(root, 'apps/kit/card.css'); }
     if (name === 'lang.css' || name.indexOf('icons/') === 0) { file = path.join(root, 'apps/kit', name); }
     if (!fs.existsSync(file)) { return route.fulfill({status:404, body:''}); }
     return route.fulfill({body:fs.readFileSync(file), contentType:name.endsWith('.js')?'application/javascript':name.endsWith('.css')?'text/css':name.endsWith('.svg')?'image/svg+xml':'text/html'});

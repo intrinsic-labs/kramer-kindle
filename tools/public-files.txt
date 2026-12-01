@@ -218,6 +218,7 @@ apps/kit/prefs.js
 apps/kit/tabs.js
 apps/kit/tests/bar.test.js
 apps/kit/tests/browser.js
+apps/kit/tests/browser.test.js
 apps/kit/tests/buttons.test.js
 apps/kit/tests/call-timeout.test.js
 apps/kit/tests/card-case.js

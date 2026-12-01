@@ -28,8 +28,8 @@ sh games/test/idle.sh
 if [ -f private/run-tests ]; then python3 -B private/run-tests; fi
 ```
 
-Run commands separately and resolve every failure. Browser suites skip successfully
-without Playwright/Chromium; a skip is not browser evidence. Run them sequentially
+Run commands separately and resolve every failure. Browser suites fail in CI without Playwright/Chromium and may skip locally;
+a local skip is not browser evidence. Run them sequentially
 with the browser setup in [testing](docs/testing.md#web-pages-in-a-headless-browser).
 CI does not currently run the additional Loom Node suites listed there.
 
