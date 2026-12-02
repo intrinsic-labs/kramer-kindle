@@ -312,11 +312,13 @@ sleep_commands'''
             (root / 'sleep.sh').write_text('sleep_commands() { echo show; }\n')
             (root / 'enter.sh').write_text('cat >/dev/null; exit 7\n')
             (root / 'log.sh').write_text('echo "$*" >>"$FIX/log"\n')
-            subprocess.run(['sh', str(root / 'daemon.sh')],
-                           env=dict(os.environ, FIX=tmp), check=True,
-                           capture_output=True, timeout=3)
+            # Its own session, as chevron.sh's setsid gives it: a dots exit ends the group.
+            result = subprocess.run(['sh', str(root / 'daemon.sh')],
+                                    env=dict(os.environ, FIX=tmp), start_new_session=True,
+                                    capture_output=True, timeout=3)
+            self.assertEqual(result.returncode, 143)
             log = (root / 'log').read_text().splitlines()
-            self.assertEqual(log, ['daemon start', 'dots.py exit status=7', 'daemon exit status=0'])
+            self.assertEqual(log, ['daemon start', 'dots.py exit status=7', 'daemon exit status=143'])
 
     def test_persistent_log_rotation_and_uptime(self):
         with tempfile.TemporaryDirectory() as tmp:
