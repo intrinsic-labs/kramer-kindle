@@ -6,7 +6,10 @@
 # Tailscale together, and two copies mounting at once would fail one of them.
 set -e
 . "$(dirname "$0")/env.sh"
-dns() { cmp -s /etc/resolv.conf "$ROOT/etc/resolv.conf" || cp /etc/resolv.conf "$ROOT/etc/resolv.conf"; }
+# Before Wi-Fi connects, /etc/resolv.conf links to a file that is not there yet. DNS is
+# then left for the next launch to bring up to date, never a reason to fail the mount:
+# the chevron dots start at boot through here (2 Dec, dots missing after a reboot).
+dns() { [ -e /etc/resolv.conf ] || return 0; cmp -s /etc/resolv.conf "$ROOT/etc/resolv.conf" || cp /etc/resolv.conf "$ROOT/etc/resolv.conf"; }
 if is_mounted "$ROOT/tmp/.X11-unix"; then dns; exit 0; fi      # the last of the mounts below
 
 # A copy still mounting is never cut in on: this one waits up to a minute for it
@@ -31,6 +34,6 @@ fi
 # The Kindle's X server socket, so chroot programs can draw on the e-ink screen.
 mkdir -p "$ROOT/tmp/.X11-unix"
 is_mounted "$ROOT/tmp/.X11-unix" || mount -o bind /tmp/.X11-unix "$ROOT/tmp/.X11-unix"
-cp /etc/resolv.conf "$ROOT/etc/resolv.conf"
+dns
 # Share the Kindle's time zone with the chroot.
 [ -e /etc/localtime ] && cp -L /etc/localtime "$ROOT/etc/localtime"
