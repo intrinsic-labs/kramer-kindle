@@ -74,6 +74,24 @@ jobs:
           import time
 
           BROWSER_RE = re.compile(r"require\([^)]*browser(?:\.js)?['\"]\)\.find\(")
+          REQUIRE_RE = re.compile(r"require\(\s*['\"](\.\.?/[^'\"]+)['\"]\s*\)")
+
+          def uses_browser(file_path, seen=None):
+              seen = seen or set()
+              real = os.path.realpath(file_path)
+              if real in seen or not os.path.isfile(real):
+                  return False
+              seen.add(real)
+              with open(real, encoding='utf-8') as f:
+                  text = f.read()
+              if BROWSER_RE.search(text):
+                  return True
+              base = os.path.dirname(real)
+              for rel in REQUIRE_RE.findall(text):
+                  cand = os.path.join(base, rel if rel.endswith('.js') else rel + '.js')
+                  if uses_browser(cand, seen):
+                      return True
+              return False
 
           def run_cmd(label, cmd, cwd=None, env=None):
               t0 = time.monotonic()
@@ -94,8 +112,7 @@ jobs:
           js_tests = sorted(glob.glob('apps/*/tests/*.test.js'))
           browser_js, pure_js = [], []
           for t in js_tests:
-              with open(t, encoding='utf-8') as f:
-                  (browser_js if BROWSER_RE.search(f.read()) else pure_js).append(t)
+              (browser_js if uses_browser(t) else pure_js).append(t)
 
           since = ''
           if os.environ.get('EVENT_NAME') == 'pull_request':
