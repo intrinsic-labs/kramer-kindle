@@ -17,6 +17,11 @@ sleep_commands |
   sh /mnt/us/klinux/device/enter.sh sh -c 'DISPLAY=:0 exec python3 -u /mnt/us/klinux/device/home/chevron/dots.py'
   status=$?
   sh "$D/log.sh" "dots.py exit status=$status"
+  # Without the dots this daemon is only a power-event reader that would stay alive and
+  # keep the watcher from restarting it. End its whole process group instead: the group
+  # chevron.sh's setsid made, whose ID is this daemon's PID ($$). Run any other way, there
+  # is no such group and nothing outside the daemon is signalled.
+  trap - TERM; kill -TERM -$$ 2>/dev/null
 } |
 while read -r line; do
   [ "$line" = tap ] && sh "$D/open.sh" </dev/null >/dev/null 2>&1 &
