@@ -31,47 +31,114 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.9'
+      - name: Cache browser test prerequisites
+        id: browser-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ${{ runner.temp }}/kindle-browser-node
+            ${{ runner.temp }}/kindle-browsers
+          key: kindle-browser-ubuntu-24.04-${{ runner.arch }}-playwright-1.61.1
       - name: Install browser test prerequisites
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/kindle-browsers
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
-          npm install --prefix "$RUNNER_TEMP/kindle-browser-node" --no-save --package-lock=false playwright@1.61.1
+          if [ "$CACHE_HIT" != "true" ]; then
+            npm install --prefix "$RUNNER_TEMP/kindle-browser-node" --no-save --package-lock=false playwright@1.61.1
+            "$RUNNER_TEMP/kindle-browser-node/node_modules/.bin/playwright" install --with-deps chromium-headless-shell
+          fi
           export NODE_PATH="$RUNNER_TEMP/kindle-browser-node/node_modules"
-          "$RUNNER_TEMP/kindle-browser-node/node_modules/.bin/playwright" install --with-deps chromium-headless-shell
           chrome=$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f \( -name chrome-headless-shell -o -name headless_shell \) -print -quit)
           test -n "$chrome" && test -x "$chrome"
+          if [ "$CACHE_HIT" = "true" ] && ldd "$chrome" 2>/dev/null | grep -q "not found"; then
+            "$RUNNER_TEMP/kindle-browser-node/node_modules/.bin/playwright" install-deps chromium-headless-shell
+          fi
           echo "NODE_PATH=$NODE_PATH" >> "$GITHUB_ENV"
           echo "CHROME=$chrome" >> "$GITHUB_ENV"
-      - name: Node tests
+      - name: Run checks
         if: ${{ !cancelled() }}
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          EVENT_BEFORE: ${{ github.event.before }}
         run: |
-          failed=""
-          for t in apps/*/tests/*.test.js; do
-            echo "::group::$t"
-            node "$t" || failed="$failed $t"
-            echo "::endgroup::"
-          done
-          [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
-      - name: Helper and docs tests
-        if: ${{ !cancelled() }}
-        working-directory: apps
-        run: python3 -B -m unittest discover -s . -t . -p 'test_*.py'
-      - name: Loom tests
-        if: ${{ !cancelled() }}
-        working-directory: loom
-        run: python3 -B -m unittest discover -s tests
-      - name: Public boundary scanner
-        if: ${{ !cancelled() }}
-        run: |
-          python3 -B tools/scan-public
-          # New commits only; the full-history scan is the release gate (VERIFY.md).
-          if [ "${{ github.event_name }}" = pull_request ]; then since="origin/${{ github.base_ref }}"
-          elif [ -n "${{ github.event.before }}" ] && [ "${{ github.event.before }}" != 0000000000000000000000000000000000000000 ]; then since="${{ github.event.before }}"
-          else since=""; fi
-          python3 -B tools/scan-public --history ${since:+--since "$since"}
-      - name: Native game idle checks
-        if: ${{ !cancelled() }}
-        run: sh games/test/idle.sh
+          python3 -B - <<'PY'
+          import concurrent.futures as cf
+          import glob
+          import os
+          import re
+          import subprocess
+          import sys
+          import tempfile
+          import time
+
+          BROWSER_RE = re.compile(r"require\([^)]*browser(?:\.js)?['\"]\)\.find\(")
+
+          def run_cmd(label, cmd, cwd=None, env=None):
+              t0 = time.monotonic()
+              proc = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+              return label, proc.returncode, time.monotonic() - t0, proc.stdout
+
+          def run_browser_lane(tests):
+              results = []
+              # Browser suites must run sequentially, one file at a time (docs/testing.md).
+              for t in tests:
+                  results.append(run_cmd(t, ['node', t]))
+              return results
+
+          def run_pure_js_lane(tests):
+              with cf.ThreadPoolExecutor(max_workers=4) as pool:
+                  return list(pool.map(lambda t: run_cmd(t, ['node', t]), tests))
+
+          js_tests = sorted(glob.glob('apps/*/tests/*.test.js'))
+          browser_js, pure_js = [], []
+          for t in js_tests:
+              with open(t, encoding='utf-8') as f:
+                  (browser_js if BROWSER_RE.search(f.read()) else pure_js).append(t)
+
+          since = ''
+          if os.environ.get('EVENT_NAME') == 'pull_request':
+              since = 'origin/' + os.environ.get('BASE_REF', '')
+          elif os.environ.get('EVENT_BEFORE') and os.environ['EVENT_BEFORE'] != '0' * 40:
+              since = os.environ['EVENT_BEFORE']
+          history_cmd = [sys.executable, '-B', 'tools/scan-public', '--history']
+          if since:
+              history_cmd += ['--since', since]
+
+          with tempfile.TemporaryDirectory(prefix='kindle-ci-tmp-') as subtmp:
+              # Isolate TMPDIR for Helper and docs tests so relay.httpd.App(mkdtemp()).mark_build()
+              # hashes an empty parent directory instead of walking /tmp.
+              apps_env = dict(os.environ, TMPDIR=subtmp)
+              with cf.ThreadPoolExecutor(max_workers=7) as pool:
+                  f_browser = pool.submit(run_browser_lane, browser_js)
+                  f_pure = pool.submit(run_pure_js_lane, pure_js)
+                  f_apps = pool.submit(run_cmd, 'Helper and docs tests',
+                                       [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', '.', '-t', '.', '-p', 'test_*.py'], 'apps', apps_env)
+                  f_loom = pool.submit(run_cmd, 'Loom tests',
+                                       [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests'], 'loom')
+                  f_scan = pool.submit(run_cmd, 'Public boundary scanner', [sys.executable, '-B', 'tools/scan-public'])
+                  f_hist = pool.submit(run_cmd, 'Public boundary history scanner', history_cmd)
+                  f_idle = pool.submit(run_cmd, 'Native game idle checks', ['sh', 'games/test/idle.sh'])
+
+                  results = f_browser.result() + f_pure.result() + [
+                      f_apps.result(), f_loom.result(), f_scan.result(), f_hist.result(), f_idle.result()
+                  ]
+
+          failed = []
+          for label, rc, dt, out in results:
+              status = 'PASS' if rc == 0 else 'FAIL'
+              print(f'::group::{status} {label} ({dt:.2f}s)')
+              if out:
+                  print(out, end='' if out.endswith('\n') else '\n')
+              print('::endgroup::')
+              if rc != 0:
+                  failed.append(label)
+
+          if failed:
+              print('Failed: ' + ', '.join(failed), file=sys.stderr)
+              sys.exit(1)
+          PY
       - name: Extra app tests
         if: ${{ !cancelled() && hashFiles('private/run-tests') != '' }}
         run: python3 -B private/run-tests
