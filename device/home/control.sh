@@ -68,7 +68,7 @@ case "$path" in
     app_sum=
     if [ -n "$entry" ] && [ "$app" != loom ]; then
       app_sum=$(find "/mnt/us/klinux/apps/$app/static" -type f ! -name key.js ! -name key.js.part ! -name build.js ! -name build.js.part ! -name 'kept-*.js' 2>/dev/null |
-        sort | while IFS= read -r file; do stat -c '%n:%s:%Y' "$file" 2>/dev/null; done | md5sum | cut -c1-32)
+        sort | xargs stat -c '%n:%s:%Y' 2>/dev/null | md5sum | cut -c1-32)      # one stat for all (static names have no spaces)
     fi
     mem=$(awk '/^MemAvailable:/ {print $2; exit}' "${KLINUX_PROC_ROOT:-/proc}/meminfo" 2>/dev/null)
     wlim=2
