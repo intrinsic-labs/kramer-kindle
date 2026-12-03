@@ -70,7 +70,8 @@ case "$path" in
     app_sum=
     if [ -n "$entry" ] && [ "$app" != loom ]; then
       files=$(find "/mnt/us/klinux/apps/$app/static" -type f ! -name key.js ! -name key.js.part ! -name build.js ! -name build.js.part ! -name 'kept-*.js' ! -name 'kept-*.js.part' 2>/dev/null | sort)
-      [ -z "$files" ] || app_sum=$(stat -c '%n:%s:%Y' $files 2>/dev/null | md5sum | cut -c1-32)
+      meta=; [ -z "$files" ] || meta=$(stat -c '%n:%s:%Y' $files 2>/dev/null)
+      [ -z "$meta" ] || app_sum=$(printf '%s\n' "$meta" | md5sum | cut -c1-32)
     fi
     mem=$(awk '/^MemAvailable:/ {print $2; exit}' "${KLINUX_PROC_ROOT:-/proc}/meminfo" 2>/dev/null)
     wlim=2

@@ -104,7 +104,6 @@ var ShellHost = (function () {
       order = without(app);
       slot = null;
     }
-    if (slot && sum && !slot.sum) { slot.sum = sum; }      /* a page mounted without a sum takes the first it hears */
     if (slot && slot.frame) {
       resizeFrame(slot.frame);
       slot.frame.style.display = 'block';
