@@ -4,6 +4,8 @@ import os
 import socket
 import sys
 import tempfile
+import threading
+import time
 import types
 import unittest
 import urllib.request
@@ -68,6 +70,66 @@ class DaemonTest(unittest.TestCase):
         os.utime(self.deployed, (os.path.getmtime(self.deployed) + 10, os.path.getmtime(self.deployed) + 10))
         code, _ = self.daemon.start_app(self.mod_name, _free_port())
         self.assertEqual(code, 409)
+
+    def test_replace_waits_for_write_then_loads_new_app_code(self):
+        name = "_deploy_daemon_app"
+        package = os.path.join(self.tmp, name)
+        os.makedirs(package)
+        open(os.path.join(package, "__init__.py"), "w").close()
+        source = os.path.join(package, "__main__.py")
+        static = os.path.join(self.tmp, "deployed-static")
+        os.makedirs(static)
+
+        def write_version(version):
+            with open(source, "w") as f:
+                f.write("from relay.httpd import App\n"
+                        "def build(dev=False):\n"
+                        "    app = App(%r, dev=dev)\n"
+                        "    app.get('/api/version')(lambda q: {'version': %r})\n"
+                        "    return app\n" % (static, version))
+
+        write_version("old")
+        sys.path.insert(0, self.tmp)
+        self.addCleanup(lambda: sys.path.remove(self.tmp))
+        self.addCleanup(lambda: (sys.modules.pop(name, None), sys.modules.pop(name + ".__main__", None)))
+        port = _free_port()
+        code, _ = self.daemon.start_app(name, port)
+        self.assertEqual(code, 200)
+        self.addCleanup(lambda: self.daemon.stop_port(port))
+        old = self.daemon._hosted[port]["app"]
+        with old._quiet:
+            old._writes += 1
+        write_version("new code")
+        os.utime(source, (os.path.getmtime(source) + 10, os.path.getmtime(source) + 10))
+        os.utime(self.deployed, (os.path.getmtime(self.deployed) + 10, os.path.getmtime(self.deployed) + 10))
+        released = threading.Event()
+
+        def finish_write():
+            time.sleep(0.15)
+            with old._quiet:
+                old._writes -= 1
+                old._quiet.notify_all()
+            released.set()
+
+        worker = threading.Thread(target=finish_write)
+        worker.start()
+        code, body = self.daemon.replace_app(name, port)
+        worker.join(2)
+        self.assertTrue(released.is_set())
+        self.assertEqual(code, 200, body)
+        self.assertIsNot(self.daemon._hosted[port]["app"], old)
+        self.assertEqual(self.daemon._hosted[port]["app"].gets["/api/version"]({}), {"version": "new code"})
+
+    def test_replace_refuses_key_when_reopen_hook_fails(self):
+        port = _free_port()
+        self.assertEqual(self.daemon.start_app(self.mod_name, port)[0], 200)
+        self.addCleanup(lambda: self.daemon.stop_port(port))
+        old = self.daemon._hosted[port]["app"]
+        old.reopened(lambda: (_ for _ in ()).throw(RuntimeError("still writing")))
+        code, _ = self.daemon.replace_app(self.mod_name, port)
+        self.assertEqual(code, 409)
+        self.assertIs(self.daemon._hosted[port]["app"], old)
+        self.assertIsNone(old.key)
 
 
 if __name__ == "__main__":

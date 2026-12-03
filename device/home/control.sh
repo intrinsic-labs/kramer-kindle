@@ -2,7 +2,8 @@
 # One request from the launcher's control strip (apps/home/static/controls.js),
 # run by controls.sh for each connection: does what the path says, then
 # answers with how things stand (and a sum of the page's own files, so a
-# page older than its files reloads). Paths: /state, /frontlight?to=0|1, /light?to=N, /dark?to=0|1,
+# page older than its files reloads). /shell-open also answers with the app's
+# static-file sum so Home can replace an old warm iframe. Paths: /state, /frontlight?to=0|1, /light?to=N, /dark?to=0|1,
 # /wifi?to=0|1, /bt?to=0|1, /plane?to=0|1, /turn?to=0|1, /awake?to=0|1. Loopback only;
 # it changes the light, the display's inverted mode, the radios (radios.sh), which way up the
 # launcher's own window is (turn.sh, which also picks the sleep-screen
@@ -63,6 +64,12 @@ case "$path" in
   /shell-open?app=*)
     app=${path#*/shell-open?app=}
     app_lookup "$app" || entry=
+    # key.js and build.js are written by helpers, not by a deploy.
+    app_sum=
+    if [ -n "$entry" ] && [ "$app" != loom ]; then
+      app_sum=$(find "/mnt/us/klinux/apps/$app/static" -type f ! -name key.js ! -name key.js.part ! -name build.js ! -name build.js.part ! -name 'kept-*.js' 2>/dev/null |
+        sort | while IFS= read -r file; do stat -c '%n:%s:%Y' "$file" 2>/dev/null; done | md5sum | cut -c1-32)
+    fi
     mem=$(awk '/^MemAvailable:/ {print $2; exit}' "${KLINUX_PROC_ROOT:-/proc}/meminfo" 2>/dev/null)
     wlim=2
     if [ "${mem:-0}" -ge 204800 ] 2>/dev/null; then wlim=5
@@ -74,7 +81,7 @@ case "$path" in
       status='400 Bad Request'; body='{"ok":false}'
     elif [ -z "$port" ]; then
       echo "$app" >/tmp/klinux-shell-app
-      status='200 OK'; body="{\"ok\":true,\"warmLimit\":$wlim}"
+      status='200 OK'; body="{\"ok\":true,\"warmLimit\":$wlim,\"sum\":\"$app_sum\"}"
     else
       D="$(dirname "$0")/.."; . "$D/env.sh"; . "$D/lock.sh"
       status='503 Service Unavailable'; body='{"ok":false}'
@@ -84,14 +91,21 @@ case "$path" in
           # helpers.sh follow never shuts it and key.js proves fresh reopen completed.
           echo "$app" >/tmp/klinux-shell-app
           echo "$app" >"$ROOT/tmp/relay-$port.name"
-          rm -f "/mnt/us/klinux/apps/$app/static/key.js"
-          echo "open shell.$(cut -d' ' -f1 /proc/uptime)" >"$ROOT/tmp/relay-$port.want.part" && mv -f "$ROOT/tmp/relay-$port.want.part" "$ROOT/tmp/relay-$port.want"
-          if sh "$D/power/relayd.sh" call "/api/start?app=$app&port=$port&log=/tmp/klinux-$app-launch.log" >/dev/null 2>&1; then
+          ready=0
+          if app_retain_helper "$app" && [ -f "$ROOT/tmp/relay-$port.pid" ] && [ -e "$ROOT/var/lib/klinux/deployed" ] &&
+             [ ! "$ROOT/tmp/relay-$port.pid" -nt "$ROOT/var/lib/klinux/deployed" ]; then
+            sh "$D/power/relayd.sh" call "/api/replace?app=$app&port=$port&log=/tmp/klinux-$app-launch.log" >/dev/null 2>&1 && ready=1
+          else
+            rm -f "/mnt/us/klinux/apps/$app/static/key.js"
+            echo "open shell.$(cut -d' ' -f1 /proc/uptime)" >"$ROOT/tmp/relay-$port.want.part" && mv -f "$ROOT/tmp/relay-$port.want.part" "$ROOT/tmp/relay-$port.want"
+            sh "$D/power/relayd.sh" call "/api/start?app=$app&port=$port&log=/tmp/klinux-$app-launch.log" >/dev/null 2>&1 && ready=1
+          fi
+          if [ "$ready" = 1 ]; then
             i=0
             while [ $i -lt 40 ] && [ ! -f "/mnt/us/klinux/apps/$app/static/key.js" ]; do usleep 50000; i=$((i + 1)); done
             if [ -f "/mnt/us/klinux/apps/$app/static/key.js" ]; then
               touch "$ROOT/tmp/relay-$port.pid" 2>/dev/null
-              status='200 OK'; body="{\"ok\":true,\"warmLimit\":$wlim}"
+              status='200 OK'; body="{\"ok\":true,\"warmLimit\":$wlim,\"sum\":\"$app_sum\"}"
             else
               rm -f /tmp/klinux-shell-app
             fi
