@@ -156,9 +156,6 @@ helper trimming and deployment. Reopening an obsolete helper closes its page,
 sends open intent, and waits for a fresh key before replacement. The relay fences
 requests, settles writes, and invokes app-registered close/reopen hooks before
 publishing the key. A hook failure leaves the page keyless and safe to retry.
-Home's hosted open uses the same fresh-key proof before replacing an obsolete
-retained helper. It checks the helper's pid stamp against the deploy stamp; the
-relay then loads the app's new Python before Home mounts its page.
 Loom’s generation/retirement handshake remains its own public-app policy.
 
 

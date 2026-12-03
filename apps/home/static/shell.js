@@ -12,11 +12,15 @@ var ShellHost = (function () {
 
   function container() { return document.getElementById('shell'); }
 
-  function touchLru(app) {
+  function without(app) {
     var i, next = [];
     for (i = 0; i < order.length; i++) { if (order[i] !== app) { next.push(order[i]); } }
-    next.push(app);
-    order = next;
+    return next;
+  }
+
+  function touchLru(app) {
+    order = without(app);
+    order.push(app);
   }
 
   function evictIfNeeded(keepApp, cap) {
@@ -91,13 +95,16 @@ var ShellHost = (function () {
         slots[k].frame.style.display = 'none';
       }
     }
-    /* A deploy may replace this app without replacing Home. Keep unchanged pages warm. */
-    if (slot && slot.sum !== sum && current !== app) {
+    /* A deploy may replace this app without replacing Home: a page whose files' sum changed is
+       loaded again; an unchanged one, or one the helper gave no sum for, stays warm. Never the app on screen. */
+    if (slot && sum && slot.sum !== sum && current !== app) {
       try { slot.frame.src = 'about:blank'; } catch (e) { /* ignore */ }
       if (slot.frame.parentNode === c) { c.removeChild(slot.frame); }
       delete slots[app];
+      order = without(app);
       slot = null;
     }
+    if (slot && sum && !slot.sum) { slot.sum = sum; }      /* a page mounted without a sum takes the first it hears */
     if (slot && slot.frame) {
       resizeFrame(slot.frame);
       slot.frame.style.display = 'block';
@@ -142,7 +149,7 @@ var ShellHost = (function () {
         if (data && typeof data.warmLimit === 'number' && data.warmLimit >= 1 && data.warmLimit <= 6) {
           maxWarm = data.warmLimit;
         }
-        if (data && typeof data.sum === 'string') { sum = data.sum; }
+        if (data && typeof data.sum === 'string' && data.sum) { sum = data.sum; }
       } catch (e) { /* keep current maxWarm */ }
       onClosed = onClose || null;
       mount(app, sum);

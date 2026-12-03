@@ -8,7 +8,6 @@ files or wildcard CORS):
   GET /api/start?app=<name>&port=<p>&start=<s> -> mount or reopen <name> on <p>
   GET /api/signal?port=<p>                     -> act on /tmp/relay-<p>.want (open/shut)
   GET /api/stop?port=<p>                       -> close <p>'s listener without stopping other apps
-  GET /api/replace?app=<name>&port=<p>         -> drain an old retained app, then unload it
 """
 from __future__ import annotations
 
@@ -16,7 +15,6 @@ import hmac
 import importlib
 import json
 import os
-import sys
 import threading
 from urllib.parse import parse_qsl, urlsplit
 
@@ -62,14 +60,14 @@ class Daemon:
     def stale(self) -> bool:
         return _mtime(self._deployed) > self._boot_deployed
 
-    def start_app(self, name: str, port: int, start: str = "", log_path: str = "", refreshed: bool = False) -> tuple:
+    def start_app(self, name: str, port: int, start: str = "", log_path: str = "") -> tuple:
         if not name or not name.isidentifier() or port <= 0 or port > 65535:
             return 400, {"error": "invalid app or port"}
         if not self._allow_unlisted and not _installed_app(name, self._apps_root):
             return 400, {"error": "unknown app"}
         if not _valid_log_path(log_path):
             return 400, {"error": "invalid log path"}
-        if self.stale() and not refreshed:
+        if self.stale():
             return 409, {"error": "daemon predates deploy"}
         with self._lock:
             slot = self._hosted.get(port)
@@ -138,23 +136,6 @@ class Daemon:
                 pass
         print("%s: %s" % (name, line.strip()), flush=True)
         return 200, {"ok": True, "reused": False, "port": port}
-
-    def replace_app(self, name: str, port: int, log_path: str = "") -> tuple:
-        """Fence and settle the retained app before loading its deployed Python."""
-        if not _valid_log_path(log_path):
-            return 400, {"error": "invalid log path"}
-        with self._lock:
-            slot = self._hosted.get(port)
-        if slot is None or slot["name"] != name:
-            return 409, {"error": "helper changed"}
-        if not slot["app"].reopen():
-            return 409, {"error": "pending writes or reopen hook"}
-        self.stop_port(port)
-        for module in list(sys.modules):
-            if module == name or module.startswith(name + "."):
-                del sys.modules[module]
-        importlib.invalidate_caches()
-        return self.start_app(name, port, log_path=log_path, refreshed=True)
 
     def signal_port(self, port: int) -> tuple:
         with self._lock:
@@ -235,13 +216,6 @@ def _control_handler(daemon: Daemon, secret: str):
                 except ValueError:
                     return self._send(400, {"error": "invalid port"})
                 code, body = daemon.stop_port(port)
-                return self._send(code, body)
-            if parts.path == "/api/replace":
-                try:
-                    port = int(q.get("port") or 0)
-                except ValueError:
-                    return self._send(400, {"error": "invalid port"})
-                code, body = daemon.replace_app(q.get("app", ""), port, q.get("log", ""))
                 return self._send(code, body)
             return self._send(404, {"error": "not found"})
 

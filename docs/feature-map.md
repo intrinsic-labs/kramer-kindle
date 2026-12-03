@@ -117,7 +117,7 @@ and safe switching are owned by [device.md](device.md#last-app-lifecycle). The p
 - **Requires:** the controls helper on 127.0.0.1:8382.
 - **Selector:** none — no control.
 - **Code:** `apps/home/static/fresh.js`, `apps/home/static/shell.js`, `apps/home/static/repaint.js`, `device/home/control.sh`, `apps/home/static/app.js`
-- **Backend:** `GET http://127.0.0.1:8382/state` answers `page`, an MD5 of `/mnt/us/klinux/apps/home/static/*`; the page keeps the first one it hears and reloads on another, unless an app is opening. `/shell-open?app=<name>` returns the app's static-file sum; Home keeps an unchanged iframe warm and replaces a changed one at open.
+- **Backend:** `GET http://127.0.0.1:8382/state` answers `page`, an MD5 of `/mnt/us/klinux/apps/home/static/*`; the page keeps the first one it hears and reloads on another, unless an app is opening. `/shell-open?app=<name>` returns the app's static-file sum; Home keeps an unchanged iframe warm and replaces a changed one at open (never the app on screen). The helper behind it is not reloaded here: an obsolete retained helper is still replaced by `device/launcher/webapp.sh`, which Home falls back to when `/shell-open` cannot start the app.
 - **Status:** live
 - **State:** none.
 - **Mac:** `bin/deploy` (its last step).

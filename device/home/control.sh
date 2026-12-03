@@ -64,11 +64,13 @@ case "$path" in
   /shell-open?app=*)
     app=${path#*/shell-open?app=}
     app_lookup "$app" || entry=
-    # key.js and build.js are written by helpers, not by a deploy.
+    # The app's static files as a sum, so Home replaces a warm page a deploy has changed (shell.js).
+    # What helpers write there (key.js, build.js, kept-*.js and their .part files) is left out.
+    # One stat for all of them (static names have no spaces); no files, no sum.
     app_sum=
     if [ -n "$entry" ] && [ "$app" != loom ]; then
-      app_sum=$(find "/mnt/us/klinux/apps/$app/static" -type f ! -name key.js ! -name key.js.part ! -name build.js ! -name build.js.part ! -name 'kept-*.js' 2>/dev/null |
-        sort | xargs stat -c '%n:%s:%Y' 2>/dev/null | md5sum | cut -c1-32)      # one stat for all (static names have no spaces)
+      files=$(find "/mnt/us/klinux/apps/$app/static" -type f ! -name key.js ! -name key.js.part ! -name build.js ! -name build.js.part ! -name 'kept-*.js' ! -name 'kept-*.js.part' 2>/dev/null | sort)
+      [ -z "$files" ] || app_sum=$(stat -c '%n:%s:%Y' $files 2>/dev/null | md5sum | cut -c1-32)
     fi
     mem=$(awk '/^MemAvailable:/ {print $2; exit}' "${KLINUX_PROC_ROOT:-/proc}/meminfo" 2>/dev/null)
     wlim=2
@@ -91,16 +93,9 @@ case "$path" in
           # helpers.sh follow never shuts it and key.js proves fresh reopen completed.
           echo "$app" >/tmp/klinux-shell-app
           echo "$app" >"$ROOT/tmp/relay-$port.name"
-          ready=0
-          if app_retain_helper "$app" && [ -f "$ROOT/tmp/relay-$port.pid" ] && [ -e "$ROOT/var/lib/klinux/deployed" ] &&
-             [ ! "$ROOT/tmp/relay-$port.pid" -nt "$ROOT/var/lib/klinux/deployed" ]; then
-            sh "$D/power/relayd.sh" call "/api/replace?app=$app&port=$port&log=/tmp/klinux-$app-launch.log" >/dev/null 2>&1 && ready=1
-          else
-            rm -f "/mnt/us/klinux/apps/$app/static/key.js"
-            echo "open shell.$(cut -d' ' -f1 /proc/uptime)" >"$ROOT/tmp/relay-$port.want.part" && mv -f "$ROOT/tmp/relay-$port.want.part" "$ROOT/tmp/relay-$port.want"
-            sh "$D/power/relayd.sh" call "/api/start?app=$app&port=$port&log=/tmp/klinux-$app-launch.log" >/dev/null 2>&1 && ready=1
-          fi
-          if [ "$ready" = 1 ]; then
+          rm -f "/mnt/us/klinux/apps/$app/static/key.js"
+          echo "open shell.$(cut -d' ' -f1 /proc/uptime)" >"$ROOT/tmp/relay-$port.want.part" && mv -f "$ROOT/tmp/relay-$port.want.part" "$ROOT/tmp/relay-$port.want"
+          if sh "$D/power/relayd.sh" call "/api/start?app=$app&port=$port&log=/tmp/klinux-$app-launch.log" >/dev/null 2>&1; then
             i=0
             while [ $i -lt 40 ] && [ ! -f "/mnt/us/klinux/apps/$app/static/key.js" ]; do usleep 50000; i=$((i + 1)); done
             if [ -f "/mnt/us/klinux/apps/$app/static/key.js" ]; then

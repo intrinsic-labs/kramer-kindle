@@ -53,7 +53,7 @@ class Launch(unittest.TestCase):
 esac
 exec /usr/bin/sed "$@"''')
         if sys.platform == 'darwin':      # BSD stat: the device's busybox (and GNU) stat -c %Y as stat -f %m
-            self.command('stat', '''if [ "$1" = -c ] && [ "$2" = '%n:%s:%Y' ]; then exec /usr/bin/stat -f '%N:%z:%m' "$3"; fi
+            self.command('stat', '''if [ "$1" = -c ] && [ "$2" = '%n:%s:%Y' ]; then shift 2; exec /usr/bin/stat -f '%N:%z:%m' "$@"; fi
 if [ "$1" = -c ]; then exec /usr/bin/stat -f %m "$3"; fi
 exec /usr/bin/stat "$@"''')
         for name in ['mount.sh', 'power/keeper.sh', 'net/tailscale.sh']:
@@ -286,40 +286,37 @@ echo 123 >"$FIX/image/tmp/relay-8377.safe"''')
         self.assertFalse(error.exists())
         self.assertIn('"launchError":""', request('/state').stdout)
 
-    def test_shell_open_replaces_old_retained_helper_and_answers_app_sum(self):
-        self.write(self.kl / 'apps/writer/static/index.html', 'old page')
+    def test_shell_open_answers_a_sum_of_the_apps_own_static_files(self):
+        static = self.kl / 'apps/writer/static'
+        self.write(static / 'index.html', 'old page')
+        self.write(static / 'art/mark.png', 'mark')
         self.write(self.kl / 'device/power/relayd.sh', '''case "$1" in
   start) exit 0 ;;
   call) echo "$2" >>"$FIX/relay-calls"
-    case "$2" in /api/replace*|/api/start*)
+    case "$2" in /api/start*)
       echo 'fresh key' >"$FIX/kl/apps/writer/static/key.js"; exit 0 ;;
     esac ;;
 esac
 exit 1''')
         self.write(self.root / 'proc/meminfo', 'MemAvailable: 100000 kB\n')
         self.helper('writer', '8391')
-        deployed = self.root / 'image/var/lib/klinux/deployed'
-        deployed.touch()
-        pid = self.root / 'image/tmp/relay-8391.pid'
-        os.utime(deployed, (pid.stat().st_mtime + 10,) * 2)
 
-        def request():
-            return subprocess.run(['sh', str(self.kl / 'device/home/control.sh')],
+        def sum_now():
+            done = subprocess.run(['sh', str(self.kl / 'device/home/control.sh')],
                                   input='GET /shell-open?app=writer HTTP/1.0\r\n\r\n',
                                   env=self.env, text=True, capture_output=True, timeout=5)
+            self.assertIn('200 OK', done.stdout, done.stderr)
+            return done.stdout.split('"sum":"', 1)[1].split('"', 1)[0]
 
-        first = request()
-        self.assertEqual(first.returncode, 0, first.stderr)
-        self.assertIn('200 OK', first.stdout)
-        self.assertIn('"sum":"', first.stdout)
-        self.assertIn('/api/replace?app=writer&port=8391', (self.root / 'relay-calls').read_text())
-        old_sum = first.stdout.split('"sum":"', 1)[1].split('"', 1)[0]
-        self.write(self.kl / 'apps/writer/static/key.js', 'another key')
-        self.assertEqual(old_sum, request().stdout.split('"sum":"', 1)[1].split('"', 1)[0])
-        self.write(self.kl / 'apps/writer/static/index.html', 'newer page with more bytes')
-        second = request()
-        new_sum = second.stdout.split('"sum":"', 1)[1].split('"', 1)[0]
-        self.assertNotEqual(old_sum, new_sum)
+        first = sum_now()
+        self.assertEqual(len(first), 32)
+        self.assertNotEqual(first, 'd41d8cd98f00b204e9800998ecf8427e')      # not the sum of nothing
+        self.assertIn('/api/start?app=writer&port=8391', (self.root / 'relay-calls').read_text())
+        for helper_file in ['key.js', 'build.js', 'kept-prefs.js', 'kept-text.js.part']:
+            self.write(static / helper_file, 'written by the helper')
+        self.assertEqual(first, sum_now(), 'files the helper writes are not the page')
+        self.write(static / 'art/mark.png', 'a new mark, longer')
+        self.assertNotEqual(first, sum_now(), 'a deployed file in a folder changes the sum')
 
     def test_same_app_opening_exits_without_waiting_or_launching(self):
         lock = self.root / 'tmp/klinux-page-switch'
