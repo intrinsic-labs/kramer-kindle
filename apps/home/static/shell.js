@@ -4,7 +4,7 @@
    Written in strict ES5 for Kindle WebKit 534. */
 var ShellHost = (function () {
   var maxWarm = 4;     /* dynamically adjusted from MemAvailable via /shell-open warmLimit (1..6) */
-  var slots = {};      /* app -> { frame: HTMLIFrameElement, app: string } */
+  var slots = {};      /* app -> { frame: HTMLIFrameElement, sum: string } */
   var order = [];      /* LRU order, oldest first */
   var current = null;  /* active app name or null when Home is shown */
   var onClosed = null; /* callback from Home when shell closes */
@@ -12,11 +12,15 @@ var ShellHost = (function () {
 
   function container() { return document.getElementById('shell'); }
 
-  function touchLru(app) {
+  function without(app) {
     var i, next = [];
     for (i = 0; i < order.length; i++) { if (order[i] !== app) { next.push(order[i]); } }
-    next.push(app);
-    order = next;
+    return next;
+  }
+
+  function touchLru(app) {
+    order = without(app);
+    order.push(app);
   }
 
   function evictIfNeeded(keepApp, cap) {
@@ -84,12 +88,21 @@ var ShellHost = (function () {
     try { slot.frame.contentWindow.focus(); } catch (e) { /* ignore */ }
   }
 
-  function mount(app) {
+  function mount(app, sum) {
     var c = container(), slot = slots[app], f, k;
     for (k in slots) {
       if (slots.hasOwnProperty(k) && slots[k].frame) {
         slots[k].frame.style.display = 'none';
       }
+    }
+    /* A deploy may replace this app without replacing Home: a page whose files' sum changed is
+       loaded again; an unchanged one, or one the helper gave no sum for, stays warm. Never the app on screen. */
+    if (slot && sum && slot.sum !== sum && current !== app) {
+      try { slot.frame.src = 'about:blank'; } catch (e) { /* ignore */ }
+      if (slot.frame.parentNode === c) { c.removeChild(slot.frame); }
+      delete slots[app];
+      order = without(app);
+      slot = null;
     }
     if (slot && slot.frame) {
       resizeFrame(slot.frame);
@@ -113,7 +126,7 @@ var ShellHost = (function () {
     };
     f.src = '../../' + app + '/static/index.html';
     c.appendChild(f);
-    slots[app] = { app: app, frame: f };
+    slots[app] = { frame: f, sum: sum };
     c.className = '';
     current = app;
     touchLru(app);
@@ -129,14 +142,16 @@ var ShellHost = (function () {
         if (onFallback) { onFallback(); }
         return;
       }
+      var sum = null;
       try {
         var data = JSON.parse(text);
         if (data && typeof data.warmLimit === 'number' && data.warmLimit >= 1 && data.warmLimit <= 6) {
           maxWarm = data.warmLimit;
         }
+        if (data && typeof data.sum === 'string' && data.sum) { sum = data.sum; }
       } catch (e) { /* keep current maxWarm */ }
       onClosed = onClose || null;
-      mount(app);
+      mount(app, sum);
       if (onMount) { onMount(); }
     }, 3000);
   }

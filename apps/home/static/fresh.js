@@ -5,7 +5,8 @@
    answer with another sum reloads the page, unless an app is opening. The
    helper is asked each time the launcher is brought to the front (the app
    manager's go: an app closing, show.sh, bin/deploy), as well as when the page
-   starts and the panel opens. */
+   starts and the panel opens. Hosted apps have their own open-time sum in
+   shell.js; this page sum only tracks Home. */
 var Fresh = (function () {
   var mine = null, busy = null;
   function heard(state) {

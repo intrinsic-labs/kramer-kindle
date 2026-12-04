@@ -111,17 +111,17 @@ and safe switching are owned by [device.md](device.md#last-app-lifecycle). The p
 
 ### Launcher reload after a deploy
 - **ID:** `home.fresh`
-- **Purpose:** A launcher page that is older than its files reloads itself, so a deploy shows without restarting the Kindle.
+- **Purpose:** A launcher page older than its files reloads itself; opening a hosted app refreshes its page if that app's files changed.
 - **Where:** The launcher, whenever it comes to the front.
 - **Reach:** `bin/deploy` (brings a launcher already in front forward again), or any app's Close.
 - **Requires:** the controls helper on 127.0.0.1:8382.
 - **Selector:** none — no control.
-- **Code:** `apps/home/static/fresh.js`, `apps/home/static/repaint.js`, `device/home/control.sh`, `apps/home/static/app.js`
-- **Backend:** `GET http://127.0.0.1:8382/state` answers `page`, an MD5 of `/mnt/us/klinux/apps/home/static/*`; the page keeps the first one it hears and reloads on another, unless an app is opening.
+- **Code:** `apps/home/static/fresh.js`, `apps/home/static/shell.js`, `apps/home/static/repaint.js`, `device/home/control.sh`, `apps/home/static/app.js`
+- **Backend:** `GET http://127.0.0.1:8382/state` answers `page`, an MD5 of `/mnt/us/klinux/apps/home/static/*`; the page keeps the first one it hears and reloads on another, unless an app is opening. `/shell-open?app=<name>` returns the app's static-file sum; Home keeps an unchanged iframe warm and replaces a changed one at open (never the app on screen). The helper behind it is not reloaded here: an obsolete retained helper is still replaced by `device/launcher/webapp.sh`, which Home falls back to when `/shell-open` cannot start the app.
 - **Status:** live
 - **State:** none.
 - **Mac:** `bin/deploy` (its last step).
-- **Tests:** none.
+- **Tests:** `apps/home/tests/shell-fresh.test.js`, `apps/test_page_lifecycle.py`.
 - **Notes:** The page asks on the app manager's go (`window.kindle.appmgr.ongo`), at start and when the panel opens. The same answer carries `repaint` once after a native game ends (`device/games/run.sh` leaves `/tmp/klinux-repaint`): the game puts back the picture it found, often the Kindle's empty window, behind the window system's back, so the page hides and shows itself to be painted whole (`repaint.js`); without it the launcher stayed blank after a Puzzles QUIT (2026-11-15). Never kill the launcher's `mesquite` to reload it: that raises a stock error dialog.
 
 ### Books tile and lean mode
