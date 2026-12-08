@@ -32,7 +32,7 @@ Object.keys(web).forEach(function (script) {
   f.timers.filter(function (t) { return t.ms !== 8000; }).forEach(function (t) { t.f(); });
   assert.strictEqual(f.calls.length, 0, 'answered request never falls back');
 });
-['Terminal.sh', 'Doom.sh', 'Freedoom.sh', 'Freedoom2.sh', 'Snake.sh', 'Puzzles.sh', 'BTManager.sh', '/mnt/us/klinux/device/home/amazon.sh', 'Unknown.sh', '/tmp/Notes.sh', 'toString', 'constructor'].forEach(function (script) {
+['Terminal.sh', 'Doom.sh', 'Freedoom.sh', 'Freedoom2.sh', 'Snake.sh', 'Puzzles.sh', 'BTManager.sh', 'jobman.sh', '/mnt/us/klinux/device/home/amazon.sh', 'Unknown.sh', '/tmp/Notes.sh', 'toString', 'constructor'].forEach(function (script) {
   var f = fixture(); f.run(script);
   assert.strictEqual(f.requests[0].url, 'http://127.0.0.1:8382/switch');
   assert.strictEqual(f.calls.length, 0, 'runner waits for retained page closure');

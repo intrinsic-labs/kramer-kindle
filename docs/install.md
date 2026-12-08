@@ -17,7 +17,7 @@ Install Jobman through the Kindle search bar:
 ;kpm install jobman
 ```
 
-Open its new library entry. Jobman provides SSH; the jailbreak’s scriptlet
+Open its new library entry. Jobman also has a tile on Home. Jobman provides SSH; the jailbreak’s scriptlet
 support runs this project’s library entries. See the
 [Jobman setup guide](https://kindlemodding.org/jailbreaking/whats-next/jailbreaking-manager/).
 KUAL and MRPI are not called by these install scripts and are not prerequisites

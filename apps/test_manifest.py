@@ -58,6 +58,17 @@ class ManifestContract(unittest.TestCase):
                 self.assertIsNotNone(match, app['id'])
                 self.assertEqual(match.groups(), (app['id'], str(app['port']) if app['port'] else None))
 
+    def test_jobman_is_an_external_tile_after_bluetooth(self):
+        app = next(a for a in self.apps if a['id'] == 'jobman')
+        self.assertEqual(app['kind'], 'external')
+        self.assertEqual(app['entry'], 'jobman.sh')
+        from manifest.render import shelves
+        work = next(s for s in shelves(self.apps) if s['name'] == 'Work')
+        names = [t['name'] for t in work['tiles']]
+        self.assertEqual(names[names.index('Bluetooth') + 1], 'Jobman')
+        self.assertIsNone(self.lookup(self.apps, 'jobman'))
+        self.assertFalse((ROOT / 'device/launcher/jobman.sh').exists())
+
     def test_validation_rejects_collisions(self):
         for field in ['id', 'entry', 'port']:
             with self.subTest(field=field):

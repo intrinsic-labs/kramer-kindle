@@ -159,6 +159,7 @@ apps/home/tests/language.test.js
 apps/home/tests/launch.test.js
 apps/home/tests/shell-focus.test.js
 apps/home/tests/shell-fresh.test.js
+apps/jobman/manifest.json
 apps/kit/README.md
 apps/kit/card.css
 apps/kit/card.js
