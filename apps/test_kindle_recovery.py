@@ -185,6 +185,28 @@ sys.exit(r.returncode)
                 execute('delete')
         self.assertTrue((self.device / 'mnt/us/klinux/alpine.img').exists())
 
+    def test_uninstall_preserves_jobman_external_entry(self):
+        from unittest.mock import patch
+        from kindle_data.uninstall import entries, execute
+        from kindle_extras.releases import RELEASES
+        app = json.loads((REPO / 'apps/jobman/manifest.json').read_text())
+        self.put('/mnt/us/klinux/apps/jobman/manifest.json', json.dumps(app))
+        jobman = self.put('/mnt/us/documents/jobman.sh', 'third-party Jobman entry')
+        for entry in ('Home.sh', 'Notes.sh'):
+            self.put('/mnt/us/documents/' + entry, 'project wrapper')
+            self.put('/mnt/us/klinux/device/launcher/' + entry, 'project wrapper')
+        # Extras can remove only entries named in their own release receipts.
+        self.assertNotIn('jobman.sh', [r['entry'] for r in RELEASES.values()])
+        with patch.dict(os.environ, self.env):
+            wrappers = entries()
+            self.assertEqual(wrappers, ['Home.sh', 'Notes.sh'])
+            for entry in wrappers:
+                execute(('wrapper', entry))
+            self.put('/proc/mounts', '')
+            execute('delete')
+        self.assertEqual(jobman.read_text(), 'third-party Jobman entry')
+        self.assertFalse((self.device / 'mnt/us/klinux').exists())
+
     def test_changed_library_document_is_preserved(self):
         self.backup()
         self.put('/mnt/us/documents/Home.sh', 'user content')

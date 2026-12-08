@@ -159,6 +159,7 @@ apps/home/tests/language.test.js
 apps/home/tests/launch.test.js
 apps/home/tests/shell-focus.test.js
 apps/home/tests/shell-fresh.test.js
+apps/jobman/manifest.json
 apps/kit/README.md
 apps/kit/card.css
 apps/kit/card.js
@@ -445,6 +446,7 @@ apps/test_deploy_bundle.py
 apps/test_docs.py
 apps/test_extra_apps.py
 apps/test_helper_lifecycle.py
+apps/test_home_lean.py
 apps/test_home_light.py
 apps/test_kindle_extras.py
 apps/test_kindle_lock.py

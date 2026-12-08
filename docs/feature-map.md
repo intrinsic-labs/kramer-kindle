@@ -124,9 +124,18 @@ and safe switching are owned by [device.md](device.md#last-app-lifecycle). The p
 - **Tests:** `apps/home/tests/shell-fresh.test.js`, `apps/test_page_lifecycle.py`.
 - **Notes:** The page asks on the app manager's go (`window.kindle.appmgr.ongo`), at start and when the panel opens. The same answer carries `repaint` once after a native game ends (`device/games/run.sh` leaves `/tmp/klinux-repaint`): the game puts back the picture it found, often the Kindle's empty window, behind the window system's back, so the page hides and shows itself to be painted whole (`repaint.js`); without it the launcher stayed blank after a Puzzles QUIT (2026-11-15). Never kill the launcher's `mesquite` to reload it: that raises a stock error dialog.
 
+### Jobman tile
+
+- **Purpose:** Open the jailbreak's SSH and update manager without starting Amazon's library.
+- **Where:** Home → Work, after Bluetooth.
+- **Code:** `apps/jobman/manifest.json`; the existing external launch path in `apps/home/static/app.js`.
+- **Requires:** Jobman's independently installed library entry `/mnt/us/documents/jobman.sh` ([installation](install.md)). The tile remains visible if the entry is absent, like Bluetooth.
+- **Ownership:** The external manifest supplies only a tile. Deploy supplies no Jobman wrapper; uninstall skips external entries and preserves Jobman's file.
+- **Checks:** `apps/test_manifest.py`, `apps/test_extra_apps.py`, `apps/test_kindle_recovery.py`.
+
 ### Books tile and lean mode
 - **ID:** `home.books`
-- **Purpose:** Books opens Amazon's library; in lean mode Amazon's home app and Java framework are stopped while the launcher is in front and started again for Books or Settings.
+- **Purpose:** Books opens Amazon's library; in lean mode Amazon's home app and Java framework are stopped while the launcher is in front and started again for Books or Settings, then left running until reboot to avoid framework crashes from repeated stop/start.
 - **Where:** Launcher, Books, Books; Settings in the controls panel.
 - **Reach:** Launcher → Books. Back with the library entry Home.
 - **Requires:** lean mode only with `/mnt/us/klinux/home-lean` and `home-launcher`.

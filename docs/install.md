@@ -17,7 +17,7 @@ Install Jobman through the Kindle search bar:
 ;kpm install jobman
 ```
 
-Open its new library entry. Jobman provides SSH; the jailbreak’s scriptlet
+Open its new library entry. Jobman also has a tile on Home. Jobman provides SSH; the jailbreak’s scriptlet
 support runs this project’s library entries. See the
 [Jobman setup guide](https://kindlemodding.org/jailbreaking/whats-next/jailbreaking-manager/).
 KUAL and MRPI are not called by these install scripts and are not prerequisites
@@ -206,7 +206,8 @@ bin/kindle-home status
 This writes /etc/upstart/klinux-home.conf once, remounting the system partition
 writable only for that copy and returning it to read-only. The on mode keeps
 Amazon’s framework running. The optional lean mode stops it while Home is in
-front; use the ordinary on mode first. A reboot is not necessary to try Home.
+front until Books or Settings is requested, then leaves it running until reboot;
+use the ordinary on mode first. A reboot is not necessary to try Home.
 On the next normal boot, its job mounts/launches what is needed automatically.
 
 Before disconnecting:

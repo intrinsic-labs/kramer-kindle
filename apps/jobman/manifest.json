@@ -1,0 +1,12 @@
+{
+  "id": "jobman",
+  "name": "Jobman",
+  "entry": "jobman.sh",
+  "kind": "external",
+  "shelf": {
+    "name": "Work",
+    "order": 0,
+    "folder": false
+  },
+  "order": 7
+}

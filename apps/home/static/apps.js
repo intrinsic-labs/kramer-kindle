@@ -23,6 +23,10 @@ var SHELVES = [
       {
         "name": "Bluetooth",
         "run": "BTManager.sh"
+      },
+      {
+        "name": "Jobman",
+        "run": "jobman.sh"
       }
     ]
   },

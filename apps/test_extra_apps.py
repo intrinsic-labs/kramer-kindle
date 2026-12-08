@@ -44,6 +44,12 @@ class ExtraApps(unittest.TestCase):
         for name in ['kit.js', 'kit-card.js', 'Cardo-Regular.ttf', 'LICENSE-Cardo']:
             self.assertTrue((target / 'apps/writer/static' / name).is_file(), name)
         self.assertTrue((target / 'device/launcher/Writer.sh').is_file())
+        # Deploy copies only staged device/launcher wrappers into documents.
+        # An external tile must never supply Jobman's independently owned entry.
+        self.assertFalse((target / 'device/launcher/jobman.sh').exists())
+        self.assertFalse((target / 'device/launcher/BTManager.sh').exists())
+        self.assertEqual(list(target.rglob('jobman.sh')), [])
+        self.assertIn('jobman.sh', (target / 'apps/home/static/apps.js').read_text())
         for field in ['retain_helper', 'activity_lease', 'kit_card']:
             script = '. "$1"; app_' + field + ' writer; app_' + field + ' missing && exit 7; exit 0'
             subprocess.run(['sh', '-c', script, 'sh', str(target / 'device/home/apps.generated.sh')], check=True)
