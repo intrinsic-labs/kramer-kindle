@@ -30,6 +30,7 @@ class LeanHandoff(unittest.TestCase):
 else echo com.lab126.KPPMainApp; fi''')
         self.command('initctl', '''echo "status $2 $(cat "$FIX/state")" >>"$FIX/log"
 if [ "$2" = framework ]; then echo "framework $(cat "$FIX/state")"
+  if [ -f "$FIX/warming" ]; then echo start/running >"$FIX/state"; rm -f "$FIX/warming"; fi
 else echo 'kppmainapp start/running'; fi''')
         self.command('start', '''echo "start $1 $(cat "$FIX/state")" >>"$FIX/log"
 echo start/running >"$FIX/state"''')
@@ -116,7 +117,16 @@ sys.exit(subprocess.run(['sh', '-c', source]).returncode)
         self.assertEqual(log.count('sleep 1'), 60)
         self.assertIn('back', log)
         self.assertFalse(any(line.startswith('start framework') for line in log))
-        self.assertNotIn('button on', log)
+        # The sleep button must not stay dead once that stop finally settles.
+        self.assertIn('button on', log)
+
+    def test_framework_already_starting_is_waited_for_not_bounced(self):
+        self.write('state', 'start/starting')
+        self.write('warming', '')
+        log = self.run_script('amazon.sh', 'home', 'go')
+        self.assertNotIn('back', log)
+        self.assertFalse(any(line.startswith('start framework') for line in log))
+        self.assertNotIn('sleep 1', log)
 
     def test_retry_keeps_mark_and_yields_to_amazon_or_starting_framework(self):
         for trigger in ('ask', 'starting'):

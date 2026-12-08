@@ -32,7 +32,7 @@ sh "$D/button.sh" alive && exit 0
 # Do not compete for com.lab126.kaf with a framework coming back up.
 stand_in() {
   { amazon_asked || [ -f "$NOLEAN" ]; } && return 1
-  initctl status framework 2>/dev/null | grep -Eq 'start/|running' && return 1
+  framework_coming && return 1
   sh "$D/button.sh" on
 }
 stand_in || exit 0
@@ -43,7 +43,7 @@ for try in 1 2; do
   sleep 15
   sh "$D/button.sh" alive && exit 0
   { amazon_asked || [ -f "$NOLEAN" ]; } && exit 0
-  initctl status framework 2>/dev/null | grep -Eq 'start/|running' && exit 0
+  framework_coming && exit 0
   [ $try != 1 ] || { stand_in || exit 0; }
 done
 touch "$NOLEAN"

@@ -16,7 +16,7 @@ WANT=app://com.lab126.booklet.home; WORDS="Starting the Kindle library"; MARK=$B
 touch "$NOLEAN" "$MARK"
 back() {      # Amazon's side did not come: the launcher (and in lean mode the sleep button's stand-in)
   rm -f "$MARK"
-  initctl status framework 2>/dev/null | grep -q stop/waiting && sh "$D/button.sh" on
+  framework_coming || sh "$D/button.sh" on   # still stopping is fine: the stand-in retries for the name
   exec sh "$D/show.sh"
 }
 n=0   # lean.sh may be stopping Amazon's side this moment: it sees the mark and finishes first
@@ -32,13 +32,14 @@ sleep 4   # after the script runner has painted its empty page
 /bin/sh "$D/button.sh" off   # the framework takes its own name back
 # Upstart may still be tearing down the old Java process after stop returned.
 # Never start across that transition; a stuck stop returns to Home instead.
+# A framework already starting (at boot, or for another tap) is just waited for.
 n=0
 until initctl status framework 2>/dev/null | grep -q stop/waiting; do
-  framework_up && break
+  framework_coming && break
   [ $n -lt 60 ] || back
   sleep 1; n=$((n + 1))
 done
-framework_up || start framework
+framework_coming || start framework
 n=0   # kppmainapp starts by itself once the framework is ready, and takes the screen
 while [ $n -lt 180 ] && [ "$(front)" != com.lab126.KPPMainApp ]; do sleep 3; n=$((n + 3)); done
 framework_up || back

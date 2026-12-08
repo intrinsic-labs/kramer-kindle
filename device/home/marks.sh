@@ -14,3 +14,4 @@ amazon_asked() { [ -f "$BOOKS" ] || [ -f "$SETTINGS" ]; }
 leaning() { [ -f "$LEANING" ] && kill -0 "$(cat "$LEANING" 2>/dev/null)" 2>/dev/null; }
 front() { lipc-get-prop com.lab126.appmgrd activeApp 2>/dev/null; }
 framework_up() { initctl status framework 2>/dev/null | grep -q running; }
+framework_coming() { initctl status framework 2>/dev/null | grep -Eq 'start/|running'; }   # up, or already on its way up
