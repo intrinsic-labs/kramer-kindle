@@ -126,7 +126,7 @@ and safe switching are owned by [device.md](device.md#last-app-lifecycle). The p
 
 ### Books tile and lean mode
 - **ID:** `home.books`
-- **Purpose:** Books opens Amazon's library; in lean mode Amazon's home app and Java framework are stopped while the launcher is in front and started again for Books or Settings.
+- **Purpose:** Books opens Amazon's library; in lean mode Amazon's home app and Java framework are stopped while the launcher is in front and started again for Books or Settings, then left running until reboot to avoid framework crashes from repeated stop/start.
 - **Where:** Launcher, Books, Books; Settings in the controls panel.
 - **Reach:** Launcher → Books. Back with the library entry Home.
 - **Requires:** lean mode only with `/mnt/us/klinux/home-lean` and `home-launcher`.

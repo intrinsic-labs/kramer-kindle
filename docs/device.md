@@ -117,7 +117,7 @@ read-only on success or failure. Bluetooth job names remain upstream-compatible.
 |---|---|---|
 | `/mnt/us/klinux/disable-button-mapper` | USB / authorized operator | Persistent mapper disable; stop a running mapper separately |
 | `/mnt/us/klinux/home-launcher` | `bin/kindle-home on` or `lean` | The launcher is the home screen. Delete it over USB and restart to get the stock Kindle back |
-| `/mnt/us/klinux/home-lean` | `bin/kindle-home lean` | Stop Amazon's home app and framework while the launcher is in front |
+| `/mnt/us/klinux/home-lean` | `bin/kindle-home lean` | Stop Amazon's home app and framework while the launcher is in front, until Books or Settings is requested this boot |
 | `/mnt/us/klinux/prefs/icons` | `device/home/control.sh` `/prefs?icons=0` or `/prefs?icons=1` | Shared menu icons; absent or `0`: off, `1`: on. GET `/prefs` returns all shared prefs; apps cache the answer for first paint and refresh asynchronously |
 | `/mnt/us/klinux/home-light` | `device/home/control.sh` | Last observed non-zero front-light level, atomically saved. `/frontlight?to=0` turns off; `to=1` restores it (12 on first use). `/light?to=N` still adjusts brightness; `/state` returns `light` and `lastLight` |
 | `/mnt/us/klinux/home-side` | ROTATE in the controls panel (`device/home/turn.sh`) | `1`: launcher on its side, and the turned sleep pictures |

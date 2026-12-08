@@ -3,7 +3,8 @@
 # a Kindle app and brings it to the front. Every klinux app comes back here
 # when it closes. In lean mode (klinux/home-lean) Amazon's home screen and its
 # Java framework are then stopped, which frees about 145 MB and most of the
-# idle CPU; the Books tile (amazon.sh) starts them again. Lean only while the
+# idle CPU; Books or Settings (amazon.sh) starts them again and prevents further
+# leaning until reboot. Lean only while the
 # launcher is switched on, so deleting klinux/home-launcher is enough to rescue.
 D="$(dirname "$0")"; . "$D/marks.sh"
 APP_ID=net.klinux.home

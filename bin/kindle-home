@@ -2,7 +2,7 @@
 # What the Kindle shows as its home screen.
 #   on     the klinux launcher (apps/home), from boot; Amazon's home keeps running under it
 #   lean   the launcher, and Amazon's home screen and Java framework stopped (about 145 MB
-#          and most of the idle CPU back); the launcher's Books tile starts them when wanted
+#          and most of the idle CPU back); Books or Settings starts them until the next reboot
 #   off    the stock Kindle home screen
 #   status
 # "on" and "lean" write one boot job to the Kindle's system partition the first time.
@@ -21,8 +21,9 @@ case "$1" in
     job
     [ "$1" = lean ] && LEAN="touch $KL/home-lean" || LEAN="rm -f $KL/home-lean"
     # From lean to on the framework comes back, and the sleep button's stand-in
-    # gives it its name first (device/home/kaf.lua).
-    "${KINDLE_K:-$HERE/k}" "touch $KL/home-launcher; $LEAN; rm -f /tmp/klinux-books /tmp/klinux-settings /tmp/klinux-nolean
+    # gives it its name first (device/home/kaf.lua). Keep NOLEAN until reboot,
+    # even when the operator switches launcher modes again.
+    "${KINDLE_K:-$HERE/k}" "touch $KL/home-launcher; $LEAN; rm -f /tmp/klinux-books /tmp/klinux-settings
       [ -f $KL/home-lean ] || initctl status framework | grep -q running || { sh $KL/device/home/button.sh off; start framework >/dev/null; }
       sh $KL/device/home/show.sh
       initctl status klinux-home | grep -q running || (setsid sh $KL/device/home/watch.sh >/dev/null 2>&1 </dev/null &)

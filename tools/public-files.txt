@@ -445,6 +445,7 @@ apps/test_deploy_bundle.py
 apps/test_docs.py
 apps/test_extra_apps.py
 apps/test_helper_lifecycle.py
+apps/test_home_lean.py
 apps/test_home_light.py
 apps/test_kindle_extras.py
 apps/test_kindle_lock.py

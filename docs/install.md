@@ -206,7 +206,8 @@ bin/kindle-home status
 This writes /etc/upstart/klinux-home.conf once, remounting the system partition
 writable only for that copy and returning it to read-only. The on mode keeps
 Amazon’s framework running. The optional lean mode stops it while Home is in
-front; use the ordinary on mode first. A reboot is not necessary to try Home.
+front until Books or Settings is requested, then leaves it running until reboot;
+use the ordinary on mode first. A reboot is not necessary to try Home.
 On the next normal boot, its job mounts/launches what is needed automatically.
 
 Before disconnecting:
