@@ -332,6 +332,20 @@ Open Jobman, enable its SSH and select its address/port in the Mac's local
 configuration. Verify that connection before continuing. Do not change radios
 or sleep controls to perform removal.
 
+If that connection fails:
+
+- Jobman's SSH has its own host key. Give it its own `KINDLE_HOST_KEY_ALIAS`
+  (for example `kindle-jobman`) rather than replacing the 2222 entry.
+- The Mac and Kindle must be on the same Wi-Fi network and able to see each
+  other. Some routers keep wireless clients apart; if the Mac reaches the router
+  but not the Kindle's address, use another network.
+- On a tailnet with Tailscale SSH enabled, port 22 of the Kindle's Tailscale
+  address is Tailscale's own SSH, not Jobman's.
+- Turning on Jobman's SSH while Home runs has been seen to cut the 2222 forward
+  until a restart. Turn it on only when you are ready to use it.
+- A Kindle restarted while plugged into a computer can start in USB drive mode,
+  which pauses Wi-Fi. Eject it on the computer before trying SSH.
+
 ### Back up, inspect and uninstall
 
 Finish generation, save your work and leave the apps idle. Take the device lock
